@@ -1,0 +1,454 @@
+import * as React from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { type ColumnDef } from '@tanstack/react-table'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  CheckCircle2,
+  DollarSign,
+  FileWarning,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  Legend,
+} from 'recharts'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { usePlantScope } from '@/components/layout/AppShell'
+import { KpiCard } from '@/components/shared/KpiCard'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { DataTable } from '@/components/shared/DataTable'
+import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
+import { useAsyncData } from '@/hooks/useAsyncData'
+import { dashboardService } from '@/services/dashboardService'
+import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
+import type { ComplianceException } from '@/types/assurance'
+
+export function DashboardPage() {
+  const navigate = useNavigate()
+  const { selectedPlant } = usePlantScope()
+  const [selectedException, setSelectedException] = React.useState<ComplianceException | null>(null)
+
+  const { data, isLoading, error, refetch } = useAsyncData(
+    (signal) => dashboardService.getOverview(selectedPlant, signal).then((res) => res.data),
+    [selectedPlant]
+  )
+
+  const exceptionColumns = React.useMemo<ColumnDef<ComplianceException, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'exceptionCode',
+        header: 'Exception ID',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
+            {row.original.exceptionCode}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'title',
+        header: 'Discrepancy & Clause',
+        cell: ({ row }) => (
+          <div className="min-w-[240px]">
+            <div className="font-medium text-slate-900 line-clamp-1">{row.original.title}</div>
+            <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+              <span className="font-mono text-[11px]">{row.original.contractNumber}</span>
+              <span>•</span>
+              <span>{row.original.clauseRef}</span>
+              <span>•</span>
+              <span>{row.original.domain}</span>
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'supplierName',
+        header: 'Supplier',
+        cell: ({ row }) => (
+          <Link
+            to={`/suppliers/${row.original.supplierId}`}
+            onClick={(e) => e.stopPropagation()}
+            className="font-medium text-blue-700 hover:underline"
+          >
+            {row.original.supplierName}
+          </Link>
+        ),
+      },
+      {
+        accessorKey: 'severity',
+        header: 'Severity',
+        cell: ({ row }) => <StatusBadge status={row.original.severity} />,
+      },
+      {
+        accessorKey: 'financialImpactUsd',
+        header: 'Exposure',
+        cell: ({ row }) => (
+          <span className="font-semibold text-slate-900 tabular-nums">
+            {formatCurrency(row.original.financialImpactUsd)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        accessorKey: 'detectedDate',
+        header: 'Detected',
+        cell: ({ row }) => (
+          <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
+            {formatDate(row.original.detectedDate)}
+          </span>
+        ),
+      },
+    ],
+    []
+  )
+
+  return (
+    <div>
+      <PageHeader
+        title="Overview Dashboard"
+        description={
+          selectedPlant === 'ALL'
+            ? 'Enterprise-wide supplier contract compliance, financial exposure, and commercial recovery posture.'
+            : `Scoped to manufacturing site: ${selectedPlant}`
+        }
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={refetch}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+            <Button size="sm" onClick={() => navigate('/assurance-cases')}>
+              Assurance Cases
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
+          </>
+        }
+      />
+
+      {isLoading ? (
+        <LoadingState variant="dashboard" />
+      ) : error ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : data ? (
+        <div className="space-y-6">
+          {/* KPI Strip */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard
+              label="Monitored Contract Value"
+              value={formatCurrency(data.metrics.monitoredContractValueUsd, true)}
+              subtitle={`${data.metrics.activeContractsCount} active contracts across ${data.metrics.activeSuppliersCount} suppliers`}
+              tone="blue"
+              icon={<ShieldCheck className="h-4.5 w-4.5" />}
+              onClick={() => navigate('/contracts')}
+            />
+            <KpiCard
+              label="Open Financial Exposure"
+              value={formatCurrency(data.metrics.identifiedExposureUsd)}
+              subtitle={`${data.metrics.openExceptionsCount} open exceptions (${data.metrics.criticalExceptionsCount} critical)`}
+              tone="red"
+              icon={<AlertTriangle className="h-4.5 w-4.5" />}
+              onClick={() => navigate('/obligations-recovery')}
+            />
+            <KpiCard
+              label="Commercial Recovery YTD"
+              value={formatCurrency(data.metrics.recoveredYtdUsd)}
+              subtitle={`${formatPercent(data.metrics.recoveryConversionRatePct)} recovery realization rate`}
+              tone="emerald"
+              icon={<DollarSign className="h-4.5 w-4.5" />}
+              onClick={() => navigate('/assurance-cases')}
+            />
+            <KpiCard
+              label="Portfolio Compliance Score"
+              value={formatPercent(data.metrics.overallComplianceRatePct)}
+              subtitle={`${data.metrics.pendingApprovalsCount} pending approvals • ${data.metrics.expiringContractsCount} expiring soon`}
+              tone={data.metrics.overallComplianceRatePct >= 90 ? 'emerald' : 'amber'}
+              icon={<CheckCircle2 className="h-4.5 w-4.5" />}
+              onClick={() => navigate('/workflows')}
+            />
+          </div>
+
+          {/* Analytics Row */}
+          <div className="grid gap-4 lg:grid-cols-12">
+            <Card className="lg:col-span-7">
+              <CardHeader className="pb-3">
+                <CardTitle>Exposure Identified vs. Commercial Recovery (6 Months)</CardTitle>
+                <CardDescription>
+                  Monthly detected contractual variances against settled credit notes and invoice offsets (USD)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[290px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data.monthlyTrend} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis
+                        dataKey="month"
+                        tick={{ fontSize: 12, fill: '#64748b' }}
+                        axisLine={{ stroke: '#cbd5e1' }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                        tick={{ fontSize: 12, fill: '#64748b' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        formatter={(value: number) => formatCurrency(value)}
+                        contentStyle={{
+                          borderRadius: '8px',
+                          borderColor: '#e2e8f0',
+                          fontSize: '12px',
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                      <Bar
+                        dataKey="identifiedExposureUsd"
+                        name="Identified Exposure"
+                        fill="#1d4ed8"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={26}
+                      />
+                      <Bar
+                        dataKey="recoveredUsd"
+                        name="Recovered"
+                        fill="#059669"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={26}
+                      />
+                      <Bar
+                        dataKey="inDisputeUsd"
+                        name="In Dispute"
+                        fill="#d97706"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={26}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-5">
+              <CardHeader className="pb-3">
+                <CardTitle>Exposure by Verification Domain</CardTitle>
+                <CardDescription>
+                  Open commercial variance value across goods, services, pricing, quality and SLAs
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[290px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={data.exposureByCategory}
+                      layout="vertical"
+                      margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                      <XAxis
+                        type="number"
+                        tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        axisLine={{ stroke: '#cbd5e1' }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="category"
+                        width={112}
+                        tick={{ fontSize: 12, fill: '#334155' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        formatter={(value: number) => formatCurrency(value)}
+                        contentStyle={{
+                          borderRadius: '8px',
+                          borderColor: '#e2e8f0',
+                          fontSize: '12px',
+                        }}
+                      />
+                      <Bar
+                        dataKey="exposureUsd"
+                        name="Exposure"
+                        fill="#0f172a"
+                        radius={[0, 4, 4, 0]}
+                        maxBarSize={24}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Plant Compliance Breakdown */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle>Plant Assurance Posture</CardTitle>
+              <CardDescription>
+                Receiving dock, quality acceptance, and maintenance verification match rate per manufacturing facility
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {data.plantCompliance.map((plant) => (
+                  <div
+                    key={plant.plant}
+                    className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5 space-y-2"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 truncate" title={plant.plant}>
+                      {plant.plant}
+                    </div>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-lg font-semibold text-slate-900 tabular-nums">
+                        {formatPercent(plant.compliancePct)}
+                      </span>
+                      <span className="text-xs text-slate-500 tabular-nums">
+                        {plant.openExceptions} open exc.
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className={`h-full rounded-full ${
+                          plant.compliancePct >= 80
+                            ? 'bg-emerald-600'
+                            : plant.compliancePct >= 50
+                              ? 'bg-amber-500'
+                              : 'bg-red-600'
+                        }`}
+                        style={{ width: `${Math.min(100, plant.compliancePct)}%` }}
+                      />
+                    </div>
+                    <div className="text-[11px] text-slate-500 tabular-nums">
+                      Exposure: <strong className="text-slate-800">{formatCurrency(plant.exposureUsd)}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Recent Compliance Exceptions */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Recent Compliance Exceptions</h2>
+                <p className="text-xs text-slate-500">
+                  Evidence-backed discrepancies flagged across POs, GRNs, quality reports, work orders and supplier invoices. Click any row to inspect evidence.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => navigate('/obligations-recovery')}>
+                <FileWarning className="h-3.5 w-3.5" />
+                View All Obligations
+              </Button>
+            </div>
+
+            <DataTable
+              columns={exceptionColumns}
+              data={data.recentExceptions}
+              pageSize={8}
+              onRowClick={(exc) => setSelectedException(exc)}
+              emptyTitle="No compliance exceptions in this plant scope"
+              emptyDescription="All monitored goods receipts, work orders, and supplier invoices currently satisfy contractual terms."
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {/* Exception Evidence Inspector Dialog */}
+      <Dialog open={!!selectedException} onOpenChange={(open) => !open && setSelectedException(null)}>
+        <DialogContent>
+          {selectedException && (
+            <>
+              <DialogHeader>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="font-mono text-xs font-semibold text-slate-500">
+                    {selectedException.exceptionCode}
+                  </span>
+                  <StatusBadge status={selectedException.severity} />
+                  <StatusBadge status={selectedException.status} />
+                </div>
+                <DialogTitle>{selectedException.title}</DialogTitle>
+                <DialogDescription>
+                  Detected on {formatDate(selectedException.detectedDate)} • Verification Confidence{' '}
+                  {formatPercent(selectedException.confidencePct)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <DetailPropertyGrid
+                  columns={2}
+                  items={[
+                    { label: 'Supplier', value: selectedException.supplierName },
+                    { label: 'Contract & Clause', value: `${selectedException.contractNumber} (${selectedException.clauseRef})`, mono: true },
+                    { label: 'Manufacturing Plant', value: selectedException.plant },
+                    { label: 'Financial Exposure', value: formatCurrency(selectedException.financialImpactUsd) },
+                    { label: 'Source Reference', value: selectedException.sourceReference, mono: true },
+                    { label: 'Assigned Owner', value: selectedException.assignedTo },
+                  ]}
+                />
+
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Audit Evidence Summary
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-800 leading-relaxed">
+                    {selectedException.evidenceSummary}
+                  </p>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setSelectedException(null)}>
+                  Close
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const id = selectedException.contractId
+                    setSelectedException(null)
+                    navigate(`/contracts/${id}`)
+                  }}
+                >
+                  Open Contract
+                </Button>
+                <Button
+                  onClick={() => {
+                    const targetCase = selectedException.linkedCaseId
+                    setSelectedException(null)
+                    navigate(targetCase ? `/assurance-cases/${targetCase}` : '/assurance-cases')
+                  }}
+                >
+                  {selectedException.linkedCaseId ? 'Open Investigation Timeline' : 'Manage in Assurance Cases'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
