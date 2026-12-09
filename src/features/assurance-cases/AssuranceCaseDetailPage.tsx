@@ -16,11 +16,13 @@ import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
 import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { ConfirmActionDialog } from '@/components/shared/ConfirmActionDialog'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { useToast } from '@/components/shared/ToastProvider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
@@ -32,7 +34,9 @@ import {
 } from '@/components/ui/dialog'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { assuranceService } from '@/services/assuranceService'
+import { assuranceEngineService } from '@/services/assuranceEngineService'
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from '@/domain/formatters'
+import { CaseAiInvestigationTab } from './components/CaseAiInvestigationTab'
 import { CaseEvidenceComparisonTab } from './components/CaseEvidenceComparisonTab'
 import { CaseRecoveryBreakdownTab } from './components/CaseRecoveryBreakdownTab'
 import { CaseClarificationsTab } from './components/CaseClarificationsTab'
@@ -41,16 +45,75 @@ import type { CaseTimelineStage } from '@/types/extensions'
 
 export function AssuranceCaseDetailPage() {
   const { caseId = '' } = useParams()
+  const { user, can } = useAuthRole()
   const { notify } = useToast()
   const [activeTab, setActiveTab] = React.useState('timeline')
   const [activeStageModal, setActiveStageModal] = React.useState<CaseTimelineStage | null>(null)
   const [reviewNote, setReviewNote] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
+  const [settlementModalOpen, setSettlementModalOpen] = React.useState(false)
+  const [settlementRef, setSettlementRef] = React.useState('CM-SIM-2026-089')
+  const [confirmCloseOpen, setConfirmCloseOpen] = React.useState(false)
+  const [closingCase, setClosingCase] = React.useState(false)
 
   const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => assuranceService.getCaseDetail(caseId, signal).then((res) => res.data),
+    async (signal) => {
+      const [detailRes, aiRes] = await Promise.all([
+        assuranceService.getCaseDetail(caseId, signal),
+        assuranceEngineService.getAiInvestigation(caseId, signal),
+      ])
+      return {
+        ...detailRes.data,
+        aiReport: aiRes.data,
+      }
+    },
     [caseId]
   )
+
+  const handleRecordSettlement = async () => {
+    if (!settlementRef.trim()) return
+    setSubmitting(true)
+    try {
+      await assuranceEngineService.recordSimulatedSettlement(caseId, settlementRef.trim(), user.name)
+      notify({
+        tone: 'success',
+        title: 'Simulated Settlement Recorded',
+        description: `Settlement ${settlementRef.trim()} recorded and Closure Gate updated.`,
+      })
+      setSettlementModalOpen(false)
+      refetch()
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Settlement Failed',
+        description: err instanceof Error ? err.message : 'Unable to record settlement.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleVerifiedClosure = async () => {
+    setClosingCase(true)
+    try {
+      await assuranceEngineService.executeVerifiedClosure(caseId, user.name)
+      notify({
+        tone: 'success',
+        title: 'Verified Case Closure Executed',
+        description: 'All 4 mandatory closure gates satisfied and permanently recorded in Audit Trail.',
+      })
+      setConfirmCloseOpen(false)
+      refetch()
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Closure Blocked by Governance Gate',
+        description: err instanceof Error ? err.message : 'Unable to close case.',
+      })
+    } finally {
+      setClosingCase(false)
+    }
+  }
 
   const handleCompleteStage = async () => {
     if (!activeStageModal) return
@@ -112,6 +175,7 @@ export function AssuranceCaseDetailPage() {
     closureReadiness,
     linkedExceptions,
     linkedDocuments,
+    aiReport,
   } = data
 
   return (
@@ -125,6 +189,17 @@ export function AssuranceCaseDetailPage() {
             <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
               {assuranceCase.caseNumber}
             </span>
+            <StatusBadge
+              status={
+                assuranceCase.status === 'Draft Evidence Pack'
+                  ? 'Potential Exception'
+                  : assuranceCase.status === 'Supplier Disputed' ||
+                      assuranceCase.status === 'Settlement Agreed' ||
+                      assuranceCase.status === 'Closed - Recovered'
+                    ? 'Confirmed Non-Compliance'
+                    : 'Evidence Insufficient'
+              }
+            />
             <StatusBadge status={assuranceCase.severity} />
             <StatusBadge status={assuranceCase.status} />
           </div>
@@ -171,6 +246,7 @@ export function AssuranceCaseDetailPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="timeline">Investigation Timeline ({progress.completed}/8)</TabsTrigger>
+          <TabsTrigger value="ai">AI Investigation</TabsTrigger>
           <TabsTrigger value="evidence">
             Evidence Comparison & Provenance ({evidenceComparisons.length})
           </TabsTrigger>
@@ -409,6 +485,33 @@ export function AssuranceCaseDetailPage() {
                   </div>
                 </div>
               ))}
+
+              {assuranceCase.status !== 'Closed - Recovered' && (
+                <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!can('recovery:record_settlement')}
+                    onClick={() => setSettlementModalOpen(true)}
+                  >
+                    Record Simulated Settlement
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={
+                      !closureReadiness.readyForVerifiedClosure || !can('case:verified_closure')
+                    }
+                    onClick={() => setConfirmCloseOpen(true)}
+                  >
+                    Execute Verified Case Closure
+                  </Button>
+                  {!closureReadiness.readyForVerifiedClosure && (
+                    <p className="text-[11px] text-slate-500">
+                      Verified Closure unlocks only when all 4 mandatory gates above are satisfied.
+                    </p>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -437,6 +540,15 @@ export function AssuranceCaseDetailPage() {
           </Card>
         </div>
       </div>
+        </TabsContent>
+
+        <TabsContent value="ai">
+          <CaseAiInvestigationTab
+            caseId={caseId}
+            report={aiReport}
+            onUpdated={refetch}
+            onDraftSentToClarifications={() => setActiveTab('clarifications')}
+          />
         </TabsContent>
 
         <TabsContent value="evidence">
@@ -503,6 +615,51 @@ export function AssuranceCaseDetailPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Record Simulated Settlement Dialog */}
+      <Dialog open={settlementModalOpen} onOpenChange={setSettlementModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record Simulated Commercial Settlement</DialogTitle>
+            <DialogDescription>
+              Log a simulated credit note or AP invoice offset reference for {assuranceCase.caseNumber} ({formatCurrency(assuranceCase.claimAmountUsd)}).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label htmlFor="settlementRefInput" className="text-xs font-medium text-slate-700">
+              Credit Note / AP Offset Reference
+            </label>
+            <Input
+              id="settlementRefInput"
+              value={settlementRef}
+              onChange={(e) => setSettlementRef(e.target.value)}
+              placeholder="e.g. CM-SIM-2026-089"
+            />
+            <p className="text-[11px] text-slate-500">
+              Simulated in Mock Mode. Live Mode validates posting against Oracle Fusion AP / Finance ledger.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSettlementModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleRecordSettlement} disabled={submitting || !settlementRef.trim()}>
+              {submitting ? 'Recording...' : 'Confirm Settlement'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmActionDialog
+        open={confirmCloseOpen}
+        onOpenChange={setConfirmCloseOpen}
+        title="Execute Verified Case Closure?"
+        description={`Permanently close ${assuranceCase.caseNumber} with all 4 mandatory closure gates satisfied.`}
+        consequenceNote="Verified Closure locks the case dossier, marks all 8 investigation stages completed, and writes an immutable final audit record."
+        confirmLabel="Confirm Verified Closure"
+        isLoading={closingCase}
+        onConfirm={handleVerifiedClosure}
+      />
     </div>
   )
 }

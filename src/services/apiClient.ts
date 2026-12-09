@@ -1,12 +1,98 @@
 import { mockRepository } from '@/mocks/mockRepository'
-import { ApiError, type ApiMeta, type ApiResponse } from '@/types/api'
+import { ApiError, type ApiErrorDetail, type ApiMeta, type ApiResponse } from '@/types/api'
+
+const CONNECTION_STORAGE_KEY = 'scc_backend_connection_v1'
+const AUTH_SESSION_STORAGE_KEY = 'scc_fastapi_auth_session_v1'
+
+export interface StoredBackendConnection {
+  apiBaseUrl: string
+  useMockData: boolean
+}
+
+export interface FastApiAuthUser {
+  id: string
+  name: string
+  initials: string
+  title: string
+  email: string
+  role: string
+  roleLabel: string
+  organizationId: string
+  permissions: string[]
+}
+
+export interface FastApiAuthSession {
+  accessToken: string
+  tokenType: string
+  expiresIn: number
+  issuedAt: string
+  user: FastApiAuthUser
+}
 
 interface RequestOptions<T> {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
   query?: Record<string, string | number | boolean | undefined>
+  idempotencyKey?: string
   mockHandler?: () => T
+}
+
+export function getStoredBackendConnection(): StoredBackendConnection {
+  const defaults = mockRepository.getSettings()
+  try {
+    const raw = window.localStorage.getItem(CONNECTION_STORAGE_KEY)
+    if (!raw) {
+      return { apiBaseUrl: defaults.apiBaseUrl, useMockData: defaults.useMockData }
+    }
+    const parsed = JSON.parse(raw) as Partial<StoredBackendConnection>
+    return {
+      apiBaseUrl: parsed.apiBaseUrl || defaults.apiBaseUrl,
+      useMockData: typeof parsed.useMockData === 'boolean' ? parsed.useMockData : defaults.useMockData,
+    }
+  } catch {
+    return { apiBaseUrl: defaults.apiBaseUrl, useMockData: defaults.useMockData }
+  }
+}
+
+export function setStoredBackendConnection(conn: StoredBackendConnection): void {
+  try {
+    window.localStorage.setItem(CONNECTION_STORAGE_KEY, JSON.stringify(conn))
+  } catch {
+    // Ignore storage quota errors
+  }
+  const current = mockRepository.getSettings()
+  mockRepository.updateSettings({
+    ...current,
+    apiBaseUrl: conn.apiBaseUrl,
+    useMockData: conn.useMockData,
+  })
+}
+
+export function getStoredAuthSession(): FastApiAuthSession | null {
+  try {
+    const raw = window.localStorage.getItem(AUTH_SESSION_STORAGE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw) as FastApiAuthSession
+  } catch {
+    return null
+  }
+}
+
+export function setStoredAuthSession(session: FastApiAuthSession): void {
+  try {
+    window.localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearStoredAuthSession(): void {
+  try {
+    window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function buildUrl(baseUrl: string, endpoint: string, query?: RequestOptions<unknown>['query']): string {
@@ -32,6 +118,13 @@ function createMeta(source: ApiMeta['source']): ApiMeta {
   }
 }
 
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
 async function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(resolve, ms)
@@ -49,18 +142,19 @@ async function delay(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Central API client structured for a Python FastAPI backend (/api/v1/...).
- * - In FastAPI Live Mode, performs real HTTP calls and surfaces real errors without faking success.
- * - In Mock Repository Mode, delegates to the stateful local mock repository so UI workflows remain testable standalone.
+ * Central API client structured for the Python FastAPI backend (/api/v1/...).
+ * - In FastAPI Live Mode, performs real HTTP calls with JWT Bearer & Idempotency-Key headers
+ *   and NEVER silently falls back to mock data on failure.
+ * - In Mock Repository Mode, delegates to the stateful local mock repository for standalone demos.
  */
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions<T> = {}
 ): Promise<ApiResponse<T>> {
-  const { method = 'GET', body, signal, query, mockHandler } = options
-  const settings = mockRepository.getSettings()
+  const { method = 'GET', body, signal, query, idempotencyKey, mockHandler } = options
+  const conn = getStoredBackendConnection()
 
-  if (settings.useMockData) {
+  if (conn.useMockData) {
     if (!mockHandler) {
       throw new ApiError({
         message: `Endpoint ${method} ${endpoint} requires an active FastAPI backend connection.`,
@@ -87,38 +181,59 @@ export async function apiRequest<T>(
     }
   }
 
-  const url = buildUrl(settings.apiBaseUrl, endpoint, query)
+  const url = buildUrl(conn.apiBaseUrl, endpoint, query)
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), 12000)
 
   const onExternalAbort = () => controller.abort()
   signal?.addEventListener('abort', onExternalAbort, { once: true })
 
+  const session = getStoredAuthSession()
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (session?.accessToken) {
+    headers['Authorization'] = `Bearer ${session.accessToken}`
+  }
+  if (method === 'POST') {
+    headers['Idempotency-Key'] = idempotencyKey || generateIdempotencyKey()
+  }
+
   try {
     const response = await fetch(url, {
       method,
-      headers: {
-        Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      },
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     })
 
     if (!response.ok) {
       let message = `FastAPI request failed with HTTP ${response.status}`
+      let code = `HTTP_${response.status}`
+      let details: ApiErrorDetail[] | undefined
       try {
-        const errorJson = (await response.json()) as { detail?: string; message?: string }
+        const errorJson = (await response.json()) as {
+          detail?: string
+          message?: string
+          code?: string
+          details?: ApiErrorDetail[]
+        }
         if (errorJson.detail) message = errorJson.detail
         else if (errorJson.message) message = errorJson.message
+        if (errorJson.code) code = errorJson.code
+        if (errorJson.details) details = errorJson.details
       } catch {
         // Ignore non-JSON error body
       }
       throw new ApiError({
         message,
         status: response.status,
-        code: `HTTP_${response.status}`,
+        code,
         endpoint,
+        details,
       })
     }
 
@@ -141,7 +256,7 @@ export async function apiRequest<T>(
       })
     }
     throw new ApiError({
-      message: `Unable to reach FastAPI backend at ${settings.apiBaseUrl}. Verify the backend server is running and CORS is enabled.`,
+      message: `Unable to reach FastAPI backend at ${conn.apiBaseUrl}. Verify the backend server is running and CORS is enabled.`,
       status: 503,
       code: 'BACKEND_UNREACHABLE',
       endpoint,
@@ -150,6 +265,82 @@ export async function apiRequest<T>(
     window.clearTimeout(timeout)
     signal?.removeEventListener('abort', onExternalAbort)
   }
+}
+
+/**
+ * Authenticates directly against FastAPI POST /auth/login and stores the returned JWT session.
+ */
+export async function loginFastApi(
+  baseUrl: string,
+  email: string,
+  password: string
+): Promise<FastApiAuthSession> {
+  const url = buildUrl(baseUrl, '/auth/login')
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  })
+
+  if (!response.ok) {
+    let message = `Authentication failed (HTTP ${response.status})`
+    let code = `HTTP_${response.status}`
+    try {
+      const errorJson = (await response.json()) as { detail?: string; code?: string }
+      if (errorJson.detail) message = errorJson.detail
+      if (errorJson.code) code = errorJson.code
+    } catch {
+      // Ignore non-JSON error
+    }
+    throw new ApiError({
+      message,
+      status: response.status,
+      code,
+      endpoint: '/auth/login',
+    })
+  }
+
+  const envelope = (await response.json()) as ApiResponse<{
+    accessToken: string
+    tokenType: string
+    expiresIn: number
+    user: FastApiAuthUser
+  }>
+
+  const session: FastApiAuthSession = {
+    accessToken: envelope.data.accessToken,
+    tokenType: envelope.data.tokenType,
+    expiresIn: envelope.data.expiresIn,
+    issuedAt: new Date().toISOString(),
+    user: envelope.data.user,
+  }
+  setStoredAuthSession(session)
+  return session
+}
+
+/**
+ * Revokes the active JWT server-side via POST /auth/logout before clearing local browser storage.
+ */
+export async function logoutFastApi(baseUrl: string): Promise<void> {
+  const session = getStoredAuthSession()
+  if (session?.accessToken) {
+    try {
+      const url = buildUrl(baseUrl, '/auth/logout')
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      })
+    } catch {
+      // Clear local session even if backend is unreachable
+    }
+  }
+  clearStoredAuthSession()
 }
 
 /**

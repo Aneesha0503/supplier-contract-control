@@ -28,6 +28,7 @@ import type {
   PartialGrnDelivery,
   RecoveryCalculationLine,
 } from '@/types/completeness'
+import type { AssuranceEngineRun } from '@/types/engine'
 
 /**
  * Pure domain calculation module.
@@ -488,5 +489,23 @@ export function computeExceptionTriageSummary(exceptions: ComplianceException[])
     investigating,
     criticalOpen,
     unlinkedExposureUsd,
+  }
+}
+
+export function computeAssuranceRunsSummary(runs: AssuranceEngineRun[]) {
+  const total = runs.length
+  const passCount = runs.filter((r) => r.outcome === 'PASS').length
+  const incompleteCount = runs.filter((r) => r.outcome === 'INCOMPLETE_PENDING').length
+  const exceptionCount = runs.filter((r) => r.outcome === 'POTENTIAL_EXCEPTION').length
+  const continuousCount = runs.filter((r) => r.entryPoint === 'Continuous Monitoring').length
+  const onDemandCount = runs.filter((r) => r.entryPoint === 'On-Demand Investigation').length
+
+  return {
+    total,
+    passCount,
+    incompleteCount,
+    exceptionCount,
+    continuousCount,
+    onDemandCount,
   }
 }

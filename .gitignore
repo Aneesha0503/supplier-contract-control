@@ -18,3 +18,11 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Python Backend
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite3

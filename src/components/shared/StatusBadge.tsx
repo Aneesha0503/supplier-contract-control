@@ -19,6 +19,13 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   Executed: { variant: 'emerald', dotClass: 'bg-emerald-600' },
   Accepted: { variant: 'emerald', dotClass: 'bg-emerald-600' },
   'Verified Closed': { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  PASS: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  'Verified Active': { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  'Simulated — Connected': { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Valid: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Extracted: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  'Resolved — Mapped': { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Reprocessed: { variant: 'emerald', dotClass: 'bg-emerald-600' },
   Low: { variant: 'emerald', dotClass: 'bg-emerald-600' },
 
   // Blue / In Progress / Actioned
@@ -30,6 +37,8 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   'In Renewal': { variant: 'blue', dotClass: 'bg-blue-600' },
   'In Progress': { variant: 'blue', dotClass: 'bg-blue-600' },
   Extracting: { variant: 'blue', dotClass: 'bg-blue-600' },
+  'Continuous Monitoring': { variant: 'blue', dotClass: 'bg-blue-600' },
+  'On-Demand Investigation': { variant: 'navy', dotClass: 'bg-blue-400' },
   Strategic: { variant: 'blue', dotClass: 'bg-blue-600' },
 
   // Warning / Review / Medium
@@ -60,6 +69,12 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   'In Legal Review': { variant: 'amber', dotClass: 'bg-amber-600' },
   'Verification Pending': { variant: 'amber', dotClass: 'bg-amber-600' },
   'Short-Shipped': { variant: 'amber', dotClass: 'bg-amber-600' },
+  INCOMPLETE_PENDING: { variant: 'amber', dotClass: 'bg-amber-600' },
+  'AI Draft — Pending Verification': { variant: 'amber', dotClass: 'bg-amber-600' },
+  Warning: { variant: 'amber', dotClass: 'bg-amber-600' },
+  'Duplicate Flagged': { variant: 'amber', dotClass: 'bg-amber-600' },
+  'Evidence Insufficient': { variant: 'amber', dotClass: 'bg-amber-600' },
+  Delegated: { variant: 'blue', dotClass: 'bg-blue-600' },
   Medium: { variant: 'amber', dotClass: 'bg-amber-600' },
   Flagged: { variant: 'amber', dotClass: 'bg-amber-600' },
 
@@ -83,6 +98,12 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   'Missing Evidence': { variant: 'red', dotClass: 'bg-red-600' },
   Blocked: { variant: 'red', dotClass: 'bg-red-600' },
   'Simulated — Sync Failed': { variant: 'red', dotClass: 'bg-red-600' },
+  POTENTIAL_EXCEPTION: { variant: 'red', dotClass: 'bg-red-600' },
+  'Simulated — Credential Expired': { variant: 'red', dotClass: 'bg-red-600' },
+  Quarantined: { variant: 'red', dotClass: 'bg-red-600' },
+  Invalid: { variant: 'red', dotClass: 'bg-red-600' },
+  'Confirmed Non-Compliance': { variant: 'red', dotClass: 'bg-red-600' },
+  'Potential Exception': { variant: 'amber', dotClass: 'bg-amber-600' },
 
   // Neutral / Draft
   Open: { variant: 'slate', dotClass: 'bg-slate-500' },
@@ -91,6 +112,9 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   Queued: { variant: 'slate', dotClass: 'bg-slate-400' },
   Pending: { variant: 'slate', dotClass: 'bg-slate-400' },
   Superseded: { variant: 'slate', dotClass: 'bg-slate-400' },
+  Disconnected: { variant: 'slate', dotClass: 'bg-slate-500' },
+  'Planned (Not Configured)': { variant: 'slate', dotClass: 'bg-slate-400' },
+  'Suppressed Duplicate': { variant: 'slate', dotClass: 'bg-slate-500' },
   Dismissed: { variant: 'slate', dotClass: 'bg-slate-400' },
   Identified: { variant: 'slate', dotClass: 'bg-slate-500' },
   Preferred: { variant: 'slate', dotClass: 'bg-slate-500' },

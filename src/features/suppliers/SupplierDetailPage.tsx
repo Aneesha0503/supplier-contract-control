@@ -7,11 +7,15 @@ import {
   CheckCircle2,
   DollarSign,
   FileText,
+  Link2,
   Mail,
   Phone,
+  Play,
   ShieldCheck,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { usePlantScope } from '@/components/layout/AppShell'
+import { assuranceEngineService } from '@/services/assuranceEngineService'
 import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { DataTable } from '@/components/shared/DataTable'
@@ -34,9 +38,19 @@ import type {
 export function SupplierDetailPage() {
   const { supplierId = '' } = useParams()
   const navigate = useNavigate()
+  const { openOnDemandInvestigation } = usePlantScope()
 
   const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => supplierService.getDetail(supplierId, signal).then((res) => res.data),
+    async (signal) => {
+      const [detailRes, mappingsRes] = await Promise.all([
+        supplierService.getDetail(supplierId, signal),
+        assuranceEngineService.listExternalMappings(supplierId, signal),
+      ])
+      return {
+        ...detailRes.data,
+        externalMappings: mappingsRes.data,
+      }
+    },
     [supplierId]
   )
 
@@ -261,7 +275,15 @@ export function SupplierDetailPage() {
     )
   }
 
-  const { supplier, contracts, exceptions, goodsReceipts, workOrders, assuranceCases } = data
+  const {
+    supplier,
+    contracts,
+    exceptions,
+    goodsReceipts,
+    workOrders,
+    assuranceCases,
+    externalMappings,
+  } = data
 
   return (
     <div>
@@ -279,10 +301,19 @@ export function SupplierDetailPage() {
           </div>
         }
         actions={
-          <Button size="sm" variant="outline" onClick={() => navigate('/contracts')}>
-            <FileText className="h-3.5 w-3.5" />
-            All Contracts
-          </Button>
+          <>
+            <Button
+              size="sm"
+              onClick={() => openOnDemandInvestigation({ supplierId: supplier.id })}
+            >
+              <Play className="h-3.5 w-3.5" />
+              Run On-Demand Check
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => navigate('/contracts')}>
+              <FileText className="h-3.5 w-3.5" />
+              All Contracts
+            </Button>
+          </>
         }
       />
 
@@ -374,6 +405,45 @@ export function SupplierDetailPage() {
                         {cert}
                       </Badge>
                     ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      External ERP Vendor ID Mappings & Continuous Monitoring Scope
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-xs text-blue-700"
+                      onClick={() => navigate('/settings?tab=integrations')}
+                    >
+                      Configure Scope
+                    </Button>
+                  </div>
+                  <div className="mt-2 space-y-2">
+                    {externalMappings.length === 0 ? (
+                      <p className="text-xs text-slate-500">
+                        No external ERP/AP/CMMS vendor IDs mapped yet. Map an ID in Continuous Monitoring & Integrations to enable automated sync.
+                      </p>
+                    ) : (
+                      externalMappings.map((m) => (
+                        <div
+                          key={m.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Link2 className="h-3.5 w-3.5 text-blue-700 shrink-0" />
+                            <span className="font-semibold text-slate-900">{m.sourceSystem}</span>
+                            <span className="font-mono text-slate-700">{m.externalVendorId}</span>
+                            <span className="text-slate-400">•</span>
+                            <span className="text-slate-600">{m.syncCadence}</span>
+                          </div>
+                          <StatusBadge status={m.monitoringEnabled ? 'Active' : 'Draft'} />
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
 
