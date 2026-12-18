@@ -8,14 +8,19 @@ import {
   Cpu,
   DollarSign,
   FileText,
+  Play,
   Scale,
+  ShieldCheck,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { usePlantScope } from '@/components/layout/AppShell'
 import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { DataTable } from '@/components/shared/DataTable'
 import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
 import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { ConfirmActionDialog } from '@/components/shared/ConfirmActionDialog'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { useToast } from '@/components/shared/ToastProvider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { contractService, type EnrichedPriceScheduleItem } from '@/services/contractService'
+import { assuranceEngineService } from '@/services/assuranceEngineService'
 import {
   formatCurrency,
   formatDate,
@@ -39,13 +45,40 @@ import type { RepositoryDocument } from '@/types/governance'
 export function ContractDetailPage() {
   const { contractId = '' } = useParams()
   const navigate = useNavigate()
+  const { openOnDemandInvestigation } = usePlantScope()
+  const { user, can } = useAuthRole()
   const { notify } = useToast()
   const [extracting, setExtracting] = React.useState(false)
+  const [verifyTarget, setVerifyTarget] = React.useState<ContractObligation | null>(null)
+  const [verifyingObl, setVerifyingObl] = React.useState(false)
 
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => contractService.getDetail(contractId, signal).then((res) => res.data),
     [contractId]
   )
+
+  const handleConfirmVerifyObligation = async () => {
+    if (!verifyTarget) return
+    setVerifyingObl(true)
+    try {
+      await assuranceEngineService.verifyObligation(contractId, verifyTarget.id, user.name)
+      notify({
+        tone: 'success',
+        title: 'Obligation Verified & Activated',
+        description: `${verifyTarget.clauseRef} is now active for automated compliance decisions.`,
+      })
+      setVerifyTarget(null)
+      refetch()
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Verification Failed',
+        description: err instanceof Error ? err.message : 'Unable to verify obligation.',
+      })
+    } finally {
+      setVerifyingObl(false)
+    }
+  }
 
   const handleRunClauseExtraction = async () => {
     setExtracting(true)
@@ -121,8 +154,36 @@ export function ContractDetailPage() {
           </span>
         ),
       },
+      {
+        id: 'activationGate',
+        header: 'Governance Gate',
+        enableSorting: false,
+        cell: ({ row }) => {
+          const state =
+            row.original.activationState ??
+            (row.index === 0 ? 'AI Draft — Pending Verification' : 'Verified Active')
+          if (state === 'Verified Active') {
+            return <StatusBadge status="Verified Active" />
+          }
+          return (
+            <div className="flex flex-col gap-1 items-start">
+              <StatusBadge status="AI Draft — Pending Verification" />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!can('obligation:verify_activate')}
+                onClick={() => setVerifyTarget(row.original)}
+                className="h-7 text-[11px]"
+              >
+                <ShieldCheck className="h-3 w-3" />
+                Verify & Activate
+              </Button>
+            </div>
+          )
+        },
+      },
     ],
-    []
+    [can]
   )
 
   const priceColumns = React.useMemo<ColumnDef<EnrichedPriceScheduleItem, unknown>[]>(
@@ -392,17 +453,29 @@ export function ContractDetailPage() {
         actions={
           <>
             <Button
+              size="sm"
+              onClick={() =>
+                openOnDemandInvestigation({
+                  supplierId: contract.supplierId,
+                  contractId: contract.id,
+                })
+              }
+            >
+              <Play className="h-3.5 w-3.5" />
+              On-Demand Check
+            </Button>
+            <Button
               variant="outline"
               size="sm"
               onClick={handleRunClauseExtraction}
               disabled={extracting}
             >
               <Cpu className="h-3.5 w-3.5" />
-              {extracting ? 'Requesting...' : 'Run FastAPI Clause Extraction'}
+              {extracting ? 'Requesting...' : 'Run FastAPI Extraction'}
             </Button>
-            <Button size="sm" onClick={() => navigate('/assurance-cases')}>
+            <Button variant="outline" size="sm" onClick={() => navigate('/assurance-cases')}>
               <Scale className="h-3.5 w-3.5" />
-              Assurance Cases
+              Cases
             </Button>
           </>
         }
@@ -564,6 +637,20 @@ export function ContractDetailPage() {
           />
         </TabsContent>
       </Tabs>
+      <ConfirmActionDialog
+        open={!!verifyTarget}
+        onOpenChange={(open) => !open && setVerifyTarget(null)}
+        title="Verify & Activate Contractual Obligation?"
+        description={
+          verifyTarget
+            ? `Confirm that "${verifyTarget.title}" (${verifyTarget.clauseRef}) accurately reflects the executed contract.`
+            : ''
+        }
+        consequenceNote="Once verified by an authorized user, this obligation becomes active in the deterministic compliance engine for Continuous Monitoring and On-Demand Investigations."
+        confirmLabel="Verify & Activate"
+        isLoading={verifyingObl}
+        onConfirm={handleConfirmVerifyObligation}
+      />
     </div>
   )
 }

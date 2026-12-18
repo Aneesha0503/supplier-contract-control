@@ -35,6 +35,8 @@ export interface ContractObligation {
   financialPenaltyRule: string
   estimatedExposureUsd: number
   lastVerifiedAt: string
+  activationState?: 'Verified Active' | 'AI Draft — Pending Verification'
+  verifiedBy?: string
 }
 
 export interface PriceScheduleItem {

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Activity, AlertCircle, CheckCircle2, Save, Server } from 'lucide-react'
+import { Activity, AlertCircle, CheckCircle2, KeyRound, LogOut, Save, Server } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { FormField } from '@/components/shared/FormField'
 import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
@@ -20,9 +20,17 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ComplianceRulesTab } from './components/ComplianceRulesTab'
 import { DataSourcesIntegrationsTab } from './components/DataSourcesIntegrationsTab'
+import { DataMappingQualityTab } from './components/DataMappingQualityTab'
+import { OrganizationGovernanceTab } from './components/OrganizationGovernanceTab'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { governanceService } from '@/services/governanceService'
-import { checkFastApiHealth } from '@/services/apiClient'
+import {
+  checkFastApiHealth,
+  getStoredAuthSession,
+  loginFastApi,
+  logoutFastApi,
+  type FastApiAuthSession,
+} from '@/services/apiClient'
 import {
   platformSettingsSchema,
   type PlatformSettingsFormValues,
@@ -37,6 +45,12 @@ export function SettingsPage() {
     message: string
   } | null>(null)
   const [testingHealth, setTestingHealth] = React.useState(false)
+  const [liveSession, setLiveSession] = React.useState<FastApiAuthSession | null>(() =>
+    getStoredAuthSession()
+  )
+  const [loginEmail, setLoginEmail] = React.useState('c.alvarez@apex-manufacturing.com')
+  const [loginPassword, setLoginPassword] = React.useState('SupplierControl2026!')
+  const [signingIn, setSigningIn] = React.useState(false)
 
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => governanceService.getSettings(signal).then((res) => res.data),
@@ -71,6 +85,38 @@ export function SettingsPage() {
     setTestingHealth(false)
   }
 
+  const handleLiveSignIn = async () => {
+    const targetUrl = apiBaseUrl || 'http://localhost:8000/api/v1'
+    setSigningIn(true)
+    try {
+      const session = await loginFastApi(targetUrl, loginEmail, loginPassword)
+      setLiveSession(session)
+      notify({
+        tone: 'success',
+        title: 'FastAPI JWT Session Active',
+        description: `Signed in as ${session.user.name} (${session.user.roleLabel}).`,
+      })
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'FastAPI Sign-In Failed',
+        description: err instanceof Error ? err.message : 'Unable to authenticate with FastAPI.',
+      })
+    } finally {
+      setSigningIn(false)
+    }
+  }
+
+  const handleLiveSignOut = async () => {
+    await logoutFastApi(apiBaseUrl || 'http://localhost:8000/api/v1')
+    setLiveSession(null)
+    notify({
+      tone: 'info',
+      title: 'FastAPI Session Revoked',
+      description: 'Revoked JWT server-side and cleared browser storage.',
+    })
+  }
+
   const onSubmit = async (values: PlatformSettingsFormValues) => {
     try {
       const res = await governanceService.saveSettings(values)
@@ -102,8 +148,10 @@ export function SettingsPage() {
       >
         <TabsList>
           <TabsTrigger value="platform">Platform & FastAPI</TabsTrigger>
+          <TabsTrigger value="org">Organization & Access</TabsTrigger>
+          <TabsTrigger value="integrations">Continuous Monitoring & Integrations</TabsTrigger>
+          <TabsTrigger value="mapping">Data Mapping & Quality</TabsTrigger>
           <TabsTrigger value="rules">Compliance Rules & Tolerances</TabsTrigger>
-          <TabsTrigger value="integrations">Data Sources & Integrations</TabsTrigger>
         </TabsList>
 
         <TabsContent value="platform">
@@ -185,6 +233,64 @@ export function SettingsPage() {
                   </span>
                 </span>
               </label>
+
+              {/* FastAPI Live JWT Session */}
+              <div className="rounded-md border border-slate-200 bg-white p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                    <KeyRound className="h-3.5 w-3.5 text-blue-700" />
+                    FastAPI Live JWT Session (Milestone 1 Multi-Tenant Auth)
+                  </div>
+                  {liveSession ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 border border-emerald-200">
+                      Authenticated: {liveSession.user.name} ({liveSession.user.roleLabel})
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-500">Not signed in to FastAPI</span>
+                  )}
+                </div>
+
+                {liveSession ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                    <div>
+                      <span className="font-medium text-slate-800">{liveSession.user.email}</span> · Tenant{' '}
+                      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">
+                        {liveSession.user.organizationId}
+                      </code>
+                    </div>
+                    <Button type="button" size="sm" variant="outline" onClick={handleLiveSignOut}>
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign Out JWT
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <Input
+                      type="email"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="user@apex-manufacturing.com"
+                      className="text-xs"
+                    />
+                    <Input
+                      type="password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="Password"
+                      className="text-xs"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={signingIn}
+                      onClick={handleLiveSignIn}
+                    >
+                      <KeyRound className="h-3.5 w-3.5" />
+                      {signingIn ? 'Signing in...' : 'Sign In to FastAPI'}
+                    </Button>
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -324,6 +430,14 @@ export function SettingsPage() {
           </div>
         </form>
       )}
+        </TabsContent>
+
+        <TabsContent value="org">
+          <OrganizationGovernanceTab />
+        </TabsContent>
+
+        <TabsContent value="mapping">
+          <DataMappingQualityTab />
         </TabsContent>
 
         <TabsContent value="rules">

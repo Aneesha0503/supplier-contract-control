@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Menu,
+  Play,
   Search,
   ShieldCheck,
   X,
@@ -11,6 +12,10 @@ import {
 import { APP_NAVIGATION, NAV_GROUPS } from './navigation'
 import { cn } from '@/lib/utils'
 import { MANUFACTURING_PLANTS } from '@/mocks/manufacturingData'
+import { DEMO_USER_PROFILES, type UserRole } from '@/domain/permissions'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
+import { Button } from '@/components/ui/button'
+import { OnDemandInvestigationDialog } from '@/features/assurance-cases/components/OnDemandInvestigationDialog'
 import {
   Select,
   SelectContent,
@@ -22,11 +27,13 @@ import {
 interface AppShellContextValue {
   selectedPlant: string
   setSelectedPlant: (plant: string) => void
+  openOnDemandInvestigation: (opts?: { supplierId?: string; contractId?: string }) => void
 }
 
 const AppShellContext = React.createContext<AppShellContextValue>({
   selectedPlant: 'ALL',
   setSelectedPlant: () => {},
+  openOnDemandInvestigation: () => {},
 })
 
 export function usePlantScope() {
@@ -52,10 +59,24 @@ function getRouteMeta(pathname: string): { section: string; detailLabel?: string
 export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { user, setRole } = useAuthRole()
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const [selectedPlant, setSelectedPlant] = React.useState<string>('ALL')
   const [quickSearch, setQuickSearch] = React.useState('')
+  const [onDemandOpen, setOnDemandOpen] = React.useState(false)
+  const [onDemandPreset, setOnDemandPreset] = React.useState<{
+    supplierId?: string
+    contractId?: string
+  }>({})
+
+  const openOnDemandInvestigation = React.useCallback(
+    (opts?: { supplierId?: string; contractId?: string }) => {
+      setOnDemandPreset(opts ?? {})
+      setOnDemandOpen(true)
+    },
+    []
+  )
 
   const routeMeta = getRouteMeta(location.pathname)
 
@@ -124,7 +145,9 @@ export function AppShell() {
   )
 
   return (
-    <AppShellContext.Provider value={{ selectedPlant, setSelectedPlant }}>
+    <AppShellContext.Provider
+      value={{ selectedPlant, setSelectedPlant, openOnDemandInvestigation }}
+    >
       <div className="flex min-h-screen bg-slate-50 text-slate-900">
         {/* Desktop Sidebar */}
         <aside
@@ -278,21 +301,37 @@ export function AppShell() {
                 </Select>
               </div>
 
-              {/* User Avatar Chip */}
-              <button
-                type="button"
-                onClick={() => navigate('/settings')}
-                className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1 hover:bg-slate-50 cursor-pointer"
-                title="Account & Platform Settings"
+              {/* Entry Point B Launcher */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => openOnDemandInvestigation()}
+                className="hidden md:inline-flex h-8.5 border-blue-200 bg-blue-50/70 text-blue-800 hover:bg-blue-100"
               >
-                <div className="flex h-6.5 w-6.5 items-center justify-center rounded-full bg-slate-900 text-[11px] font-semibold text-white">
-                  CA
-                </div>
-                <div className="hidden xl:block text-left leading-tight">
-                  <div className="text-xs font-semibold text-slate-800">Catherine Alvarez</div>
-                  <div className="text-[10px] text-slate-500">VP Global Procurement</div>
-                </div>
-              </button>
+                <Play className="h-3.5 w-3.5" />
+                On-Demand Check
+              </Button>
+
+              {/* Active Role Switcher (RBAC UX Preview) */}
+              <div className="w-[148px] xl:w-[190px]">
+                <Select value={user.role} onValueChange={(v) => setRole(v as UserRole)}>
+                  <SelectTrigger className="h-8.5 text-xs border-slate-200 bg-white" title="Switch active RBAC role">
+                    <div className="flex items-center gap-1.5 truncate">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
+                        {user.initials}
+                      </span>
+                      <span className="truncate font-medium text-slate-800">{user.name}</span>
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DEMO_USER_PROFILES.map((profile) => (
+                      <SelectItem key={profile.role} value={profile.role}>
+                        {profile.name} — {profile.roleLabel}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </header>
 
@@ -303,6 +342,13 @@ export function AppShell() {
             </div>
           </main>
         </div>
+
+        <OnDemandInvestigationDialog
+          open={onDemandOpen}
+          onOpenChange={setOnDemandOpen}
+          initialSupplierId={onDemandPreset.supplierId}
+          initialContractId={onDemandPreset.contractId}
+        />
       </div>
     </AppShellContext.Provider>
   )

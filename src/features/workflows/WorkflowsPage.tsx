@@ -7,32 +7,57 @@ import {
   Check,
   ClipboardList,
   GitPullRequestDraft,
+  History,
   MessageSquareWarning,
   RotateCcw,
+  ShieldAlert,
+  UserCheck,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { DataTable } from '@/components/shared/DataTable'
 import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
-import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { ErrorState, LoadingState, PermissionNotice } from '@/components/shared/AsyncStates'
+import { ConfirmActionDialog } from '@/components/shared/ConfirmActionDialog'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { useToast } from '@/components/shared/ToastProvider'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { governanceService } from '@/services/governanceService'
-import { formatCurrency, formatDate } from '@/domain/formatters'
+import { enterpriseService } from '@/services/enterpriseService'
+import { formatCurrency, formatDate, formatDateTime } from '@/domain/formatters'
 import type { ApprovalStatus, ApprovalWorkflowItem } from '@/types/governance'
 import type { InboxTaskItem } from '@/types/extensions'
+import type { ApprovalHistoryRecord, DelegationRecord } from '@/types/enterprise'
 
-type InboxTab = 'approvals' | 'investigations' | 'clarifications' | 'escalated'
+type InboxTab = 'approvals' | 'investigations' | 'clarifications' | 'escalated' | 'delegation' | 'history'
 
 export function WorkflowsPage() {
   const { notify } = useToast()
+  const { user, can, requiredRolesFor } = useAuthRole()
   const [activeTab, setActiveTab] = React.useState<InboxTab>('approvals')
   const [busyId, setBusyId] = React.useState<string | null>(null)
+  const [confirmDecision, setConfirmDecision] = React.useState<{
+    item: ApprovalWorkflowItem
+    status: ApprovalStatus
+  } | null>(null)
+
+  const canApprove = can('workflow:approve_recovery')
 
   const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => governanceService.getTasksInbox(signal).then((res) => res.data),
+    async (signal) => {
+      const [inboxRes, govRes] = await Promise.all([
+        governanceService.getTasksInbox(signal),
+        enterpriseService.getGovernanceDirectory(signal),
+      ])
+      return {
+        ...inboxRes.data,
+        delegations: govRes.data.delegations,
+        approvalHistory: govRes.data.approvalHistory,
+      }
+    },
     []
   )
 
@@ -40,12 +65,13 @@ export function WorkflowsPage() {
     async (item: ApprovalWorkflowItem, status: ApprovalStatus) => {
       setBusyId(item.id)
       try {
-        const res = await governanceService.decideApproval(item.id, status)
+        const res = await governanceService.decideApproval(item.id, status, user.name)
         notify({
           tone: status === 'Approved' ? 'success' : 'info',
           title: `Workflow ${status}`,
-          description: `${res.data.workflowCode} updated via ${res.meta.source} and logged to Audit Trail.`,
+          description: `${res.data.workflowCode} updated by ${user.name} via ${res.meta.source} and logged to Audit Trail.`,
         })
+        setConfirmDecision(null)
         refetch()
       } catch (err) {
         notify({
@@ -144,12 +170,21 @@ export function WorkflowsPage() {
           if (!actionable) {
             return <span className="text-xs text-slate-400">Completed</span>
           }
+          const isSelfSubmitted = item.submittedBy === user.name
+          if (isSelfSubmitted) {
+            return (
+              <Badge variant="red" title="Segregation of Duties: Submitter cannot approve own request">
+                <ShieldAlert className="h-3 w-3" />
+                SoD Blocked (Self-Submitted)
+              </Badge>
+            )
+          }
           return (
             <div className="flex items-center gap-1.5">
               <Button
                 size="sm"
-                disabled={busyId === item.id}
-                onClick={() => handleDecision(item, 'Approved')}
+                disabled={!canApprove || busyId === item.id}
+                onClick={() => setConfirmDecision({ item, status: 'Approved' })}
               >
                 <Check className="h-3.5 w-3.5" />
                 Approve
@@ -157,8 +192,8 @@ export function WorkflowsPage() {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={busyId === item.id}
-                onClick={() => handleDecision(item, 'Changes Requested')}
+                disabled={!canApprove || busyId === item.id}
+                onClick={() => setConfirmDecision({ item, status: 'Changes Requested' })}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Return
@@ -168,7 +203,98 @@ export function WorkflowsPage() {
         },
       },
     ],
-    [busyId, handleDecision]
+    [busyId, canApprove, user.name]
+  )
+
+  const delegationColumns = React.useMemo<ColumnDef<DelegationRecord, unknown>[]>(
+    () => [
+      { accessorKey: 'delegatorName', header: 'Delegator' },
+      { accessorKey: 'delegateName', header: 'Authorized Delegate' },
+      {
+        accessorKey: 'maxAmountUsd',
+        header: 'Authority Ceiling',
+        cell: ({ row }) => (
+          <span className="font-semibold tabular-nums">
+            {formatCurrency(row.original.maxAmountUsd)}
+          </span>
+        ),
+      },
+      {
+        id: 'window',
+        header: 'Effective Window',
+        cell: ({ row }) => (
+          <span className="text-xs tabular-nums whitespace-nowrap">
+            {formatDate(row.original.validFrom)} → {formatDate(row.original.validTo)}
+          </span>
+        ),
+      },
+      { accessorKey: 'reason', header: 'Business Justification' },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+    ],
+    []
+  )
+
+  const historyColumns = React.useMemo<ColumnDef<ApprovalHistoryRecord, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'workflowCode',
+        header: 'Workflow ID',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-semibold text-slate-900">
+            {row.original.workflowCode}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'title',
+        header: 'Decision & Audit Note',
+        cell: ({ row }) => (
+          <div className="min-w-[240px]">
+            <div className="font-medium text-slate-900">{row.original.title}</div>
+            <div className="text-xs text-slate-500">{row.original.notes}</div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'amountUsd',
+        header: 'Value',
+        cell: ({ row }) => (
+          <span className="font-semibold tabular-nums">{formatCurrency(row.original.amountUsd)}</span>
+        ),
+      },
+      {
+        id: 'actors',
+        header: 'Submitter → Approver (SoD)',
+        cell: ({ row }) => (
+          <div className="text-xs whitespace-nowrap">
+            <span>{row.original.submittedBy}</span> →{' '}
+            <strong className="text-slate-900">{row.original.decidedBy}</strong>
+            {row.original.sodVerified && (
+              <div className="text-[10px] text-emerald-700">SoD Verified</div>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'decision',
+        header: 'Decision',
+        cell: ({ row }) => <StatusBadge status={row.original.decision} />,
+      },
+      {
+        accessorKey: 'decidedAt',
+        header: 'Timestamp',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
+            {formatDateTime(row.original.decidedAt)}
+          </span>
+        ),
+      },
+    ],
+    []
   )
 
   const taskColumns = React.useMemo<ColumnDef<InboxTaskItem, unknown>[]>(
@@ -277,12 +403,18 @@ export function WorkflowsPage() {
         description="Unified My Tasks & Approval Inbox for dual-control recovery sign-offs, assigned investigations, supplier clarification requests, and escalated cases."
       />
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <LoadingState variant="detail" />
       ) : error ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data ? (
         <div className="space-y-6">
+          {!canApprove && (
+            <PermissionNotice
+              actionLabel="approve or return commercial recovery workflows"
+              requiredRoles={requiredRolesFor('workflow:approve_recovery')}
+            />
+          )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard
               label="Pending Approvals"
@@ -332,6 +464,14 @@ export function WorkflowsPage() {
               <TabsTrigger value="escalated">
                 Escalated Cases ({escalations.length})
               </TabsTrigger>
+              <TabsTrigger value="delegation">
+                <UserCheck className="mr-1.5 h-3.5 w-3.5" />
+                Delegation ({data.delegations.length})
+              </TabsTrigger>
+              <TabsTrigger value="history">
+                <History className="mr-1.5 h-3.5 w-3.5" />
+                Approval History ({data.approvalHistory.length})
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="approvals">
@@ -364,9 +504,51 @@ export function WorkflowsPage() {
                 emptyDescription="All high-severity cases are currently progressing within SLA windows."
               />
             </TabsContent>
+
+            <TabsContent value="delegation">
+              <DataTable
+                columns={delegationColumns}
+                data={data.delegations}
+                emptyTitle="No active approval delegations"
+                emptyDescription="Active authority delegations for out-of-office executive approvers appear here."
+              />
+            </TabsContent>
+
+            <TabsContent value="history">
+              <DataTable
+                columns={historyColumns}
+                data={data.approvalHistory}
+                emptyTitle="No historical approvals recorded"
+                emptyDescription="Completed dual-control approval decisions with Segregation of Duties verification appear here."
+              />
+            </TabsContent>
           </Tabs>
         </div>
       ) : null}
+
+      <ConfirmActionDialog
+        open={!!confirmDecision}
+        onOpenChange={(open) => !open && setConfirmDecision(null)}
+        title={
+          confirmDecision?.status === 'Approved'
+            ? `Approve ${confirmDecision.item.workflowCode}?`
+            : `Return ${confirmDecision?.item.workflowCode ?? ''} for Revision?`
+        }
+        description={
+          confirmDecision
+            ? `${confirmDecision.item.title} (${formatCurrency(confirmDecision.item.amountUsd)}).`
+            : ''
+        }
+        consequenceNote="This approval decision is recorded permanently in the immutable Audit Trail and enforces Segregation of Duties in the planned FastAPI backend."
+        confirmLabel={confirmDecision?.status === 'Approved' ? 'Confirm Approval' : 'Return to Submitter'}
+        tone={confirmDecision?.status === 'Approved' ? 'default' : 'destructive'}
+        isLoading={!!confirmDecision && busyId === confirmDecision.item.id}
+        onConfirm={() => {
+          if (confirmDecision) {
+            return handleDecision(confirmDecision.item, confirmDecision.status)
+          }
+        }}
+      />
     </div>
   )
 }

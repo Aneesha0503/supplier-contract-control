@@ -1,6 +1,10 @@
 import { computeTasksInboxSummary } from '@/domain/assuranceMetrics'
 import { mockRepository } from '@/mocks/mockRepository'
-import { apiRequest } from './apiClient'
+import {
+  apiRequest,
+  getStoredBackendConnection,
+  setStoredBackendConnection,
+} from './apiClient'
 import type { ApiResponse } from '@/types/api'
 import type { InboxTaskItem, InboxTaskStatus } from '@/types/extensions'
 import type { DocumentVersionRecord } from '@/types/completeness'
@@ -61,14 +65,23 @@ export const governanceService = {
   },
 
   async getSettings(signal?: AbortSignal): Promise<ApiResponse<PlatformSettings>> {
+    const conn = getStoredBackendConnection()
     return apiRequest<PlatformSettings>('/settings', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getSettings(),
+      mockHandler: () => ({
+        ...mockRepository.getSettings(),
+        apiBaseUrl: conn.apiBaseUrl,
+        useMockData: conn.useMockData,
+      }),
     })
   },
 
   async saveSettings(payload: PlatformSettings): Promise<ApiResponse<PlatformSettings>> {
+    setStoredBackendConnection({
+      apiBaseUrl: payload.apiBaseUrl,
+      useMockData: payload.useMockData,
+    })
     return apiRequest<PlatformSettings>('/settings', {
       method: 'PUT',
       body: payload,

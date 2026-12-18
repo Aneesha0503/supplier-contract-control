@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Inbox, Loader2, Lock, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -137,5 +137,41 @@ export function ErrorState({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+export function PermissionNotice({
+  actionLabel,
+  requiredRoles,
+}: {
+  actionLabel: string
+  requiredRoles: string
+}) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+      <div>
+        <span className="font-semibold text-slate-900">Permission Restricted:</span> Your current
+        role cannot <strong>{actionLabel}</strong>. Required role: {requiredRoles}.
+      </div>
+    </div>
+  )
+}
+
+export function PendingProcessingBanner({
+  title,
+  description,
+}: {
+  title: string
+  description: string
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-md border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-950">
+      <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-blue-700" />
+      <div>
+        <div className="font-semibold">{title}</div>
+        <p className="mt-0.5 text-blue-900/80">{description}</p>
+      </div>
+    </div>
   )
 }

@@ -2,11 +2,12 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
+  Activity,
   AlertTriangle,
-  ArrowUpRight,
   CheckCircle2,
   DollarSign,
   FileWarning,
+  Play,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
@@ -44,7 +45,7 @@ import type { ComplianceException } from '@/types/assurance'
 
 export function DashboardPage() {
   const navigate = useNavigate()
-  const { selectedPlant } = usePlantScope()
+  const { selectedPlant, openOnDemandInvestigation } = usePlantScope()
   const [selectedException, setSelectedException] = React.useState<ComplianceException | null>(null)
 
   const { data, isLoading, error, refetch } = useAsyncData(
@@ -139,9 +140,17 @@ export function DashboardPage() {
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
             </Button>
-            <Button size="sm" onClick={() => navigate('/assurance-cases')}>
-              Assurance Cases
-              <ArrowUpRight className="h-3.5 w-3.5" />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/settings?tab=integrations')}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              Continuous Monitoring
+            </Button>
+            <Button size="sm" onClick={() => openOnDemandInvestigation()}>
+              <Play className="h-3.5 w-3.5" />
+              On-Demand Investigation
             </Button>
           </>
         }
@@ -187,6 +196,73 @@ export function DashboardPage() {
               icon={<CheckCircle2 className="h-4.5 w-4.5" />}
               onClick={() => navigate('/workflows')}
             />
+          </div>
+
+          {/* Command Center Operations & Escalations Strip */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => navigate('/settings?tab=integrations')}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Integration Health
+                </div>
+                <div className="mt-0.5 text-sm font-semibold text-slate-900">
+                  15 Connectors • 1 Expired Token
+                </div>
+              </div>
+              <StatusBadge status="Simulated — Degraded" showDot={false} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/documents')}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Ingestion Health
+                </div>
+                <div className="mt-0.5 text-sm font-semibold text-slate-900">
+                  2 Needs Verification • 1 OCR Retry
+                </div>
+              </div>
+              <StatusBadge status="Needs Verification" showDot={false} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/settings?tab=mapping')}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Data Quality Quarantine
+                </div>
+                <div className="mt-0.5 text-sm font-semibold text-slate-900">
+                  3 Unmatched / Duplicate Holds
+                </div>
+              </div>
+              <StatusBadge status="Quarantined" showDot={false} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/workflows')}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Approvals & Escalations
+                </div>
+                <div className="mt-0.5 text-sm font-semibold text-slate-900">
+                  {data.metrics.pendingApprovalsCount} Pending • 2 Escalated Cases
+                </div>
+              </div>
+              <StatusBadge status="Escalated" showDot={false} />
+            </button>
           </div>
 
           {/* Analytics Row */}

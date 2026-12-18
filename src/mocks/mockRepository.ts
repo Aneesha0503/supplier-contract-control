@@ -13,6 +13,41 @@ import {
   RECOVERY_CLAIMS,
 } from './manufacturingData'
 import {
+  INITIAL_APPROVAL_HISTORY,
+  INITIAL_DELEGATIONS,
+  INITIAL_ENTERPRISE_CONNECTORS,
+  INITIAL_FIELD_MAPPINGS,
+  INITIAL_INGESTED_EMAILS,
+  INITIAL_MAPPING_VERSIONS,
+  INITIAL_ORGANIZATIONS,
+  INITIAL_QUARANTINED_RECORDS,
+} from './enterpriseData'
+import type {
+  ApprovalHistoryRecord,
+  DelegationRecord,
+  EnterpriseConnector,
+  ExcelImportPayload,
+  FieldMappingRule,
+  IngestedEmailEvidence,
+  MappingVersionEntry,
+  QuarantinedRecord,
+  TenantOrganization,
+  UpdateConnectorConfigPayload,
+} from '@/types/enterprise'
+import {
+  INITIAL_AI_INVESTIGATIONS,
+  INITIAL_ASSURANCE_RUNS,
+  INITIAL_EXTERNAL_MAPPINGS,
+} from './engineData'
+import type {
+  AiInvestigationReport,
+  AssuranceDecisionOutcome,
+  AssuranceEngineRun,
+  CreateExternalMappingPayload,
+  ExecuteOnDemandInvestigationPayload,
+  ExternalEntityMapping,
+} from '@/types/engine'
+import {
   INITIAL_CASE_CAPAS,
   INITIAL_CASE_CLARIFICATIONS,
   INITIAL_CASE_CLOSURE_GATES,
@@ -114,6 +149,17 @@ class MockManufacturingRepository {
   private caseCapas: Record<string, CorrectiveActionItem[]> = structuredClone(INITIAL_CASE_CAPAS)
   private caseClosureGates: Record<string, CaseClosureGateItem[]> = structuredClone(INITIAL_CASE_CLOSURE_GATES)
   private documentVersions: Record<string, DocumentVersionRecord[]> = structuredClone(INITIAL_DOCUMENT_VERSIONS)
+  private externalMappings: ExternalEntityMapping[] = structuredClone(INITIAL_EXTERNAL_MAPPINGS)
+  private assuranceRuns: AssuranceEngineRun[] = structuredClone(INITIAL_ASSURANCE_RUNS)
+  private aiInvestigations: Record<string, AiInvestigationReport> = structuredClone(INITIAL_AI_INVESTIGATIONS)
+  private enterpriseConnectors: EnterpriseConnector[] = structuredClone(INITIAL_ENTERPRISE_CONNECTORS)
+  private ingestedEmails: IngestedEmailEvidence[] = structuredClone(INITIAL_INGESTED_EMAILS)
+  private fieldMappings: FieldMappingRule[] = structuredClone(INITIAL_FIELD_MAPPINGS)
+  private mappingVersions: MappingVersionEntry[] = structuredClone(INITIAL_MAPPING_VERSIONS)
+  private quarantinedRecords: QuarantinedRecord[] = structuredClone(INITIAL_QUARANTINED_RECORDS)
+  private organizations: TenantOrganization[] = structuredClone(INITIAL_ORGANIZATIONS)
+  private delegations: DelegationRecord[] = structuredClone(INITIAL_DELEGATIONS)
+  private approvalHistory: ApprovalHistoryRecord[] = structuredClone(INITIAL_APPROVAL_HISTORY)
 
   getSuppliers(): Supplier[] {
     return this.suppliers
@@ -1007,6 +1053,548 @@ class MockManufacturingRepository {
         sha256Short: `${documentId.replace('-', '')}9a4f02`,
       },
     ]
+  }
+
+  // --- UI Finalization: Two Entry Points, Obligation Gate, AI Workspace & Verified Closure ---
+  getExternalMappings(supplierId?: string): ExternalEntityMapping[] {
+    if (!supplierId) return this.externalMappings
+    return this.externalMappings.filter((m) => m.supplierId === supplierId)
+  }
+
+  createExternalMapping(payload: CreateExternalMappingPayload): ExternalEntityMapping {
+    const supplier = this.getSupplierById(payload.supplierId)
+    if (!supplier) throw new Error(`Supplier "${payload.supplierId}" not found`)
+    const created: ExternalEntityMapping = {
+      id: `map-${String(this.externalMappings.length + 1).padStart(3, '0')}`,
+      supplierId: supplier.id,
+      supplierName: supplier.legalName,
+      sourceSystem: payload.sourceSystem,
+      externalVendorId: payload.externalVendorId.toUpperCase(),
+      externalContractRef: payload.externalContractRef || undefined,
+      businessUnit: payload.businessUnit,
+      monitoringEnabled: payload.monitoringEnabled,
+      syncCadence: payload.syncCadence,
+      verified: true,
+      lastMatchedAt: new Date().toISOString(),
+    }
+    this.externalMappings = [created, ...this.externalMappings]
+    this.appendAudit({
+      actorName: 'Catherine Alvarez',
+      actorRole: 'VP Global Procurement',
+      action: 'Mapped External ERP Vendor Identity',
+      module: 'Settings',
+      entityRef: `${payload.sourceSystem}:${created.externalVendorId}`,
+      plant: payload.businessUnit,
+      outcome: 'Success',
+      details: `Linked ${supplier.legalName} (${supplier.code}) to ${payload.sourceSystem} ID ${created.externalVendorId}.`,
+    })
+    return created
+  }
+
+  toggleExternalMapping(mappingId: string, monitoringEnabled: boolean): ExternalEntityMapping {
+    const m = this.externalMappings.find((item) => item.id === mappingId)
+    if (!m) throw new Error(`Mapping "${mappingId}" not found`)
+    m.monitoringEnabled = monitoringEnabled
+    this.appendAudit({
+      actorName: 'Catherine Alvarez',
+      actorRole: 'VP Global Procurement',
+      action: monitoringEnabled ? 'Enabled Continuous Monitoring Scope' : 'Paused Continuous Monitoring Scope',
+      module: 'Settings',
+      entityRef: m.externalVendorId,
+      plant: m.businessUnit,
+      outcome: 'Success',
+      details: `${m.supplierName} (${m.sourceSystem}) continuous monitoring set to ${monitoringEnabled ? 'Active' : 'Paused'}.`,
+    })
+    return m
+  }
+
+  getAssuranceRuns(): AssuranceEngineRun[] {
+    return this.assuranceRuns
+  }
+
+  executeOnDemandInvestigation(payload: ExecuteOnDemandInvestigationPayload): AssuranceEngineRun {
+    const supplier = this.getSupplierById(payload.supplierId)
+    const contract = this.getContractById(payload.contractId)
+    if (!supplier || !contract) {
+      throw new Error('Selected supplier or governing contract not found')
+    }
+
+    const matchingGoods = this.goodsReceipts.filter(
+      (g) =>
+        g.contractId === contract.id &&
+        (payload.selectedTransactionRefs.length === 0 ||
+          payload.selectedTransactionRefs.includes(g.grnNumber) ||
+          payload.selectedTransactionRefs.includes(g.invoiceNumber))
+    )
+    const matchingWorkOrders = this.workOrders.filter(
+      (w) =>
+        w.contractId === contract.id &&
+        (payload.selectedTransactionRefs.length === 0 ||
+          payload.selectedTransactionRefs.includes(w.workOrderNumber))
+    )
+
+    const goodsVariance = matchingGoods.reduce((sum, g) => sum + Math.max(0, g.varianceUsd), 0)
+    const serviceVariance = matchingWorkOrders.reduce((sum, w) => sum + Math.max(0, w.varianceUsd), 0)
+    const missingEvidenceNotes: string[] = []
+
+    matchingGoods.forEach((g) => {
+      if (g.matchStatus === 'Quality Hold') {
+        missingEvidenceNotes.push(`Quality disposition / MTC pending on ${g.grnNumber} (${g.qualityCertificateRef}).`)
+      }
+    })
+    matchingWorkOrders.forEach((w) => {
+      if (!w.plantEngineerSignOff) {
+        missingEvidenceNotes.push(`Missing plant engineer completion sign-off on ${w.workOrderNumber}.`)
+      }
+    })
+
+    const totalTxns = matchingGoods.length + matchingWorkOrders.length
+    const totalVariance =
+      payload.businessModule === 'Services Assurance'
+        ? serviceVariance
+        : payload.businessModule === 'Goods Assurance'
+          ? goodsVariance
+          : goodsVariance + serviceVariance + contract.identifiedExposureUsd
+
+    let outcome: AssuranceDecisionOutcome = 'PASS'
+    if (totalTxns === 0 && payload.uploadedFileNames.length === 0 && contract.identifiedExposureUsd === 0) {
+      outcome = 'INCOMPLETE_PENDING'
+      missingEvidenceNotes.push('No connected ERP/WMS/CMMS transactions or uploaded documents found in selected window.')
+    } else if (totalVariance > 0) {
+      outcome = 'POTENTIAL_EXCEPTION'
+    } else if (missingEvidenceNotes.length > 0) {
+      outcome = 'INCOMPLETE_PENDING'
+    }
+
+    const runCode = `ASR-2026-${String(1043 + this.assuranceRuns.length).padStart(4, '0')}`
+    const rulesExecuted =
+      payload.businessModule === 'Services Assurance'
+        ? ['RULE-SLA-003']
+        : payload.businessModule === 'Goods Assurance'
+          ? ['RULE-PRC-002', 'RULE-QTY-001', 'RULE-QA-001']
+          : ['RULE-REC-001', 'RULE-PRC-002']
+
+    const existingCase = this.assuranceCases.find((c) => c.contractId === contract.id)
+    const created: AssuranceEngineRun = {
+      id: `run-${String(this.assuranceRuns.length + 1).padStart(3, '0')}`,
+      runCode,
+      entryPoint: 'On-Demand Investigation',
+      businessModule: payload.businessModule,
+      supplierId: supplier.id,
+      supplierName: supplier.legalName,
+      contractId: contract.id,
+      contractNumber: contract.contractNumber,
+      periodStart: payload.periodStart,
+      periodEnd: payload.periodEnd,
+      initiatedBy: payload.initiatedBy,
+      executedAt: new Date().toISOString(),
+      transactionsEvaluated: totalTxns,
+      uploadedDocsCount: payload.uploadedFileNames.length,
+      rulesExecuted,
+      outcome,
+      calculatedExposureUsd: totalVariance,
+      summary:
+        outcome === 'POTENTIAL_EXCEPTION'
+          ? `Common Assurance Engine evaluated ${totalTxns} record(s) + ${payload.uploadedFileNames.length} uploaded file(s) for ${contract.contractNumber} (${payload.periodStart} to ${payload.periodEnd}) and detected $${totalVariance.toLocaleString()} deterministic variance.`
+          : outcome === 'INCOMPLETE_PENDING'
+            ? `Common Assurance Engine held check in INCOMPLETE_PENDING due to missing or unverified supporting evidence. Supplier is not marked non-compliant.`
+            : `All ${totalTxns} evaluated record(s) under ${contract.contractNumber} complied with verified contractual rules (0% variance).`,
+      missingEvidenceNotes,
+      linkedCaseId: outcome === 'POTENTIAL_EXCEPTION' ? existingCase?.id : undefined,
+      linkedCaseNumber: outcome === 'POTENTIAL_EXCEPTION' ? existingCase?.caseNumber : undefined,
+      dedupeKey: `${contract.contractNumber}:${payload.periodStart}:${payload.periodEnd}:${payload.businessModule}`,
+    }
+
+    this.assuranceRuns = [created, ...this.assuranceRuns]
+    this.appendAudit({
+      actorName: payload.initiatedBy,
+      actorRole: 'Assurance Investigator',
+      action: `Executed On-Demand Investigation (${outcome})`,
+      module: payload.businessModule === 'Services Assurance' ? 'Services Assurance' : 'Goods Assurance',
+      entityRef: runCode,
+      plant: contract.coveredPlants[0] ?? 'Global',
+      outcome: outcome === 'POTENTIAL_EXCEPTION' ? 'Flagged' : 'Success',
+      details: created.summary,
+    })
+    return created
+  }
+
+  openCaseFromRun(runId: string, actorName: string): AssuranceCase {
+    const run = this.assuranceRuns.find((r) => r.id === runId)
+    if (!run) throw new Error(`Assurance run "${runId}" not found`)
+    if (run.linkedCaseId) {
+      const existing = this.getAssuranceCaseById(run.linkedCaseId)
+      if (existing) return existing
+    }
+    const created = this.createAssuranceCase({
+      title: `${run.businessModule} Variance — ${run.contractNumber} (${run.runCode})`,
+      supplierId: run.supplierId,
+      contractId: run.contractId,
+      domain: run.businessModule === 'Services Assurance' ? 'Services' : 'Goods',
+      severity: run.calculatedExposureUsd >= 100000 ? 'Critical' : 'High',
+      claimAmountUsd: Math.max(1000, run.calculatedExposureUsd),
+      targetResolutionDate: '2027-01-12',
+      owner: actorName,
+      clauseCitations: run.rulesExecuted,
+      nextAction: `Review deterministic variance from ${run.runCode} (${run.entryPoint}) and verify evidence provenance.`,
+    })
+    run.linkedCaseId = created.id
+    run.linkedCaseNumber = created.caseNumber
+    return created
+  }
+
+  verifyContractObligation(contractId: string, obligationId: string, actorName: string) {
+    const contract = this.getContractById(contractId)
+    if (!contract) throw new Error(`Contract "${contractId}" not found`)
+    const obl = contract.obligations.find((o) => o.id === obligationId)
+    if (!obl) throw new Error(`Obligation "${obligationId}" not found`)
+    obl.activationState = 'Verified Active'
+    obl.verifiedBy = actorName
+    obl.lastVerifiedAt = new Date().toISOString().slice(0, 10)
+    this.appendAudit({
+      actorName,
+      actorRole: 'Authorized Verifier',
+      action: 'Verified & Activated Contractual Obligation',
+      module: 'Contracts',
+      entityRef: `${contract.contractNumber} / ${obl.clauseRef}`,
+      plant: contract.coveredPlants[0] ?? 'Global',
+      outcome: 'Success',
+      details: `Activated "${obl.title}" for automated compliance decisions.`,
+    })
+    return obl
+  }
+
+  getAiInvestigation(caseId: string): AiInvestigationReport | null {
+    return this.aiInvestigations[caseId] ?? null
+  }
+
+  runAiInvestigation(caseId: string, actorName: string): AiInvestigationReport {
+    const c = this.getAssuranceCaseById(caseId)
+    if (!c) throw new Error(`Case "${caseId}" not found`)
+    const comps = this.getCaseEvidenceComparisons(caseId)
+    const report: AiInvestigationReport = {
+      id: `ai-inv-${Date.now()}`,
+      caseId,
+      runCode: `LG-2026-${String(815 + Object.keys(this.aiInvestigations).length).padStart(4, '0')}`,
+      modelLabel: 'LangGraph Investigation Graph (Simulated Advisory Run)',
+      executedAt: new Date().toISOString(),
+      confidencePct: 96.8,
+      executiveSummary: `Advisory synthesis for ${c.caseNumber} (${c.supplierName}) confirms ${c.domain} discrepancy valued deterministically at $${c.claimAmountUsd.toLocaleString()} under ${c.contractNumber}.`,
+      clauseInterpretation: `Reviewed governing citations (${c.clauseCitations.join(', ')}) against active contract version and amendment lineage. No bilateral waiver found overriding these terms.`,
+      discrepancyExplanation:
+        comps[0]?.discrepancyFinding ??
+        `Source transaction evidence diverges from contracted rate/delivery obligation under ${c.contractNumber}. Deterministic Python calculation remains authoritative.`,
+      missingEvidenceChecks: [
+        `Checked ${comps.length} linked provenance record(s) across connected enterprise systems.`,
+        'Verify whether any offline commercial email waiver was granted outside CLM.',
+      ],
+      recommendedSteps: [
+        'Complete human analyst sign-off on all side-by-side evidence comparison cards.',
+        'Transmit formal clarification notice citing exact clause and source document hash.',
+        'Route finalized deterministic recovery worksheet through dual-control approval workflow.',
+      ],
+      draftClarificationSubject: `Formal Assurance Inquiry — ${c.caseNumber} (${c.contractNumber})`,
+      draftClarificationBody: `Dear ${c.supplierName} Commercial Team,\n\nDuring our compliance review of ${c.contractNumber} (${c.clauseCitations.join(', ')}), we identified a quantified variance of $${c.claimAmountUsd.toLocaleString()} under ${c.caseNumber}.\n\nPlease review the attached evidence dossier and confirm credit memo issuance or provide supporting counter-evidence by ${c.targetResolutionDate}.\n\nRegards,\n${actorName}`,
+      recommendedCapas: [
+        `Implement automated pre-billing validation against ${c.contractNumber} verified schedules.`,
+        'Track 3 consecutive compliant periods before lifting elevated monitoring watch.',
+      ],
+      citations: comps.map((item, idx) => ({
+        id: `cit-${caseId}-${idx}`,
+        sourceType: 'Contract Clause',
+        reference: `${item.contractClauseRef} / ${item.sourceDocumentRef}`,
+        excerpt: item.discrepancyFinding,
+        provenanceHash: item.provenanceHash,
+      })),
+      isSimulatedAdvisory: true,
+    }
+    this.aiInvestigations[caseId] = report
+    this.appendAudit({
+      actorName,
+      actorRole: 'Assurance Investigator',
+      action: 'Executed Advisory AI Investigation (LangGraph)',
+      module: 'Assurance Cases',
+      entityRef: `${c.caseNumber} / ${report.runCode}`,
+      plant: 'Global',
+      outcome: 'Success',
+      details: `Generated evidence-cited advisory report (${report.confidencePct}% confidence). Deterministic recovery figures unchanged.`,
+    })
+    return report
+  }
+
+  recordSimulatedSettlement(caseId: string, settlementRef: string, actorName: string): AssuranceCase {
+    const c = this.getAssuranceCaseById(caseId)
+    if (!c) throw new Error(`Case "${caseId}" not found`)
+    c.agreedRecoveryUsd = c.claimAmountUsd
+    c.status = 'Settlement Agreed'
+    const gates = this.getCaseClosureGates(caseId)
+    const finGate = gates.find((g) => g.category === 'Financial Settlement')
+    if (finGate) {
+      finGate.satisfied = true
+      finGate.reference = `Simulated Settlement ${settlementRef} ($${c.agreedRecoveryUsd.toLocaleString()})`
+    }
+    const govGate = gates.find((g) => g.category === 'Governance Approval')
+    if (govGate && !govGate.satisfied) {
+      govGate.satisfied = true
+      govGate.reference = `Authorized by ${actorName} (${settlementRef})`
+    }
+    this.appendAudit({
+      actorName,
+      actorRole: 'Finance / Recovery Approver',
+      action: 'Recorded Simulated Commercial Settlement',
+      module: 'Assurance Cases',
+      entityRef: `${c.caseNumber} / ${settlementRef}`,
+      plant: 'Global',
+      outcome: 'Success',
+      details: `Recorded simulated settlement of $${c.agreedRecoveryUsd.toLocaleString()} (${settlementRef}).`,
+    })
+    return c
+  }
+
+  executeVerifiedCaseClosure(caseId: string, actorName: string): AssuranceCase {
+    const c = this.getAssuranceCaseById(caseId)
+    if (!c) throw new Error(`Case "${caseId}" not found`)
+    const gates = this.getCaseClosureGates(caseId)
+    const unsatisfied = gates.filter((g) => !g.satisfied)
+    if (unsatisfied.length > 0) {
+      throw new Error(
+        `Verified Closure blocked: ${unsatisfied.length} mandatory closure gate(s) remain unsatisfied (${unsatisfied.map((g) => g.category).join(', ')}).`
+      )
+    }
+    c.status = 'Closed - Recovered'
+    const timeline = this.getCaseTimeline(caseId)
+    timeline.forEach((stage) => {
+      stage.status = 'Completed'
+      if (!stage.timestamp) stage.timestamp = new Date().toISOString()
+    })
+    this.appendAudit({
+      actorName,
+      actorRole: 'Closure Authority',
+      action: 'Executed Verified Case Closure (4/4 Gates Satisfied)',
+      module: 'Assurance Cases',
+      entityRef: c.caseNumber,
+      plant: 'Global',
+      outcome: 'Success',
+      details: `Closed ${c.caseNumber} with verified provenance, approvals, CAPA closure, and settlement evidence.`,
+    })
+    return c
+  }
+
+  // --- Master Enterprise Integration, Data Mapping, Excel Import & Governance ---
+  getEnterpriseConnectors(): EnterpriseConnector[] {
+    return this.enterpriseConnectors
+  }
+
+  updateEnterpriseConnector(payload: UpdateConnectorConfigPayload): EnterpriseConnector {
+    const conn = this.enterpriseConnectors.find((c) => c.id === payload.id)
+    if (!conn) throw new Error(`Connector "${payload.id}" not found`)
+    conn.endpointUrl = payload.endpointUrl
+    conn.authMethod = payload.authMethod
+    conn.permissionScope = payload.permissionScope
+    conn.syncMode = payload.syncMode
+    conn.syncSchedule = payload.syncSchedule
+    conn.selectedPlants = payload.selectedPlants
+    if (conn.status === 'Planned (Not Configured)') {
+      conn.status = 'Simulated — Connected'
+      conn.lastSyncAt = new Date().toISOString()
+    }
+    this.appendAudit({
+      actorName: 'Rajesh Verma',
+      actorRole: 'Platform Admin',
+      action: 'Updated Enterprise Connector Configuration',
+      module: 'Settings',
+      entityRef: conn.connectorCode,
+      plant: conn.selectedPlants[0] ?? 'Global',
+      outcome: 'Success',
+      details: `Configured ${conn.providerName} (${conn.syncMode}, ${conn.syncSchedule}).`,
+    })
+    return conn
+  }
+
+  reconnectEnterpriseConnector(id: string): EnterpriseConnector {
+    const conn = this.enterpriseConnectors.find((c) => c.id === id)
+    if (!conn) throw new Error(`Connector "${id}" not found`)
+    conn.status = 'Simulated — Connected'
+    conn.lastError = undefined
+    conn.credentialExpiresAt = '2027-12-09'
+    conn.lastSyncAt = new Date().toISOString()
+    this.appendAudit({
+      actorName: 'Rajesh Verma',
+      actorRole: 'Platform Admin',
+      action: 'Reconnected Enterprise Connector (Simulated OAuth Refresh)',
+      module: 'Settings',
+      entityRef: conn.connectorCode,
+      plant: 'Global',
+      outcome: 'Success',
+      details: `Refreshed simulated token for ${conn.providerName}.`,
+    })
+    return conn
+  }
+
+  disconnectEnterpriseConnector(id: string): EnterpriseConnector {
+    const conn = this.enterpriseConnectors.find((c) => c.id === id)
+    if (!conn) throw new Error(`Connector "${id}" not found`)
+    conn.status = 'Disconnected'
+    conn.credentialExpiresAt = null
+    this.appendAudit({
+      actorName: 'Rajesh Verma',
+      actorRole: 'Platform Admin',
+      action: 'Disconnected & Revoked Connector Access',
+      module: 'Settings',
+      entityRef: conn.connectorCode,
+      plant: 'Global',
+      outcome: 'Flagged',
+      details: `Revoked simulated credentials for ${conn.providerName}.`,
+    })
+    return conn
+  }
+
+  getIngestedEmails(): IngestedEmailEvidence[] {
+    return this.ingestedEmails
+  }
+
+  routeEmailToIngestion(emailId: string): DocumentIngestionJob {
+    const email = this.ingestedEmails.find((e) => e.id === emailId)
+    if (!email) throw new Error(`Email "${emailId}" not found`)
+    const job = this.stageDocumentUpload({
+      fileName: email.attachmentName,
+      category:
+        email.classification === 'Quality Certificate'
+          ? 'Quality Inspection Certificate'
+          : 'Supplier Invoice',
+      supplierId: email.supplierId,
+      contractNumber: email.contractNumber,
+      plant: 'Detroit Assembly (US-DET-01)',
+      uploadedBy: `${email.provider} Connector`,
+    })
+    email.status = 'Extracted'
+    email.routedJobCode = job.jobCode
+    return job
+  }
+
+  getFieldMappings(): FieldMappingRule[] {
+    return this.fieldMappings
+  }
+
+  getMappingVersions(): MappingVersionEntry[] {
+    return this.mappingVersions
+  }
+
+  getQuarantinedRecords(): QuarantinedRecord[] {
+    return this.quarantinedRecords
+  }
+
+  resolveQuarantinedRecord(
+    id: string,
+    action: 'map' | 'suppress' | 'reprocess',
+    supplierId?: string
+  ): QuarantinedRecord {
+    const rec = this.quarantinedRecords.find((q) => q.id === id)
+    if (!rec) throw new Error(`Quarantined record "${id}" not found`)
+    if (action === 'map') {
+      rec.status = 'Resolved — Mapped'
+      if (supplierId) {
+        this.createExternalMapping({
+          supplierId,
+          sourceSystem: 'SAP S/4HANA MM',
+          externalVendorId: rec.rawExternalVendorId,
+          businessUnit: rec.plant,
+          monitoringEnabled: true,
+          syncCadence: 'Every 4 Hours',
+        })
+      }
+    } else if (action === 'suppress') {
+      rec.status = 'Suppressed Duplicate'
+    } else {
+      rec.status = 'Reprocessed'
+    }
+    this.appendAudit({
+      actorName: 'Sophia Lindholm',
+      actorRole: 'Organization Admin',
+      action: `Resolved Quarantined Record (${rec.status})`,
+      module: 'Settings',
+      entityRef: rec.quarantineCode,
+      plant: rec.plant,
+      outcome: 'Success',
+      details: `${rec.externalRef} (${rec.issueType}) resolved via action=${action}.`,
+    })
+    return rec
+  }
+
+  importExcelWorkbook(payload: ExcelImportPayload): DocumentIngestionJob {
+    const supplier = this.getSupplierById(payload.supplierId)
+    if (!supplier) throw new Error(`Supplier "${payload.supplierId}" not found`)
+    const id = `ing-${String(this.ingestionJobs.length + 1).padStart(3, '0')}`
+    const jobCode = `ING-2026-${String(920 + this.ingestionJobs.length).padStart(4, '0')}`
+    const job: DocumentIngestionJob = {
+      id,
+      jobCode,
+      fileName: `${payload.fileName} [${payload.sheetName}]`,
+      category: 'Supplier Invoice',
+      supplierId: supplier.id,
+      supplierName: supplier.legalName,
+      contractNumber: payload.contractNumber,
+      plant: payload.plant,
+      uploadedBy: 'Excel Column Mapper',
+      uploadedAt: new Date().toISOString(),
+      fileSizeKb: 640,
+      status: 'Needs Verification',
+      extractionProgressPct: 100,
+      currentStep: `Mapped ${payload.columnMappings.length} columns across ${payload.rowCount} rows from sheet "${payload.sheetName}" — verify extracted cells`,
+      retryCount: 0,
+      extractedFields: payload.columnMappings.slice(0, 5).map((m, idx) => ({
+        id: `${id}-xl-${idx}`,
+        fieldName: `${m.targetField} (Sheet ${payload.sheetName} • Col ${m.sourceColumn})`,
+        extractedValue: m.sampleValue,
+        sourcePage: 1,
+        confidencePct: 99.4,
+        verified: false,
+      })),
+    }
+    this.ingestionJobs = [job, ...this.ingestionJobs]
+    this.appendAudit({
+      actorName: 'David Chen',
+      actorRole: 'Procurement Lead',
+      action: 'Imported Mapped Excel Workbook',
+      module: 'Goods Assurance',
+      entityRef: jobCode,
+      plant: payload.plant,
+      outcome: 'Success',
+      details: `Mapped sheet "${payload.sheetName}" (${payload.rowCount} rows) from ${payload.fileName}.`,
+    })
+    return job
+  }
+
+  getOrganizations(): TenantOrganization[] {
+    return this.organizations
+  }
+
+  getDelegations(): DelegationRecord[] {
+    return this.delegations
+  }
+
+  addDelegation(payload: Omit<DelegationRecord, 'id' | 'status'>): DelegationRecord {
+    const created: DelegationRecord = {
+      ...payload,
+      id: `del-${String(this.delegations.length + 1).padStart(2, '0')}`,
+      status: 'Active',
+    }
+    this.delegations = [created, ...this.delegations]
+    this.appendAudit({
+      actorName: payload.delegatorName,
+      actorRole: payload.delegatorRole,
+      action: 'Configured Approval Authority Delegation',
+      module: 'Workflows',
+      entityRef: created.id.toUpperCase(),
+      plant: 'Global',
+      outcome: 'Success',
+      details: `Delegated up to $${payload.maxAmountUsd.toLocaleString()} to ${payload.delegateName} (${payload.validFrom} to ${payload.validTo}).`,
+    })
+    return created
+  }
+
+  getApprovalHistory(): ApprovalHistoryRecord[] {
+    return this.approvalHistory
   }
 
   private appendAudit(entry: Omit<AuditLogEntry, 'id' | 'timestamp'>): void {

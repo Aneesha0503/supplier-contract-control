@@ -7,10 +7,12 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  FileSpreadsheet,
   FileUp,
   RefreshCw,
   Upload,
 } from 'lucide-react'
+import { ExcelImportDialog } from './ExcelImportDialog'
 import { DataTable } from '@/components/shared/DataTable'
 import { FilterBar } from '@/components/shared/FilterBar'
 import { KpiCard } from '@/components/shared/KpiCard'
@@ -63,6 +65,7 @@ export function DocumentIngestionTab({
   const [retryingId, setRetryingId] = React.useState<string | null>(null)
   const [verifyingJobId, setVerifyingJobId] = React.useState<string | null>(null)
   const [busyFieldId, setBusyFieldId] = React.useState<string | null>(null)
+  const [excelOpen, setExcelOpen] = React.useState(false)
 
   const { data, isLoading, error, refetch } = useAsyncData(
     async (signal) => {
@@ -101,15 +104,23 @@ export function DocumentIngestionTab({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<StageDocumentUploadValues>({
     resolver: zodResolver(stageDocumentUploadSchema),
     defaultValues: {
+      fileName: '',
       category: 'Supplier Invoice',
       plant: MANUFACTURING_PLANTS[0],
       uploadedBy: 'Catherine Alvarez',
     },
   })
+
+  const handleLocalFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setValue('fileName', file.name, { shouldValidate: true })
+  }
 
   const handleStageUpload = async (values: StageDocumentUploadValues) => {
     try {
@@ -347,10 +358,16 @@ export function DocumentIngestionTab({
               setStatusFilter('ALL')
             }}
             rightSlot={
-              <Button size="sm" onClick={() => onUploadOpenChange(true)}>
-                <Upload className="h-3.5 w-3.5" />
-                Stage Upload
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" onClick={() => setExcelOpen(true)}>
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
+                  Import Excel / CSV
+                </Button>
+                <Button size="sm" onClick={() => onUploadOpenChange(true)}>
+                  <Upload className="h-3.5 w-3.5" />
+                  Stage Upload
+                </Button>
+              </div>
             }
           >
             <Select
@@ -384,6 +401,22 @@ export function DocumentIngestionTab({
           </DialogHeader>
 
           <form onSubmit={handleSubmit(handleStageUpload)} noValidate className="space-y-4">
+            <div className="rounded-md border border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div className="text-xs text-slate-600">
+                <strong className="text-slate-900">Select local file</strong> to auto-fill filename (live byte upload to object storage activates in FastAPI Live Mode).
+              </div>
+              <label className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+                <Upload className="h-3.5 w-3.5 text-blue-700" />
+                Choose File
+                <input
+                  type="file"
+                  accept=".pdf,.xlsx,.csv,.docx,.zip"
+                  onChange={handleLocalFileSelected}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
             <FormField
               label="File Name"
               htmlFor="fileName"
@@ -562,6 +595,13 @@ export function DocumentIngestionTab({
           )}
         </DialogContent>
       </Dialog>
+
+      <ExcelImportDialog
+        open={excelOpen}
+        onOpenChange={setExcelOpen}
+        suppliers={data.suppliers}
+        onImported={refetch}
+      />
     </div>
   )
 }
