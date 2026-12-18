@@ -3,6 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronRight,
+  Database,
+  ExternalLink,
+  Mail,
   Menu,
   Play,
   Search,
@@ -40,7 +43,7 @@ export function usePlantScope() {
   return React.useContext(AppShellContext)
 }
 
-function getRouteMeta(pathname: string): { section: string; detailLabel?: string } {
+function getRouteMeta(pathname: string, search: string): { section: string; detailLabel?: string } {
   if (pathname.startsWith('/suppliers/')) {
     return { section: 'Suppliers', detailLabel: 'Supplier Profile' }
   }
@@ -48,12 +51,38 @@ function getRouteMeta(pathname: string): { section: string; detailLabel?: string
     return { section: 'Contracts', detailLabel: 'Contract Control Record' }
   }
   if (pathname.startsWith('/assurance-cases/')) {
-    return { section: 'Supplier Assurance Cases', detailLabel: 'Case Investigation Timeline' }
+    return { section: 'Assurance Cases', detailLabel: 'Case Investigation Workbench' }
+  }
+  if (pathname === '/ai-assistant') {
+    return { section: 'Intelligence', detailLabel: 'Conversational AI' }
+  }
+  if (pathname === '/event-monitoring') {
+    return { section: 'Automation', detailLabel: 'Event Monitoring' }
+  }
+  if (pathname === '/evidence-correlation') {
+    return { section: 'Evidence', detailLabel: 'Evidence Correlation' }
+  }
+  const fullTarget = `${pathname}${search}`
+  const exactQueryMatch = APP_NAVIGATION.find((item) => item.path === fullTarget)
+  if (exactQueryMatch) {
+    return { section: exactQueryMatch.group, detailLabel: exactQueryMatch.label }
   }
   const match = APP_NAVIGATION.find((item) =>
-    item.path === '/' ? pathname === '/' : pathname.startsWith(item.path)
+    item.path === '/' ? pathname === '/' : !item.path.includes('?') && pathname.startsWith(item.path)
   )
-  return { section: match?.label ?? 'Overview Dashboard' }
+  return { section: match?.label ?? 'Executive Dashboard' }
+}
+
+function isNavItemActive(itemPath: string, pathname: string, search: string): boolean {
+  if (itemPath === '/') return pathname === '/'
+  const [basePath, queryPart] = itemPath.split('?')
+  if (queryPart) {
+    return pathname === basePath && search === `?${queryPart}`
+  }
+  if (pathname === basePath && search.includes('tab=')) {
+    return false
+  }
+  return pathname === basePath || pathname.startsWith(`${basePath}/`)
 }
 
 export function AppShell() {
@@ -78,7 +107,7 @@ export function AppShell() {
     []
   )
 
-  const routeMeta = getRouteMeta(location.pathname)
+  const routeMeta = getRouteMeta(location.pathname, location.search)
 
   React.useEffect(() => {
     setMobileMenuOpen(false)
@@ -115,21 +144,19 @@ export function AppShell() {
             <ul className="space-y-0.5">
               {items.map((item) => {
                 const Icon = item.icon
+                const active = isNavItemActive(item.path, location.pathname, location.search)
                 return (
                   <li key={item.path}>
                     <NavLink
                       to={item.path}
-                      end={item.path === '/'}
                       title={collapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        cn(
-                          'group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors',
-                          collapsed && 'justify-center px-2',
-                          isActive
-                            ? 'bg-blue-700 text-white shadow-xs'
-                            : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
-                        )
-                      }
+                      className={cn(
+                        'group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+                        collapsed && 'justify-center px-2',
+                        active
+                          ? 'bg-blue-700 text-white shadow-xs'
+                          : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                      )}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
                       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -273,7 +300,7 @@ export function AppShell() {
 
             <div className="flex items-center gap-2.5 sm:gap-3">
               {/* Global Quick Search */}
-              <form onSubmit={handleQuickSearchSubmit} className="relative hidden lg:block w-56 xl:w-64">
+              <form onSubmit={handleQuickSearchSubmit} className="relative hidden lg:block w-44 xl:w-52">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
@@ -285,7 +312,7 @@ export function AppShell() {
               </form>
 
               {/* Plant Scope Selector */}
-              <div className="hidden sm:block w-44 lg:w-52">
+              <div className="hidden sm:block w-40 xl:w-44">
                 <Select value={selectedPlant} onValueChange={setSelectedPlant}>
                   <SelectTrigger className="h-8.5 text-xs border-slate-200 bg-slate-50">
                     <SelectValue placeholder="All Manufacturing Plants" />
@@ -301,14 +328,38 @@ export function AppShell() {
                 </Select>
               </div>
 
+              {/* External Demo Simulators (Separate Standalone Apps) */}
+              <div className="hidden xl:flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('/erp-simulator')}
+                  title="Open standalone Manufacturing ERP Simulator (separate application)"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-2xs cursor-pointer"
+                >
+                  <Database className="h-3 w-3 shrink-0 text-emerald-600" />
+                  <span>ERP Sim</span>
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-400" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/email-simulator')}
+                  title="Open standalone Supplier Email Simulator (separate application)"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-2xs cursor-pointer"
+                >
+                  <Mail className="h-3 w-3 shrink-0 text-blue-600" />
+                  <span>Mail Sim</span>
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-400" />
+                </button>
+              </div>
+
               {/* Entry Point B Launcher */}
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => openOnDemandInvestigation()}
-                className="hidden md:inline-flex h-8.5 border-blue-200 bg-blue-50/70 text-blue-800 hover:bg-blue-100"
+                className="hidden md:inline-flex shrink-0 whitespace-nowrap h-8.5 border-blue-200 bg-blue-50/70 text-blue-800 hover:bg-blue-100"
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5 shrink-0" />
                 On-Demand Check
               </Button>
 

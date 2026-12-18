@@ -4,12 +4,16 @@ import { type ColumnDef } from '@tanstack/react-table'
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
+  Briefcase,
   CheckCircle2,
   DollarSign,
   FileWarning,
+  Network,
   Play,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import {
   Bar,
@@ -41,12 +45,54 @@ import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { dashboardService } from '@/services/dashboardService'
 import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
+import { mockRepository } from '@/mocks/mockRepository'
+import { workspaceDemoStore } from '@/mocks/workspaceDemoStore'
 import type { ComplianceException } from '@/types/assurance'
 
 export function DashboardPage() {
   const navigate = useNavigate()
   const { selectedPlant, openOnDemandInvestigation } = usePlantScope()
   const [selectedException, setSelectedException] = React.useState<ComplianceException | null>(null)
+  const [workspaceSnap, setWorkspaceSnap] = React.useState(() => workspaceDemoStore.getSnapshot())
+
+  React.useEffect(() => {
+    return workspaceDemoStore.subscribe(() => {
+      setWorkspaceSnap(workspaceDemoStore.getSnapshot())
+    })
+  }, [])
+
+  const portfolioSnapshot = React.useMemo(() => {
+    const suppliers = mockRepository.getSuppliers()
+    const contracts = mockRepository.getContracts()
+    const cases = mockRepository.getAssuranceCases()
+    const approvals = mockRepository.getApprovals()
+    const totalObligations = contracts.reduce((acc, c) => acc + c.obligations.length, 0)
+    const openCases = cases.filter((c) => c.status !== 'Closed - Recovered')
+    const criticalCases = openCases.filter(
+      (c) => c.severity === 'Critical' || c.severity === 'High'
+    )
+    const pendingRecoveryUsd = approvals
+      .filter((a) => a.status === 'Pending Approval')
+      .reduce((acc, a) => acc + a.amountUsd, 0)
+    const highRiskSuppliers = [...suppliers]
+      .sort((a, b) => b.identifiedExposureUsd - a.identifiedExposureUsd)
+      .slice(0, 5)
+    return {
+      totalObligations,
+      openCasesCount: openCases.length,
+      investigationsInProgress: openCases.filter(
+        (c) => c.status === 'Internal Review' || c.status === 'Issued to Supplier' || c.status === 'Supplier Disputed'
+      ).length,
+      pendingRecoveryUsd,
+      criticalCases,
+      highRiskSuppliers,
+      posUnderAssurance: workspaceSnap.erpPurchaseOrders.length,
+      qualityExceptionsCount: workspaceSnap.erpQualityRecords.filter(
+        (q) => q.result === 'Inspection Failed'
+      ).length,
+      recentEvents: workspaceSnap.events.slice(0, 5),
+    }
+  }, [workspaceSnap])
 
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => dashboardService.getOverview(selectedPlant, signal).then((res) => res.data),
@@ -128,10 +174,10 @@ export function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title="Overview Dashboard"
+        title="Executive Dashboard"
         description={
           selectedPlant === 'ALL'
-            ? 'Enterprise-wide supplier contract compliance, financial exposure, and commercial recovery posture.'
+            ? 'Enterprise-wide supplier obligation compliance, operational evidence assurance, financial exposure, and recovery posture.'
             : `Scoped to manufacturing site: ${selectedPlant}`
         }
         actions={
@@ -140,17 +186,21 @@ export function DashboardPage() {
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/ai-assistant')}>
+              <Sparkles className="h-3.5 w-3.5 text-blue-700" />
+              Ask Conversational AI
+            </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/settings?tab=integrations')}
+              onClick={() => navigate('/evidence-correlation')}
             >
-              <Activity className="h-3.5 w-3.5" />
-              Continuous Monitoring
+              <Network className="h-3.5 w-3.5" />
+              Evidence Correlation
             </Button>
             <Button size="sm" onClick={() => openOnDemandInvestigation()}>
               <Play className="h-3.5 w-3.5" />
-              On-Demand Investigation
+              On-Demand Check
             </Button>
           </>
         }
@@ -196,6 +246,54 @@ export function DashboardPage() {
               icon={<CheckCircle2 className="h-4.5 w-4.5" />}
               onClick={() => navigate('/workflows')}
             />
+          </div>
+
+          {/* Secondary Compact Operational Metric Strip (Consistent Cross-Module Counts) */}
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              {
+                label: 'Obligations Monitored',
+                value: String(portfolioSnapshot.totalObligations),
+                to: '/obligations-recovery?tab=obligations',
+              },
+              {
+                label: 'POs Under Assurance',
+                value: String(portfolioSnapshot.posUnderAssurance),
+                to: '/goods-assurance',
+              },
+              {
+                label: 'Open Assurance Cases',
+                value: String(portfolioSnapshot.openCasesCount),
+                to: '/assurance-cases',
+              },
+              {
+                label: 'Investigations Active',
+                value: String(portfolioSnapshot.investigationsInProgress),
+                to: '/assurance-cases',
+              },
+              {
+                label: 'Recovery Pending Approval',
+                value: formatCurrency(portfolioSnapshot.pendingRecoveryUsd, true),
+                to: '/workflows',
+              },
+              {
+                label: 'Quality NCR Exceptions',
+                value: String(portfolioSnapshot.qualityExceptionsCount),
+                to: '/goods-assurance',
+              },
+            ].map((metric) => (
+              <button
+                key={metric.label}
+                type="button"
+                onClick={() => navigate(metric.to)}
+                className="bg-white px-4 py-3 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <div className="text-[11px] font-medium text-slate-500 truncate">{metric.label}</div>
+                <div className="mt-0.5 text-base font-semibold text-slate-900 tabular-nums">
+                  {metric.value}
+                </div>
+              </button>
+            ))}
           </div>
 
           {/* Command Center Operations & Escalations Strip */}
@@ -378,6 +476,129 @@ export function DashboardPage() {
                 </div>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Supplier Risk & Delivery Performance + Recent Events / Critical Cases */}
+          <div className="grid gap-4 lg:grid-cols-12">
+            {/* Supplier Risk & Delivery Performance Table */}
+            <div className="lg:col-span-7 rounded-lg border border-slate-200 bg-white overflow-hidden">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Supplier Risk & Delivery Performance
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Ranked by open financial exposure with OTD and quality acceptance rates
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => navigate('/suppliers')}>
+                  All Suppliers
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-2">Supplier</th>
+                      <th className="px-4 py-2">Risk</th>
+                      <th className="px-4 py-2">OTD %</th>
+                      <th className="px-4 py-2">Quality %</th>
+                      <th className="px-4 py-2 text-right">Exposure</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {portfolioSnapshot.highRiskSuppliers.map((sup) => (
+                      <tr
+                        key={sup.id}
+                        onClick={() => navigate(`/suppliers/${sup.id}`)}
+                        className="hover:bg-slate-50 cursor-pointer"
+                      >
+                        <td className="px-4 py-2.5">
+                          <div className="font-medium text-slate-900">{sup.legalName}</div>
+                          <div className="text-[11px] text-slate-400 font-mono">{sup.code}</div>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <StatusBadge status={sup.riskLevel} />
+                        </td>
+                        <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
+                          {formatPercent(sup.onTimeDeliveryPct)}
+                        </td>
+                        <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
+                          {formatPercent(sup.qualityAcceptancePct)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900">
+                          {formatCurrency(sup.identifiedExposureUsd)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Critical Cases & Live Enterprise Events */}
+            <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Recent Business Events & Critical Cases
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Latest ERP, QMS & Email signals synced into SCC
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => navigate('/event-monitoring')}>
+                  <Activity className="h-3.5 w-3.5" />
+                  Events
+                </Button>
+              </div>
+              <div className="divide-y divide-slate-100 flex-1">
+                {portfolioSnapshot.recentEvents.map((evt) => (
+                  <button
+                    key={evt.id}
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        evt.relatedCaseId
+                          ? `/assurance-cases/${evt.relatedCaseId}`
+                          : '/event-monitoring'
+                      )
+                    }
+                    className="flex w-full items-start justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] font-semibold text-blue-700">
+                          {evt.relatedRef}
+                        </span>
+                        <span className="text-xs font-medium text-slate-900 truncate">
+                          {evt.eventType}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                        {evt.supplierName} — {evt.summary}
+                      </div>
+                    </div>
+                    <StatusBadge status={evt.processingStatus} className="shrink-0" />
+                  </button>
+                ))}
+              </div>
+              <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 flex items-center justify-between text-xs">
+                <span className="text-slate-600">
+                  <strong className="text-slate-900">{portfolioSnapshot.criticalCases.length}</strong>{' '}
+                  high/critical cases awaiting resolution
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/assurance-cases')}
+                  className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline cursor-pointer"
+                >
+                  <Briefcase className="h-3.5 w-3.5" />
+                  Open Cases
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Plant Compliance Breakdown */}

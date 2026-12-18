@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { CheckCircle2, DollarSign, Scale, Settings, ShieldAlert } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -16,6 +16,8 @@ import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
 import type { RecoveryClaim } from '@/types/assurance'
 
 export function ObligationsRecoveryPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('tab') || 'triage'
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => assuranceService.getObligationsAndRecovery(signal).then((res) => res.data),
     []
@@ -189,7 +191,10 @@ export function ObligationsRecoveryPage() {
             />
           </div>
 
-          <Tabs defaultValue="triage">
+          <Tabs
+            value={activeTab}
+            onValueChange={(next) => setSearchParams(next === 'triage' ? {} : { tab: next })}
+          >
             <TabsList>
               <TabsTrigger value="triage">Exception Triage Queue</TabsTrigger>
               <TabsTrigger value="recovery">

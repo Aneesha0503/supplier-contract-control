@@ -27,6 +27,14 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   'Resolved — Mapped': { variant: 'emerald', dotClass: 'bg-emerald-600' },
   Reprocessed: { variant: 'emerald', dotClass: 'bg-emerald-600' },
   Low: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Paid: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Delivered: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Passed: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Processed: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Correlated: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Supports: { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  'High Confidence': { variant: 'emerald', dotClass: 'bg-emerald-600' },
+  Released: { variant: 'emerald', dotClass: 'bg-emerald-600' },
 
   // Blue / In Progress / Actioned
   'Case Created': { variant: 'blue', dotClass: 'bg-blue-600' },
@@ -40,6 +48,11 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   'Continuous Monitoring': { variant: 'blue', dotClass: 'bg-blue-600' },
   'On-Demand Investigation': { variant: 'navy', dotClass: 'bg-blue-400' },
   Strategic: { variant: 'blue', dotClass: 'bg-blue-600' },
+  'In Transit': { variant: 'blue', dotClass: 'bg-blue-600' },
+  'Partially Delivered': { variant: 'amber', dotClass: 'bg-amber-600' },
+  'Payment Scheduled': { variant: 'blue', dotClass: 'bg-blue-600' },
+  'Case Triggered': { variant: 'blue', dotClass: 'bg-blue-600' },
+  Contextual: { variant: 'blue', dotClass: 'bg-blue-600' },
 
   // Warning / Review / Medium
   'Under Review': { variant: 'amber', dotClass: 'bg-amber-600' },
@@ -104,6 +117,14 @@ const STATUS_STYLE_MAP: Record<string, { variant: Variant; dotClass: string }> =
   Invalid: { variant: 'red', dotClass: 'bg-red-600' },
   'Confirmed Non-Compliance': { variant: 'red', dotClass: 'bg-red-600' },
   'Potential Exception': { variant: 'amber', dotClass: 'bg-amber-600' },
+  'Potential Discrepancy': { variant: 'red', dotClass: 'bg-red-600' },
+  Contradicts: { variant: 'red', dotClass: 'bg-red-600' },
+  'Payment Held': { variant: 'red', dotClass: 'bg-red-600' },
+  Delayed: { variant: 'red', dotClass: 'bg-red-600' },
+  Overdue: { variant: 'red', dotClass: 'bg-red-600' },
+  'Inspection Failed': { variant: 'red', dotClass: 'bg-red-600' },
+  'Pending Inspection': { variant: 'amber', dotClass: 'bg-amber-600' },
+  'Pending Payment': { variant: 'amber', dotClass: 'bg-amber-600' },
 
   // Neutral / Draft
   Open: { variant: 'slate', dotClass: 'bg-slate-500' },

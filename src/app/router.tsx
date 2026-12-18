@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { ConversationalAiPage } from '@/features/ai-assistant/ConversationalAiPage'
 import { SuppliersPage } from '@/features/suppliers/SuppliersPage'
 import { SupplierDetailPage } from '@/features/suppliers/SupplierDetailPage'
 import { ContractsPage } from '@/features/contracts/ContractsPage'
@@ -11,16 +12,31 @@ import { ObligationsRecoveryPage } from '@/features/obligations-recovery/Obligat
 import { AssuranceCasesPage } from '@/features/assurance-cases/AssuranceCasesPage'
 import { AssuranceCaseDetailPage } from '@/features/assurance-cases/AssuranceCaseDetailPage'
 import { DocumentsPage } from '@/features/documents/DocumentsPage'
+import { EventMonitoringPage } from '@/features/event-monitoring/EventMonitoringPage'
+import { EvidenceCorrelationPage } from '@/features/evidence-correlation/EvidenceCorrelationPage'
 import { WorkflowsPage } from '@/features/workflows/WorkflowsPage'
 import { AuditTrailPage } from '@/features/audit-trail/AuditTrailPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
+import { ErpSimulatorPage } from '@/features/erp-simulator/ErpSimulatorPage'
+import { EmailSimulatorPage } from '@/features/email-simulator/EmailSimulatorPage'
 
 export const appRouter = createBrowserRouter([
+  // Separate standalone external demo simulators (NOT mixed into SCC AppShell navigation)
+  {
+    path: '/erp-simulator',
+    element: <ErpSimulatorPage />,
+  },
+  {
+    path: '/email-simulator',
+    element: <EmailSimulatorPage />,
+  },
+  // Core Supplier Contract Control (SCC) Enterprise Application
   {
     path: '/',
     element: <AppShell />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'ai-assistant', element: <ConversationalAiPage /> },
       { path: 'suppliers', element: <SuppliersPage /> },
       { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
       { path: 'contracts', element: <ContractsPage /> },
@@ -31,6 +47,8 @@ export const appRouter = createBrowserRouter([
       { path: 'assurance-cases', element: <AssuranceCasesPage /> },
       { path: 'assurance-cases/:caseId', element: <AssuranceCaseDetailPage /> },
       { path: 'documents', element: <DocumentsPage /> },
+      { path: 'evidence-correlation', element: <EvidenceCorrelationPage /> },
+      { path: 'event-monitoring', element: <EventMonitoringPage /> },
       { path: 'workflows', element: <WorkflowsPage /> },
       { path: 'audit-trail', element: <AuditTrailPage /> },
       { path: 'settings', element: <SettingsPage /> },
