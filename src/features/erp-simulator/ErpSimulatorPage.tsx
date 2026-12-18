@@ -9,6 +9,7 @@ import {
   CreditCard,
   Database,
   FileSpreadsheet,
+  FolderOpen,
   History,
   LayoutDashboard,
   Mail,
@@ -248,7 +249,25 @@ export function ErpSimulatorPage() {
             className="hidden sm:inline-flex border-emerald-700/60 bg-transparent text-emerald-100 hover:bg-emerald-900/60 hover:text-white"
           >
             <Mail className="h-3.5 w-3.5" />
-            Email Simulator
+            Mail
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/qms-simulator')}
+            className="hidden lg:inline-flex border-emerald-700/60 bg-transparent text-emerald-100 hover:bg-emerald-900/60 hover:text-white"
+          >
+            <ClipboardCheck className="h-3.5 w-3.5" />
+            QMS
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/document-simulator')}
+            className="hidden lg:inline-flex border-emerald-700/60 bg-transparent text-emerald-100 hover:bg-emerald-900/60 hover:text-white"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            DMS
           </Button>
           <Button
             size="sm"

@@ -4,9 +4,11 @@ import {
   Archive,
   ArrowLeft,
   Briefcase,
+  ClipboardCheck,
   Database,
   FileText,
   Flag,
+  FolderOpen,
   Inbox,
   Mail,
   MessageSquare,
@@ -137,7 +139,25 @@ export function EmailSimulatorPage() {
             className="hidden sm:inline-flex border-indigo-700/60 bg-transparent text-indigo-100 hover:bg-indigo-900/60 hover:text-white"
           >
             <Database className="h-3.5 w-3.5" />
-            ERP Simulator
+            ERP
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/qms-simulator')}
+            className="hidden lg:inline-flex border-indigo-700/60 bg-transparent text-indigo-100 hover:bg-indigo-900/60 hover:text-white"
+          >
+            <ClipboardCheck className="h-3.5 w-3.5" />
+            QMS
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/document-simulator')}
+            className="hidden lg:inline-flex border-indigo-700/60 bg-transparent text-indigo-100 hover:bg-indigo-900/60 hover:text-white"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            DMS
           </Button>
           <Button
             size="sm"

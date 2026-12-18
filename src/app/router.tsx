@@ -19,9 +19,11 @@ import { AuditTrailPage } from '@/features/audit-trail/AuditTrailPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ErpSimulatorPage } from '@/features/erp-simulator/ErpSimulatorPage'
 import { EmailSimulatorPage } from '@/features/email-simulator/EmailSimulatorPage'
+import { QmsSimulatorPage } from '@/features/qms-simulator/QmsSimulatorPage'
+import { DocumentSimulatorPage } from '@/features/document-simulator/DocumentSimulatorPage'
 
 export const appRouter = createBrowserRouter([
-  // Separate standalone external demo simulators (NOT mixed into SCC AppShell navigation)
+  // Separate standalone external demo simulators (NOT native SCC modules)
   {
     path: '/erp-simulator',
     element: <ErpSimulatorPage />,
@@ -29,6 +31,14 @@ export const appRouter = createBrowserRouter([
   {
     path: '/email-simulator',
     element: <EmailSimulatorPage />,
+  },
+  {
+    path: '/qms-simulator',
+    element: <QmsSimulatorPage />,
+  },
+  {
+    path: '/document-simulator',
+    element: <DocumentSimulatorPage />,
   },
   // Core Supplier Contract Control (SCC) Enterprise Application
   {

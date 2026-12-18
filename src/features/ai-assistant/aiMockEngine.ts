@@ -5,7 +5,7 @@ import {
   INITIAL_GOODS_RECEIPTS,
   INITIAL_SUPPLIERS,
 } from '@/mocks/manufacturingData'
-import { workspaceDemoStore } from '@/mocks/workspaceDemoStore'
+import { sccSourceAdapter } from '@/integrations/sccSourceAdapter'
 import { formatCurrency } from '@/domain/formatters'
 import type { AiChatMessage, AiConversation, AiStructuredBlock } from '@/types/platformWorkspaces'
 
@@ -702,11 +702,9 @@ export function generateAiAnalysis(prompt: string): {
 } {
   const q = prompt.toLowerCase()
 
-  // Also check dynamically created ERP simulator invoices if user asks about them
-  const liveSnapshot = workspaceDemoStore.getSnapshot()
-  const matchedSimPo = liveSnapshot.erpPurchaseOrders.find((po) =>
-    q.includes(po.poNumber.toLowerCase())
-  )
+  // Read-only lookup through SCC Integration Adapter (never mutates ERP simulator internals)
+  const matchedErpBundle = sccSourceAdapter.findReadOnlyErpPoByPrompt(q)
+  const matchedSimPo = matchedErpBundle?.po
 
   if (q.includes('44812') || q.includes('rheinmetall') || q.includes('90441') || q.includes('po-1024')) {
     const structured = buildPo44812Block()
@@ -732,9 +730,9 @@ export function generateAiAnalysis(prompt: string): {
     const structured = buildPriceDiscrepancyBlock()
     return { summaryText: structured.executiveSummary, structured }
   }
-  if (matchedSimPo) {
-    const inv = liveSnapshot.erpInvoices.find((i) => i.poNumber === matchedSimPo.poNumber)
-    const grn = liveSnapshot.erpGoodsReceipts.find((g) => g.poNumber === matchedSimPo.poNumber)
+  if (matchedSimPo && matchedErpBundle) {
+    const inv = matchedErpBundle.inv
+    const grn = matchedErpBundle.grn
     const variance = inv?.varianceUsd ?? 0
     const structured: AiStructuredBlock = {
       executiveSummary: `Correlated ERP record ${matchedSimPo.poNumber} for ${matchedSimPo.supplierName} under contract ${matchedSimPo.contractNumber}: ordered ${matchedSimPo.orderedQty} ${matchedSimPo.materialSku} @ ${formatCurrency(matchedSimPo.unitPriceUsd)}. ${variance > 0 ? `Detected ${formatCurrency(variance)} billing variance.` : 'No billing variance detected so far.'}`,

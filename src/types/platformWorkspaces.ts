@@ -264,6 +264,8 @@ export type BusinessEventType =
   | 'Quality Inspection Failed'
   | 'Delivery Delayed'
   | 'Supplier Email Received'
+  | 'Document Published'
+  | 'Document Revised'
   | 'Obligation Due Approaching'
 
 export interface BusinessEventRecord {
@@ -276,6 +278,7 @@ export interface BusinessEventRecord {
     | 'ETQ Reliance QMS'
     | 'Oracle Fusion AP'
     | 'ApexMail (Exchange Sim)'
+    | 'ApexDMS (SharePoint Sim)'
     | 'SCC Contract Monitor'
   supplierId: string
   supplierName: string

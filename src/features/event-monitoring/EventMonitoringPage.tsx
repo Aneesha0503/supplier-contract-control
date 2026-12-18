@@ -5,8 +5,11 @@ import {
   AlertTriangle,
   Briefcase,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
   Database,
+  FolderOpen,
+  GitBranch,
   List,
   Mail,
   Network,
@@ -34,8 +37,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
-import { workspaceDemoStore } from '@/mocks/workspaceDemoStore'
-import type { BusinessEventRecord, BusinessEventType } from '@/types/platformWorkspaces'
+import { sccSourceAdapter } from '@/integrations/sccSourceAdapter'
+import type { OrchestratedBusinessEvent } from '@/integrations/n8nOrchestrationAdapter'
+import type { BusinessEventType } from '@/types/platformWorkspaces'
 
 const EVENT_TYPES: BusinessEventType[] = [
   'Purchase Order Created',
@@ -46,61 +50,73 @@ const EVENT_TYPES: BusinessEventType[] = [
   'Quality Inspection Failed',
   'Delivery Delayed',
   'Supplier Email Received',
+  'Document Published',
+  'Document Revised',
   'Obligation Due Approaching',
 ]
 
 export function EventMonitoringPage() {
   const navigate = useNavigate()
-  const [snapshot, setSnapshot] = React.useState(() => workspaceDemoStore.getSnapshot())
+  const [events, setEvents] = React.useState<readonly OrchestratedBusinessEvent[]>(() =>
+    sccSourceAdapter.getOrchestratedEvents()
+  )
+  const workflows = sccSourceAdapter.getN8nWorkflows()
   const [search, setSearch] = React.useState('')
   const [typeFilter, setTypeFilter] = React.useState<string>('ALL')
   const [statusFilter, setStatusFilter] = React.useState<string>('ALL')
+  const [workflowFilter, setWorkflowFilter] = React.useState<string>('ALL')
   const [viewMode, setViewMode] = React.useState<'table' | 'timeline'>('table')
-  const [selectedEvent, setSelectedEvent] = React.useState<BusinessEventRecord | null>(null)
+  const [selectedEvent, setSelectedEvent] = React.useState<OrchestratedBusinessEvent | null>(null)
 
   React.useEffect(() => {
-    return workspaceDemoStore.subscribe(() => {
-      setSnapshot(workspaceDemoStore.getSnapshot())
+    return sccSourceAdapter.subscribe(() => {
+      setEvents([...sccSourceAdapter.getOrchestratedEvents()])
     })
   }, [])
-
-  const events = snapshot.events
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase()
     return events.filter((e) => {
       if (typeFilter !== 'ALL' && e.eventType !== typeFilter) return false
       if (statusFilter !== 'ALL' && e.processingStatus !== statusFilter) return false
+      if (workflowFilter !== 'ALL' && e.n8nWorkflowId !== workflowFilter) return false
       if (q) {
-        const hay = `${e.eventCode} ${e.eventType} ${e.sourceSystem} ${e.supplierName} ${e.relatedRef} ${e.summary}`.toLowerCase()
+        const hay = `${e.eventCode} ${e.eventType} ${e.sourceSystem} ${e.n8nWorkflowId} ${e.supplierName} ${e.relatedRef} ${e.summary}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [events, search, typeFilter, statusFilter])
+  }, [events, search, typeFilter, statusFilter, workflowFilter])
 
   const caseTriggeredCount = events.filter((e) => e.processingStatus === 'Case Triggered').length
   const actionRequiredCount = events.filter((e) => e.processingStatus === 'Action Required').length
-  const uniqueSources = new Set(events.map((e) => e.sourceSystem)).size
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Event Monitoring"
-        description="Real-time stream of business events ingested from ERP, WMS, QMS, AP Finance, and Enterprise Mail into the common assurance pipeline."
+        description="Business events routed from independent external source systems (ERP, Mail, QMS, Document DMS) into SCC through the planned n8n workflow orchestration boundary."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => navigate('/erp-simulator')}>
               <Database className="h-3.5 w-3.5 text-emerald-600" />
-              Emit Event via ERP Sim
+              ERP Sim
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/email-simulator')}>
               <Mail className="h-3.5 w-3.5 text-indigo-600" />
-              Open Email Sim
+              Mail Sim
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/qms-simulator')}>
+              <ClipboardCheck className="h-3.5 w-3.5 text-amber-600" />
+              QMS Sim
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/document-simulator')}>
+              <FolderOpen className="h-3.5 w-3.5 text-cyan-600" />
+              DMS Sim
             </Button>
             <Button size="sm" onClick={() => navigate('/ai-assistant')}>
               <Sparkles className="h-3.5 w-3.5" />
-              Ask AI About Events
+              Ask AI
             </Button>
           </>
         }
@@ -109,16 +125,16 @@ export function EventMonitoringPage() {
       {/* Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="Ingested Business Events"
+          label="Orchestrated Events"
           value={String(events.length)}
-          subtitle="Live mock stream synced with ERP & Mail simulators"
+          subtitle="Normalized via simulated n8n webhook bus"
           tone="blue"
           icon={<Activity className="h-4 w-4" />}
         />
         <KpiCard
           label="Cases Triggered"
           value={String(caseTriggeredCount)}
-          subtitle="Auto-routed to Supplier Assurance Cases"
+          subtitle="Routed to SCC Assurance Engine"
           tone="red"
           icon={<AlertTriangle className="h-4 w-4" />}
         />
@@ -130,12 +146,54 @@ export function EventMonitoringPage() {
           icon={<Clock className="h-4 w-4" />}
         />
         <KpiCard
-          label="Active Event Sources"
-          value={String(uniqueSources)}
-          subtitle="ERP, WMS, QMS, AP, Exchange & Contract Monitor"
+          label="n8n Integration Routes"
+          value={String(workflows.length)}
+          subtitle="ERP, Mail, QMS & DMS (Simulated — Planned)"
           tone="emerald"
           icon={<CheckCircle2 className="h-4 w-4" />}
         />
+      </div>
+
+      {/* Planned n8n Orchestration Layer Boundary Strip */}
+      <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+            <GitBranch className="h-4 w-4 text-blue-700" />
+            Workflow Automation Layer — Planned n8n Integration Routes (Simulated)
+          </div>
+          <span className="text-[11px] text-slate-500">
+            n8n orchestrates webhooks & routing only • Source systems own records • SCC owns assurance decisions
+          </span>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          {workflows.map((wf) => (
+            <button
+              key={wf.workflowId}
+              type="button"
+              onClick={() =>
+                setWorkflowFilter((cur) => (cur === wf.workflowId ? 'ALL' : wf.workflowId))
+              }
+              className={`rounded-md border p-2.5 text-left text-xs transition-colors cursor-pointer ${
+                workflowFilter === wf.workflowId
+                  ? 'border-blue-600 bg-blue-50/60'
+                  : 'border-slate-200 bg-slate-50/50 hover:bg-white'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-mono text-[11px] font-bold text-blue-800">
+                  {wf.workflowId}
+                </span>
+                <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                  {wf.triggerType}
+                </span>
+              </div>
+              <div className="mt-1 font-medium text-slate-800 line-clamp-1">{wf.name}</div>
+              <div className="mt-0.5 font-mono text-[10px] text-slate-400 truncate">
+                {wf.targetSccEndpoint}
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Filters & View Mode Switch */}
@@ -146,13 +204,13 @@ export function EventMonitoringPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search event ID, PO, invoice, supplier..."
+              placeholder="Search event ID, WF route, PO, NCR..."
               className="h-8.5 pl-8 text-xs"
             />
           </div>
 
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="h-8.5 w-48 text-xs">
+            <SelectTrigger className="h-8.5 w-44 text-xs">
               <SelectValue placeholder="All Event Types" />
             </SelectTrigger>
             <SelectContent>
@@ -163,8 +221,22 @@ export function EventMonitoringPage() {
             </SelectContent>
           </Select>
 
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={workflowFilter} onValueChange={setWorkflowFilter}>
             <SelectTrigger className="h-8.5 w-40 text-xs">
+              <SelectValue placeholder="All n8n Routes" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All n8n Routes</SelectItem>
+              {workflows.map((wf) => (
+                <SelectItem key={wf.workflowId} value={wf.workflowId}>
+                  {wf.workflowId} ({wf.sourceSystem})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="h-8.5 w-36 text-xs">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -210,17 +282,18 @@ export function EventMonitoringPage() {
                 <th className="px-4 py-2.5">Event ID</th>
                 <th className="px-4 py-2.5">Event Type</th>
                 <th className="px-4 py-2.5">Source System</th>
+                <th className="px-4 py-2.5">n8n Route</th>
                 <th className="px-4 py-2.5">Supplier</th>
                 <th className="px-4 py-2.5">Related Record</th>
                 <th className="px-4 py-2.5">Timestamp</th>
-                <th className="px-4 py-2.5">Processing Status</th>
-                <th className="px-4 py-2.5">Assurance Case</th>
+                <th className="px-4 py-2.5">SCC Status</th>
+                <th className="px-4 py-2.5">Case</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
                     No business events match your active filters.
                   </td>
                 </tr>
@@ -238,6 +311,11 @@ export function EventMonitoringPage() {
                       {evt.eventType}
                     </td>
                     <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{evt.sourceSystem}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                        {evt.n8nWorkflowId}
+                      </span>
+                    </td>
                     <td className="px-4 py-2.5 text-slate-800">{evt.supplierName}</td>
                     <td className="px-4 py-2.5 font-mono text-[11px] font-medium text-blue-700 whitespace-nowrap">
                       {evt.relatedRef}
@@ -295,6 +373,9 @@ export function EventMonitoringPage() {
                       {evt.eventCode}
                     </span>
                     <span className="text-xs font-semibold text-slate-800">{evt.eventType}</span>
+                    <span className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                      via n8n {evt.n8nWorkflowId}
+                    </span>
                     <StatusBadge status={evt.processingStatus} />
                   </div>
                   <span className="font-mono text-[11px] text-slate-400">
@@ -323,13 +404,15 @@ export function EventMonitoringPage() {
                   <span className="font-mono text-xs font-semibold text-slate-500">
                     {selectedEvent.eventCode}
                   </span>
+                  <span className="rounded bg-blue-50 border border-blue-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-800">
+                    n8n: {selectedEvent.n8nWorkflowId} (Simulated)
+                  </span>
                   <StatusBadge status={selectedEvent.processingStatus} />
                   <StatusBadge status={selectedEvent.severity} />
                 </div>
                 <DialogTitle>{selectedEvent.eventType}</DialogTitle>
                 <DialogDescription>
-                  Ingested from {selectedEvent.sourceSystem} at{' '}
-                  {selectedEvent.timestamp.replace('T', ' ').slice(0, 19)} UTC
+                  Source: {selectedEvent.sourceSystem} • Routed via {selectedEvent.n8nWorkflowName}
                 </DialogDescription>
               </DialogHeader>
 
@@ -346,7 +429,7 @@ export function EventMonitoringPage() {
 
                 <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                    Pipeline Assessment
+                    SCC Assurance Engine Assessment
                   </div>
                   {selectedEvent.summary}
                 </div>

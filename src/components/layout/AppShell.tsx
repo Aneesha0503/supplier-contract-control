@@ -3,9 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronRight,
-  Database,
   ExternalLink,
-  Mail,
   Menu,
   Play,
   Search,
@@ -328,28 +326,30 @@ export function AppShell() {
                 </Select>
               </div>
 
-              {/* External Demo Simulators (Separate Standalone Apps) */}
-              <div className="hidden xl:flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => navigate('/erp-simulator')}
-                  title="Open standalone Manufacturing ERP Simulator (separate application)"
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-2xs cursor-pointer"
+              {/* Independent External Source Simulators (Separate Standalone Apps) */}
+              <div className="hidden xl:block w-[166px] shrink-0">
+                <Select
+                  value=""
+                  onValueChange={(targetRoute) => {
+                    if (targetRoute) navigate(targetRoute)
+                  }}
                 >
-                  <Database className="h-3 w-3 shrink-0 text-emerald-600" />
-                  <span>ERP Sim</span>
-                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-400" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/email-simulator')}
-                  title="Open standalone Supplier Email Simulator (separate application)"
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-2xs cursor-pointer"
-                >
-                  <Mail className="h-3 w-3 shrink-0 text-blue-600" />
-                  <span>Mail Sim</span>
-                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-400" />
-                </button>
+                  <SelectTrigger
+                    className="h-8.5 text-xs border-slate-200 bg-slate-50 text-slate-700"
+                    title="Launch independent simulated external source systems"
+                  >
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <ExternalLink className="h-3 w-3 shrink-0 text-slate-500" />
+                      <span className="truncate font-medium">External Simulators</span>
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="/erp-simulator">ApexERP — ERP Simulator</SelectItem>
+                    <SelectItem value="/email-simulator">ApexMail — Email Simulator</SelectItem>
+                    <SelectItem value="/qms-simulator">ApexQMS — QMS Simulator</SelectItem>
+                    <SelectItem value="/document-simulator">ApexDMS — Document Simulator</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Entry Point B Launcher */}

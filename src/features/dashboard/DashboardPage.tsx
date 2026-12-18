@@ -46,18 +46,20 @@ import { useAsyncData } from '@/hooks/useAsyncData'
 import { dashboardService } from '@/services/dashboardService'
 import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
 import { mockRepository } from '@/mocks/mockRepository'
-import { workspaceDemoStore } from '@/mocks/workspaceDemoStore'
+import { sccSourceAdapter } from '@/integrations/sccSourceAdapter'
 import type { ComplianceException } from '@/types/assurance'
 
 export function DashboardPage() {
   const navigate = useNavigate()
   const { selectedPlant, openOnDemandInvestigation } = usePlantScope()
   const [selectedException, setSelectedException] = React.useState<ComplianceException | null>(null)
-  const [workspaceSnap, setWorkspaceSnap] = React.useState(() => workspaceDemoStore.getSnapshot())
+  const [sourceSnap, setSourceSnap] = React.useState(() =>
+    sccSourceAdapter.getReadOnlyPortfolioSnapshot()
+  )
 
   React.useEffect(() => {
-    return workspaceDemoStore.subscribe(() => {
-      setWorkspaceSnap(workspaceDemoStore.getSnapshot())
+    return sccSourceAdapter.subscribe(() => {
+      setSourceSnap(sccSourceAdapter.getReadOnlyPortfolioSnapshot())
     })
   }, [])
 
@@ -86,13 +88,11 @@ export function DashboardPage() {
       pendingRecoveryUsd,
       criticalCases,
       highRiskSuppliers,
-      posUnderAssurance: workspaceSnap.erpPurchaseOrders.length,
-      qualityExceptionsCount: workspaceSnap.erpQualityRecords.filter(
-        (q) => q.result === 'Inspection Failed'
-      ).length,
-      recentEvents: workspaceSnap.events.slice(0, 5),
+      posUnderAssurance: sourceSnap.posUnderAssurance,
+      qualityExceptionsCount: sourceSnap.qualityExceptionsCount,
+      recentEvents: sourceSnap.recentEvents,
     }
-  }, [workspaceSnap])
+  }, [sourceSnap])
 
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => dashboardService.getOverview(selectedPlant, signal).then((res) => res.data),

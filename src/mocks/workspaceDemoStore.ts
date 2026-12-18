@@ -1,4 +1,5 @@
 import { INITIAL_GOODS_RECEIPTS, INITIAL_SUPPLIERS } from './manufacturingData'
+import { n8nEventBus } from '@/integrations/n8nOrchestrationAdapter'
 import type {
   BusinessEventRecord,
   CorrelationChain,
@@ -1694,9 +1695,8 @@ class WorkspaceDemoStore {
         ...this.state.erpTransactions,
       ],
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'ERP',
           eventType: 'Purchase Order Created',
           sourceSystem: 'ApexERP (SAP S/4HANA Sim)',
           supplierId: newPo.supplierId,
@@ -1705,7 +1705,6 @@ class WorkspaceDemoStore {
           contractId: newPo.contractId,
           contractNumber: newPo.contractNumber,
           relatedRef: poNum,
-          timestamp: nowIso,
           processingStatus: 'Processed',
           severity: 'Low',
           summary: `ERP Simulator emitted new PO ${poNum} (${input.orderedQty} x $${input.unitPriceUsd} = $${total.toLocaleString()}).`,
@@ -1715,7 +1714,7 @@ class WorkspaceDemoStore {
             orderedQty: input.orderedQty,
             unitPriceUsd: input.unitPriceUsd,
           },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -1726,7 +1725,6 @@ class WorkspaceDemoStore {
   updatePoStatus(poId: string, status: ErpPoStatus): void {
     const target = this.state.erpPurchaseOrders.find((p) => p.id === poId)
     if (!target) return
-    const nowIso = new Date().toISOString()
 
     this.state = {
       ...this.state,
@@ -1734,9 +1732,8 @@ class WorkspaceDemoStore {
         p.id === poId ? { ...p, status } : p
       ),
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'ERP',
           eventType: status === 'Delayed' ? 'Delivery Delayed' : 'Purchase Order Updated',
           sourceSystem: 'ApexERP (SAP S/4HANA Sim)',
           supplierId: target.supplierId,
@@ -1745,12 +1742,11 @@ class WorkspaceDemoStore {
           contractId: target.contractId,
           contractNumber: target.contractNumber,
           relatedRef: target.poNumber,
-          timestamp: nowIso,
           processingStatus: status === 'Delayed' ? 'Action Required' : 'Processed',
           severity: status === 'Delayed' ? 'High' : 'Low',
           summary: `PO ${target.poNumber} status updated to "${status}" in ERP Simulator.`,
           payloadPreview: { poNumber: target.poNumber, newStatus: status },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -1815,9 +1811,8 @@ class WorkspaceDemoStore {
         ...this.state.erpTransactions,
       ],
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'ERP',
           eventType: hasReject ? 'Quality Inspection Failed' : 'Goods Receipt Recorded',
           sourceSystem: 'Manhattan WMS',
           supplierId: po.supplierId,
@@ -1826,7 +1821,6 @@ class WorkspaceDemoStore {
           contractId: po.contractId,
           contractNumber: po.contractNumber,
           relatedRef: grnNum,
-          timestamp: nowIso,
           processingStatus: hasReject || isShort ? 'Action Required' : 'Processed',
           severity: hasReject ? 'High' : isShort ? 'Medium' : 'Low',
           summary: `GRN ${grnNum} posted against ${po.poNumber} (${input.acceptedQty} accepted, ${input.rejectedQty} rejected).`,
@@ -1836,7 +1830,7 @@ class WorkspaceDemoStore {
             receivedQty: input.receivedQty,
             rejectedQty: input.rejectedQty,
           },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -1904,16 +1898,14 @@ class WorkspaceDemoStore {
         ...this.state.erpTransactions,
       ],
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'QMS',
           eventType: failed ? 'Quality Inspection Failed' : 'Goods Receipt Recorded',
           sourceSystem: 'ETQ Reliance QMS',
           supplierId: grn.supplierId,
           supplierName: grn.supplierName,
           plant: grn.plant,
           relatedRef: inspNum,
-          timestamp: nowIso,
           processingStatus: failed ? 'Case Triggered' : 'Processed',
           severity: failed ? 'Critical' : 'Low',
           summary: `Quality record ${inspNum} on ${grn.grnNumber}: ${input.rejectedQty} rejected (${input.defectSummary}).`,
@@ -1922,7 +1914,7 @@ class WorkspaceDemoStore {
             grnNumber: grn.grnNumber,
             rejectedQty: input.rejectedQty,
           },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -1984,9 +1976,8 @@ class WorkspaceDemoStore {
         ...this.state.erpTransactions,
       ],
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'ERP',
           eventType: 'Invoice Submitted',
           sourceSystem: 'Oracle Fusion AP',
           supplierId: po.supplierId,
@@ -1995,7 +1986,6 @@ class WorkspaceDemoStore {
           contractId: po.contractId,
           contractNumber: po.contractNumber,
           relatedRef: invNum,
-          timestamp: nowIso,
           processingStatus: variance > 0 ? 'Action Required' : 'Processed',
           severity: variance > 25000 ? 'Critical' : variance > 0 ? 'High' : 'Low',
           summary: `Invoice ${invNum} submitted for ${po.poNumber} with variance $${Math.max(0, variance).toLocaleString()} (${status}).`,
@@ -2005,7 +1995,7 @@ class WorkspaceDemoStore {
             invoiceAmountUsd: input.invoiceAmountUsd,
             varianceUsd: Math.max(0, variance),
           },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -2053,9 +2043,8 @@ class WorkspaceDemoStore {
       ),
       erpPayments: updatedPayments,
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'ERP',
           eventType: 'Payment Processed',
           sourceSystem: 'Oracle Fusion AP',
           supplierId: inv.supplierId,
@@ -2063,12 +2052,11 @@ class WorkspaceDemoStore {
           plant: 'Global Treasury',
           contractNumber: inv.contractNumber,
           relatedRef: inv.invoiceNumber,
-          timestamp: nowIso,
           processingStatus: 'Processed',
           severity: 'Low',
           summary: `Payment status for ${inv.invoiceNumber} updated to "${nextStatus}".`,
           payloadPreview: { invoiceNumber: inv.invoiceNumber, paymentStatus: nextStatus },
-        },
+        }),
         ...this.state.events,
       ],
     }
@@ -2130,9 +2118,8 @@ class WorkspaceDemoStore {
           : e
       ),
       events: [
-        {
-          id: `evt-${Date.now()}`,
-          eventCode: `EVT-2026-${9100 + this.state.events.length}`,
+        n8nEventBus.publishFromSource({
+          sourceKey: 'EMAIL',
           eventType: 'Supplier Email Received',
           sourceSystem: 'ApexMail (Exchange Sim)',
           supplierId: email.supplierId,
@@ -2141,7 +2128,6 @@ class WorkspaceDemoStore {
           contractId: email.contractId,
           contractNumber: email.contractNumber,
           relatedRef: email.emailCode,
-          timestamp: nowIso,
           processingStatus: 'Processed',
           severity: 'Low',
           relatedCaseId: email.caseId,
@@ -2149,7 +2135,7 @@ class WorkspaceDemoStore {
           correlationChainId: email.correlationChainId,
           summary: `Recorded supplier communication reply on thread ${email.emailCode} (${email.subject}).`,
           payloadPreview: { emailCode: email.emailCode, contractNumber: email.contractNumber },
-        },
+        }),
         ...this.state.events,
       ],
     }
