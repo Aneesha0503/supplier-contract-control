@@ -1,0 +1,569 @@
+import * as React from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { type ColumnDef } from '@tanstack/react-table'
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  Cpu,
+  DollarSign,
+  FileText,
+  Scale,
+} from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { KpiCard } from '@/components/shared/KpiCard'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { DataTable } from '@/components/shared/DataTable'
+import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
+import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { useToast } from '@/components/shared/ToastProvider'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useAsyncData } from '@/hooks/useAsyncData'
+import { contractService, type EnrichedPriceScheduleItem } from '@/services/contractService'
+import {
+  formatCurrency,
+  formatDate,
+  formatFileSize,
+  formatNumber,
+  formatPercent,
+  formatUnitPrice,
+} from '@/domain/formatters'
+import type { ContractObligation, ContractSlaTerm } from '@/types/contract'
+import type { ContractAmendmentVersion } from '@/types/completeness'
+import type { ComplianceException } from '@/types/assurance'
+import type { RepositoryDocument } from '@/types/governance'
+
+export function ContractDetailPage() {
+  const { contractId = '' } = useParams()
+  const navigate = useNavigate()
+  const { notify } = useToast()
+  const [extracting, setExtracting] = React.useState(false)
+
+  const { data, isLoading, error, refetch } = useAsyncData(
+    (signal) => contractService.getDetail(contractId, signal).then((res) => res.data),
+    [contractId]
+  )
+
+  const handleRunClauseExtraction = async () => {
+    setExtracting(true)
+    try {
+      const res = await contractService.triggerClauseExtraction(contractId)
+      notify({
+        tone: 'success',
+        title: 'Clause Extraction Queued',
+        description: `FastAPI job ${res.data.jobId} started for this contract.`,
+      })
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'FastAPI Backend Required',
+        description:
+          err instanceof Error
+            ? err.message
+            : 'Configure and connect the FastAPI backend in Settings to run automated extraction.',
+      })
+    } finally {
+      setExtracting(false)
+    }
+  }
+
+  const obligationColumns = React.useMemo<ColumnDef<ContractObligation, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'clauseRef',
+        header: 'Clause Reference',
+        cell: ({ row }) => (
+          <div>
+            <div className="font-mono text-xs font-semibold text-slate-900">
+              {row.original.clauseRef}
+            </div>
+            <div className="text-xs text-slate-500">{row.original.category}</div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'title',
+        header: 'Obligation & Threshold',
+        cell: ({ row }) => (
+          <div className="min-w-[240px]">
+            <div className="font-medium text-slate-900">{row.original.title}</div>
+            <div className="mt-0.5 text-xs text-slate-500">
+              Target: {row.original.threshold}
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'actualPerformance',
+        header: 'Observed Performance',
+        cell: ({ row }) => (
+          <div className="max-w-[240px] text-xs text-slate-700">{row.original.actualPerformance}</div>
+        ),
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        accessorKey: 'estimatedExposureUsd',
+        header: 'Exposure',
+        cell: ({ row }) => (
+          <span
+            className={`font-semibold tabular-nums ${
+              row.original.estimatedExposureUsd > 0 ? 'text-red-700' : 'text-slate-500'
+            }`}
+          >
+            {formatCurrency(row.original.estimatedExposureUsd)}
+          </span>
+        ),
+      },
+    ],
+    []
+  )
+
+  const priceColumns = React.useMemo<ColumnDef<EnrichedPriceScheduleItem, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'skuCode',
+        header: 'SKU / Rate Code',
+        cell: ({ row }) => (
+          <div>
+            <div className="font-mono text-xs font-semibold text-slate-900">
+              {row.original.skuCode}
+            </div>
+            <div className="text-xs text-slate-500">{row.original.description}</div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'contractedUnitPriceUsd',
+        header: 'Contracted Rate',
+        cell: ({ row }) => (
+          <span className="tabular-nums font-medium">
+            {formatUnitPrice(row.original.contractedUnitPriceUsd)} / {row.original.uom}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'latestInvoicedUnitPriceUsd',
+        header: 'Latest Invoiced',
+        cell: ({ row }) => (
+          <span className="tabular-nums font-semibold text-slate-900">
+            {formatUnitPrice(row.original.latestInvoicedUnitPriceUsd)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'variancePct',
+        header: 'Variance %',
+        cell: ({ row }) => {
+          const item = row.original
+          return (
+            <span
+              className={`font-mono text-xs font-semibold tabular-nums ${
+                item.exceedsTolerance ? 'text-red-700' : 'text-emerald-700'
+              }`}
+            >
+              {item.variancePct > 0 ? `+${item.variancePct}%` : `${item.variancePct}%`} (max{' '}
+              {item.maxAllowedVariancePct}%)
+            </span>
+          )
+        },
+      },
+      {
+        accessorKey: 'ytdReceivedQty',
+        header: 'YTD / Committed',
+        cell: ({ row }) => (
+          <span className="text-xs tabular-nums text-slate-700">
+            {formatNumber(row.original.ytdReceivedQty)} / {formatNumber(row.original.annualCommittedQty)}{' '}
+            {row.original.uom}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'estimatedImpactUsd',
+        header: 'Est. Commercial Impact',
+        cell: ({ row }) => (
+          <span
+            className={`font-semibold tabular-nums ${
+              row.original.estimatedImpactUsd > 0 ? 'text-red-700' : 'text-slate-500'
+            }`}
+          >
+            {formatCurrency(row.original.estimatedImpactUsd)}
+          </span>
+        ),
+      },
+    ],
+    []
+  )
+
+  const slaColumns = React.useMemo<ColumnDef<ContractSlaTerm, unknown>[]>(
+    () => [
+      { accessorKey: 'metricName', header: 'SLA Metric' },
+      { accessorKey: 'targetValue', header: 'Contractual Target' },
+      { accessorKey: 'measuredValue', header: 'Measured Performance' },
+      { accessorKey: 'creditRule', header: 'Credit / Penalty Rule' },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+    ],
+    []
+  )
+
+  const exceptionColumns = React.useMemo<ColumnDef<ComplianceException, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'exceptionCode',
+        header: 'Code',
+        cell: ({ row }) => <span className="font-mono text-xs font-semibold">{row.original.exceptionCode}</span>,
+      },
+      { accessorKey: 'title', header: 'Discrepancy' },
+      {
+        accessorKey: 'severity',
+        header: 'Severity',
+        cell: ({ row }) => <StatusBadge status={row.original.severity} />,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        accessorKey: 'financialImpactUsd',
+        header: 'Impact',
+        cell: ({ row }) => (
+          <span className="font-semibold text-red-700 tabular-nums">
+            {formatCurrency(row.original.financialImpactUsd)}
+          </span>
+        ),
+      },
+    ],
+    []
+  )
+
+  const amendmentColumns = React.useMemo<ColumnDef<ContractAmendmentVersion, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'versionNumber',
+        header: 'Version / Code',
+        cell: ({ row }) => (
+          <div className="font-mono text-xs whitespace-nowrap">
+            <div className="font-semibold text-blue-700">{row.original.versionNumber}</div>
+            <div className="text-[11px] text-slate-500">{row.original.amendmentCode}</div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'title',
+        header: 'Amendment & Commercial Summary',
+        cell: ({ row }) => (
+          <div className="min-w-[260px]">
+            <div className="font-medium text-slate-900">{row.original.title}</div>
+            <div className="mt-0.5 text-xs text-slate-500">{row.original.changeSummary}</div>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {row.original.modifiedClauses.map((clause) => (
+                <span
+                  key={clause}
+                  className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-600"
+                >
+                  {clause}
+                </span>
+              ))}
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'commercialDeltaUsd',
+        header: 'Commercial Impact',
+        cell: ({ row }) => (
+          <span className="font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+            {row.original.commercialDeltaUsd > 0
+              ? `+${formatCurrency(row.original.commercialDeltaUsd, true)}`
+              : 'Terms Only ($0)'}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'effectiveDate',
+        header: 'Effective Date',
+        cell: ({ row }) => (
+          <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">
+            {formatDate(row.original.effectiveDate)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'legalApprover',
+        header: 'Legal Sign-Off',
+        cell: ({ row }) => <span className="text-xs text-slate-700">{row.original.legalApprover}</span>,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+    ],
+    []
+  )
+
+  const documentColumns = React.useMemo<ColumnDef<RepositoryDocument, unknown>[]>(
+    () => [
+      {
+        accessorKey: 'documentCode',
+        header: 'Document ID',
+        cell: ({ row }) => <span className="font-mono text-xs font-semibold">{row.original.documentCode}</span>,
+      },
+      {
+        accessorKey: 'fileName',
+        header: 'File & Category',
+        cell: ({ row }) => (
+          <div>
+            <div className="font-medium text-slate-900">{row.original.fileName}</div>
+            <div className="text-xs text-slate-500">
+              {row.original.category} • {row.original.version} • {formatFileSize(row.original.fileSizeKb)}
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'verificationState',
+        header: 'Verification',
+        cell: ({ row }) => <StatusBadge status={row.original.verificationState} />,
+      },
+      {
+        accessorKey: 'uploadedBy',
+        header: 'Uploaded By',
+        cell: ({ row }) => <span className="text-xs text-slate-700">{row.original.uploadedBy}</span>,
+      },
+    ],
+    []
+  )
+
+  if (isLoading) {
+    return (
+      <div>
+        <PageHeader title="Loading Contract Control Record..." backTo={{ label: 'Back to Contracts', to: '/contracts' }} />
+        <LoadingState variant="detail" />
+      </div>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <div>
+        <PageHeader title="Contract Not Available" backTo={{ label: 'Back to Contracts', to: '/contracts' }} />
+        <ErrorState error={error ?? new Error('Contract record not found')} onRetry={refetch} />
+      </div>
+    )
+  }
+
+  const {
+    contract,
+    utilizationPct,
+    daysUntilExpiration,
+    enrichedPriceSchedule,
+    amendments,
+    exceptions,
+    documents,
+  } = data
+
+  return (
+    <div>
+      <PageHeader
+        title={contract.title}
+        description={contract.summary}
+        backTo={{ label: 'Back to Contracts', to: '/contracts' }}
+        meta={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
+              {contract.contractNumber}
+            </span>
+            <StatusBadge status={contract.status} />
+            <Badge variant="slate">{contract.contractType}</Badge>
+          </div>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRunClauseExtraction}
+              disabled={extracting}
+            >
+              <Cpu className="h-3.5 w-3.5" />
+              {extracting ? 'Requesting...' : 'Run FastAPI Clause Extraction'}
+            </Button>
+            <Button size="sm" onClick={() => navigate('/assurance-cases')}>
+              <Scale className="h-3.5 w-3.5" />
+              Assurance Cases
+            </Button>
+          </>
+        }
+      />
+
+      {/* Financial & Term KPI Strip */}
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="Total Contract Value"
+          value={formatCurrency(contract.totalContractValueUsd, true)}
+          subtitle={`YTD spend ${formatCurrency(contract.ytdInvoicedSpendUsd, true)} (${formatPercent(utilizationPct)})`}
+          tone="blue"
+          icon={<DollarSign className="h-4.5 w-4.5" />}
+        />
+        <KpiCard
+          label="Compliance Score"
+          value={formatPercent(contract.complianceScorePct)}
+          subtitle={`${contract.obligations.length} monitored obligations`}
+          tone={contract.complianceScorePct >= 90 ? 'emerald' : 'amber'}
+          icon={<CheckCircle2 className="h-4.5 w-4.5" />}
+        />
+        <KpiCard
+          label="Open Financial Exposure"
+          value={formatCurrency(contract.identifiedExposureUsd)}
+          subtitle={`Recovered to date: ${formatCurrency(contract.recoveredToDateUsd)}`}
+          tone={contract.identifiedExposureUsd > 0 ? 'red' : 'emerald'}
+          icon={<AlertTriangle className="h-4.5 w-4.5" />}
+        />
+        <KpiCard
+          label="Contract Expiration"
+          value={formatDate(contract.expirationDate)}
+          subtitle={`${daysUntilExpiration} days remaining • ${contract.renewalNoticeDays}d notice`}
+          tone={daysUntilExpiration <= 90 ? 'amber' : 'default'}
+          icon={<CalendarClock className="h-4.5 w-4.5" />}
+        />
+      </div>
+
+      {/* Contract Governance Summary Card */}
+      <Card className="mb-6">
+        <CardContent className="p-5">
+          <DetailPropertyGrid
+            columns={4}
+            items={[
+              {
+                label: 'Supplier Entity',
+                value: (
+                  <Link
+                    to={`/suppliers/${contract.supplierId}`}
+                    className="text-blue-700 hover:underline"
+                  >
+                    {contract.supplierName}
+                  </Link>
+                ),
+              },
+              { label: 'Effective -> Expiration', value: `${formatDate(contract.effectiveDate)} — ${formatDate(contract.expirationDate)}` },
+              { label: 'Payment Terms & Renewal', value: `${contract.paymentTerms} • ${contract.autoRenew ? 'Auto-Renew' : 'Manual Renewal'}` },
+              { label: 'Owners (Commercial / Legal)', value: `${contract.contractOwner} / ${contract.legalReviewer}` },
+            ]}
+          />
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 mr-1">
+              Covered Plants:
+            </span>
+            {contract.coveredPlants.map((plant) => (
+              <Badge key={plant} variant="slate">
+                {plant}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Tabs defaultValue="obligations">
+        <TabsList>
+          <TabsTrigger value="obligations">
+            Obligations ({contract.obligations.length})
+          </TabsTrigger>
+          <TabsTrigger value="pricing">
+            Price Schedule & Variance ({enrichedPriceSchedule.length})
+          </TabsTrigger>
+          <TabsTrigger value="slas">
+            SLAs & Exceptions ({contract.slaTerms.length + exceptions.length})
+          </TabsTrigger>
+          <TabsTrigger value="amendments">
+            Amendments & Versions ({amendments.length})
+          </TabsTrigger>
+          <TabsTrigger value="documents">
+            Documents ({documents.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="obligations">
+          <DataTable
+            columns={obligationColumns}
+            data={contract.obligations}
+            emptyTitle="No obligations extracted yet"
+            emptyDescription="Connect the FastAPI clause extraction service or add obligations manually to start automated verification."
+          />
+        </TabsContent>
+
+        <TabsContent value="pricing">
+          <DataTable
+            columns={priceColumns}
+            data={enrichedPriceSchedule}
+            emptyTitle="No price schedule items recorded"
+            emptyDescription="Attach Schedule B / rate card line items to verify supplier invoice pricing."
+          />
+        </TabsContent>
+
+        <TabsContent value="slas">
+          <div className="space-y-6">
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">Service Level Agreements</h3>
+              <DataTable
+                columns={slaColumns}
+                data={contract.slaTerms}
+                emptyTitle="No SLA terms defined"
+                emptyDescription="This contract does not currently have quantified SLA metrics."
+              />
+            </div>
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">Linked Compliance Exceptions</h3>
+              <DataTable
+                columns={exceptionColumns}
+                data={exceptions}
+                emptyTitle="No exceptions on this contract"
+                emptyDescription="All recent deliveries, services, and invoices match contract terms."
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="amendments">
+          <DataTable
+            columns={amendmentColumns}
+            data={amendments}
+            emptyTitle="No contract amendments logged"
+            emptyDescription="Executed contract addenda, price schedule amendments, and draft legal revisions appear here."
+          />
+        </TabsContent>
+
+        <TabsContent value="documents">
+          <Card className="mb-4">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-blue-700" />
+                Controlled Contract & Evidence Artifacts
+              </CardTitle>
+              <CardDescription>
+                Executed agreements, amendments, lab reports, and assurance evidence packs indexed for {contract.contractNumber}.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+          <DataTable
+            columns={documentColumns}
+            data={documents}
+            emptyTitle="No indexed documents for this contract"
+            emptyDescription="Upload executed PDFs or ERP evidence packs in the Document Repository."
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
