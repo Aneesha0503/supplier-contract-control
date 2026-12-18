@@ -224,7 +224,7 @@ export function ConversationalAiPage() {
     <div className="space-y-4">
       <PageHeader
         title="Conversational AI"
-        description="Query supplier obligations, PO/GRN/invoice variances, quality holds, and supplier emails with deterministic calculations and evidence citations."
+        description="Agentic Supplier Contract Compliance & Assurance reasoning across obligations, PO/GRN/invoice variances, quality holds, and supplier emails — backed by deterministic verification and human approval."
         actions={
           <>
             <Button

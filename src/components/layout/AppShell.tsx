@@ -192,12 +192,15 @@ export function AppShell() {
                 <ShieldCheck className="h-4.5 w-4.5" />
               </div>
               {!sidebarCollapsed && (
-                <div className="min-w-0">
+                <div
+                  className="min-w-0"
+                  title="SCC — Supplier Contract Control: Agentic Platform for Supplier Contract Compliance & Assurance"
+                >
                   <div className="truncate text-[13px] font-semibold tracking-tight text-white">
                     Supplier Contract Control
                   </div>
                   <div className="truncate text-[10px] font-medium text-slate-400">
-                    Manufacturing Assurance
+                    Agentic Compliance & Assurance
                   </div>
                 </div>
               )}
@@ -247,7 +250,7 @@ export function AppShell() {
                     <div className="text-[13px] font-semibold text-white">
                       Supplier Contract Control
                     </div>
-                    <div className="text-[10px] text-slate-400">Manufacturing Assurance</div>
+                    <div className="text-[10px] text-slate-400">Agentic Compliance & Assurance</div>
                   </div>
                 </div>
                 <button
