@@ -6,16 +6,23 @@ import {
   Building2,
   CheckCircle2,
   DollarSign,
+  Edit3,
   FileText,
   Link2,
+  Lock,
   Mail,
   Phone,
   Play,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { usePlantScope } from '@/components/layout/AppShell'
-import { assuranceEngineService } from '@/services/assuranceEngineService'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
+import { useToast } from '@/components/shared/ToastProvider'
+import { integrationsApi, normalizeIntegrationsError } from '@/services/integrationsApi'
+import { loadUnifiedMappingsWithNotice } from '@/features/integrations/utils/loadUnifiedMappingsWithNotice'
+import { EditSupplierGovernanceDialog } from './components/EditSupplierGovernanceDialog'
 import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { DataTable } from '@/components/shared/DataTable'
@@ -27,32 +34,81 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { supplierService } from '@/services/supplierService'
-import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
+import { formatCurrency, formatDate, formatDateTime, formatPercent } from '@/domain/formatters'
 import type { Contract } from '@/types/contract'
 import type {
   ComplianceException,
   GoodsReceiptRecord,
   MaintenanceWorkOrder,
 } from '@/types/assurance'
+import type { MappingLifecycleAction, SourceSystemRecord } from '@/types/integrations'
 
 export function SupplierDetailPage() {
   const { supplierId = '' } = useParams()
   const navigate = useNavigate()
   const { openOnDemandInvestigation } = usePlantScope()
+  const { can } = useAuthRole()
+  const { notify } = useToast()
+  const [editGovOpen, setEditGovOpen] = React.useState(false)
+  const [busyMapId, setBusyMapId] = React.useState<string | null>(null)
+
+  const canUpdateGovernance = can('supplier:update')
+  const canVerifyMapping = can('supplier:verify_mapping')
+  const canEditMapping = can('mapping:edit')
+  const canManageExceptions = can('supplier:manage_integration_exceptions')
 
   const { data, isLoading, error, refetch } = useAsyncData(
     async (signal) => {
-      const [detailRes, mappingsRes] = await Promise.all([
+      const [detailRes, sourcesRes] = await Promise.all([
         supplierService.getDetail(supplierId, signal),
-        assuranceEngineService.listExternalMappings(supplierId, signal),
+        integrationsApi
+          .listSources({ signal })
+          .catch(() => ({ data: [] as SourceSystemRecord[] })),
       ])
+      const unifiedRes = await loadUnifiedMappingsWithNotice(
+        { entityType: 'SUPPLIER', supplierId },
+        { signal, sources: sourcesRes.data }
+      ).catch(() => ({
+        mappings: { items: [], totalCount: 0, limit: 200, offset: 0 },
+        unifiedEndpointError: null,
+        usedLegacyFallback: false,
+      }))
+      const sourceMap = new Map<string, SourceSystemRecord>()
+      sourcesRes.data.forEach((s) => sourceMap.set(s.id, s))
       return {
         ...detailRes.data,
-        externalMappings: mappingsRes.data,
+        externalMappings: unifiedRes.mappings.items,
+        sourceMap,
       }
     },
     [supplierId]
   )
+
+  const handleMappingAction = async (mappingId: string, action: MappingLifecycleAction) => {
+    setBusyMapId(mappingId)
+    try {
+      await integrationsApi.patchSupplierMapping(mappingId, {
+        action,
+        note: `${action} from Supplier Detail view`,
+        reason: action === 'DEACTIVATE' || action === 'DEPRECATE' ? `${action} via UI` : undefined,
+      })
+      notify({
+        tone: 'success',
+        title: `Mapping ${action} Completed`,
+        description: 'Supplier identity mapping updated in PostgreSQL.',
+      })
+      refetch()
+    } catch (err) {
+      const norm = normalizeIntegrationsError(err)
+      notify({
+        tone: 'error',
+        title: `Mapping ${action} Blocked`,
+        description: `${norm.userMessage} (${norm.code})`,
+      })
+    } finally {
+      setBusyMapId(null)
+    }
+  }
 
   const contractColumns = React.useMemo<ColumnDef<Contract, unknown>[]>(
     () => [
@@ -283,35 +339,66 @@ export function SupplierDetailPage() {
     workOrders,
     assuranceCases,
     externalMappings,
+    sourceMap,
   } = data
+
+  const sourceSystem = supplier.sourceSystemId ? sourceMap.get(supplier.sourceSystemId) : undefined
+  const isIntegratedOrigin =
+    supplier.recordOrigin === 'INTEGRATED' || Boolean(supplier.sourceSystemId)
 
   return (
     <div>
       <PageHeader
         title={supplier.legalName}
         description={`${supplier.category} • ${supplier.headquarters} • Account Owner: ${supplier.accountOwner}`}
-        backTo={{ label: 'Back to Suppliers', to: '/suppliers' }}
+        backTo={{ label: 'Back to Supplier Intelligence', to: '/suppliers' }}
         meta={
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700">
               {supplier.code}
             </span>
+            <StatusBadge status={supplier.recordOrigin ?? 'MANUAL'} showDot={false} />
+            <StatusBadge status={supplier.identityVerificationStatus ?? 'VERIFIED'} />
+            <StatusBadge status={supplier.syncStatus ?? 'UNSYNCED'} showDot={false} />
             <StatusBadge status={supplier.status} />
             <StatusBadge status={supplier.riskLevel} />
           </div>
         }
         actions={
           <>
+            {canUpdateGovernance && (
+              <Button size="sm" variant="outline" onClick={() => setEditGovOpen(true)}>
+                <Edit3 className="h-3.5 w-3.5" />
+                Edit Governance
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                const params = new URLSearchParams({
+                  prompt: `Analyze compliance posture, open exceptions, and contract obligations for ${supplier.legalName} (${supplier.code}).`,
+                  agent: 'obligation',
+                  entityType: 'supplier',
+                  entityId: supplier.id,
+                  title: `Ask SCC: ${supplier.legalName}`,
+                })
+                navigate(`/ai-assistant?${params.toString()}`)
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-blue-700" />
+              Ask SCC
+            </Button>
             <Button
               size="sm"
               onClick={() => openOnDemandInvestigation({ supplierId: supplier.id })}
             >
               <Play className="h-3.5 w-3.5" />
-              Run On-Demand Check
+              Run Evaluation
             </Button>
             <Button size="sm" variant="outline" onClick={() => navigate('/contracts')}>
               <FileText className="h-3.5 w-3.5" />
-              All Contracts
+              Contracts
             </Button>
           </>
         }
@@ -363,10 +450,22 @@ export function SupplierDetailPage() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle>Corporate & Compliance Master Record</CardTitle>
-                <CardDescription>
-                  Verified vendor registration attributes, covered facilities, and audit cadence
-                </CardDescription>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <CardTitle>Corporate Identity, Source Provenance & Governance</CardTitle>
+                    <CardDescription>
+                      {isIntegratedOrigin
+                        ? 'Authoritative ERP master fields are read-only in SCC; governance fields remain editable.'
+                        : 'Manual / seeded supplier record; link external ERP vendor mappings to enable synchronization.'}
+                    </CardDescription>
+                  </div>
+                  {isIntegratedOrigin && (
+                    <Badge variant="blue">
+                      <Lock className="h-3 w-3" />
+                      ERP Master Locked (D-6)
+                    </Badge>
+                  )}
+                </div>
               </CardHeader>
               <CardContent className="space-y-5">
                 <DetailPropertyGrid
@@ -378,6 +477,24 @@ export function SupplierDetailPage() {
                     { label: 'Supplier Tier', value: supplier.tier },
                     { label: 'Region / Country', value: `${supplier.region} — ${supplier.country}` },
                     { label: 'Last On-Site Audit', value: formatDate(supplier.lastAuditDate) },
+                    {
+                      label: 'Source System & Origin',
+                      value: sourceSystem
+                        ? `${sourceSystem.name} (${supplier.recordOrigin ?? 'INTEGRATED'})`
+                        : supplier.recordOrigin ?? 'MANUAL',
+                    },
+                    {
+                      label: 'External Record / Version',
+                      value: supplier.externalRecordId
+                        ? `${supplier.externalRecordId}${supplier.externalVersion ? ` (${supplier.externalVersion})` : ''}`
+                        : '—',
+                      mono: true,
+                    },
+                    {
+                      label: 'Last Synchronized',
+                      value: supplier.lastSyncedAt ? formatDateTime(supplier.lastSyncedAt) : 'Not synced',
+                      mono: true,
+                    },
                   ]}
                 />
 
@@ -411,21 +528,21 @@ export function SupplierDetailPage() {
                 <div className="border-t border-slate-100 pt-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                      External ERP Vendor ID Mappings & Continuous Monitoring Scope
+                      External Vendor Identity Mappings (Unified View & SoD Controls)
                     </div>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="h-7 text-xs text-blue-700"
-                      onClick={() => navigate('/settings?tab=integrations')}
+                      onClick={() => navigate('/integrations')}
                     >
-                      Configure Scope
+                      Open Integrations Hub
                     </Button>
                   </div>
                   <div className="mt-2 space-y-2">
                     {externalMappings.length === 0 ? (
                       <p className="text-xs text-slate-500">
-                        No external ERP/AP/CMMS vendor IDs mapped yet. Map an ID in Continuous Monitoring & Integrations to enable automated sync.
+                        No external ERP/AP/CMMS vendor IDs mapped yet. Ingest an ERP supplier event or map an external vendor ID in the Integrations Hub.
                       </p>
                     ) : (
                       externalMappings.map((m) => (
@@ -433,14 +550,55 @@ export function SupplierDetailPage() {
                           key={m.id}
                           className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
                         >
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Link2 className="h-3.5 w-3.5 text-blue-700 shrink-0" />
-                            <span className="font-semibold text-slate-900">{m.sourceSystem}</span>
-                            <span className="font-mono text-slate-700">{m.externalVendorId}</span>
-                            <span className="text-slate-400">•</span>
-                            <span className="text-slate-600">{m.syncCadence}</span>
+                            <span className="font-semibold text-slate-900">
+                              {m.sourceSystemName ?? m.sourceSystemCode ?? 'Source System'}
+                            </span>
+                            <span className="font-mono text-slate-700">{m.externalEntityId}</span>
+                            {m.isPrimarySource && <Badge variant="blue">Primary</Badge>}
+                            <StatusBadge status={m.verified ? 'VERIFIED' : 'UNVERIFIED'} />
+                            <StatusBadge status={m.mappingStatus} showDot={false} />
                           </div>
-                          <StatusBadge status={m.monitoringEnabled ? 'Active' : 'Draft'} />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {!m.verified && canVerifyMapping && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-[11px]"
+                                disabled={busyMapId === m.id}
+                                onClick={() => void handleMappingAction(m.id, 'VERIFY')}
+                              >
+                                Verify
+                              </Button>
+                            )}
+                            {m.verified &&
+                              m.mappingStatus === 'ACTIVE' &&
+                              !m.isPrimarySource &&
+                              (canVerifyMapping || canEditMapping) && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 text-[11px]"
+                                  disabled={busyMapId === m.id}
+                                  onClick={() => void handleMappingAction(m.id, 'SET_PRIMARY')}
+                                >
+                                  Set Primary
+                                </Button>
+                              )}
+                            {m.mappingStatus === 'ACTIVE' &&
+                              (canManageExceptions || canEditMapping || canVerifyMapping) && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 text-[11px] text-amber-700 hover:bg-amber-50"
+                                  disabled={busyMapId === m.id}
+                                  onClick={() => void handleMappingAction(m.id, 'DEPRECATE')}
+                                >
+                                  Deprecate
+                                </Button>
+                              )}
+                          </div>
                         </div>
                       ))
                     )}
@@ -526,38 +684,60 @@ export function SupplierDetailPage() {
           <DataTable
             columns={exceptionColumns}
             data={exceptions}
-            emptyTitle="No open compliance exceptions"
-            emptyDescription="No contractual variances or breaches have been flagged for this supplier."
+            emptyTitle="No summary exceptions attached to this endpoint"
+            emptyDescription="Inspect live findings across Assurance Cases, Goods Assurance, and Services Assurance workbenches."
+            emptyAction={
+              <Button size="sm" variant="outline" onClick={() => navigate('/assurance-cases')}>
+                View Assurance Cases ({assuranceCases.length})
+              </Button>
+            }
           />
         </TabsContent>
 
         <TabsContent value="activity">
           <div className="space-y-6">
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-slate-900">
-                Recent Goods Receipts & 3-Way Match Records
-              </h3>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Goods Receipts & 3-Way Match Records
+                </h3>
+                <Button size="sm" variant="outline" onClick={() => navigate('/goods-assurance')}>
+                  Open Goods Assurance Workbench
+                </Button>
+              </div>
               <DataTable
                 columns={goodsColumns}
                 data={goodsReceipts}
-                emptyTitle="No goods receipt records"
-                emptyDescription="No PO / GRN shipments are logged for this supplier in the current period."
+                emptyTitle="Evaluated in Goods Assurance Workbench"
+                emptyDescription="Canonical PO, GRN, QMS, and Invoice evaluations are persisted in the Goods Assurance Engine."
               />
             </div>
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-slate-900">
-                Maintenance & Technical Service Work Orders
-              </h3>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Maintenance & Technical Service Work Orders
+                </h3>
+                <Button size="sm" variant="outline" onClick={() => navigate('/services-assurance')}>
+                  Open Services Assurance Workbench
+                </Button>
+              </div>
               <DataTable
                 columns={workOrderColumns}
                 data={workOrders}
-                emptyTitle="No maintenance work orders"
-                emptyDescription="This supplier does not have plant service work orders logged in the current period."
+                emptyTitle="Evaluated in Services Assurance Workbench"
+                emptyDescription="Canonical service work orders, SES, SLA measurements, and invoices are persisted in the Services Assurance Engine."
               />
             </div>
           </div>
         </TabsContent>
       </Tabs>
+
+      <EditSupplierGovernanceDialog
+        open={editGovOpen}
+        onOpenChange={setEditGovOpen}
+        supplier={supplier}
+        onSaved={() => refetch()}
+      />
     </div>
   )
 }

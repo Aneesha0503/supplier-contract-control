@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.core.database import Base
-from app.models import entities  # noqa: F401 - register all ORM models on Base.metadata
+from app.models import canonical, entities, services  # noqa: F401 - register all ORM models on Base.metadata
 
 config = context.config
 if config.config_file_name is not None:

@@ -1,24 +1,20 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
-import { type ColumnDef } from '@tanstack/react-table'
-import { AlertTriangle, CheckCircle2, DollarSign, PackageCheck } from 'lucide-react'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { usePlantScope } from '@/components/layout/AppShell'
-import { DataTable } from '@/components/shared/DataTable'
-import { FilterBar } from '@/components/shared/FilterBar'
-import { KpiCard } from '@/components/shared/KpiCard'
-import { StatusBadge } from '@/components/shared/StatusBadge'
-import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
-import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
-import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  AlertTriangle,
+  CheckCircle2,
+  DollarSign,
+  Info,
+  PackageCheck,
+  Play,
+  RefreshCw,
+} from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { KpiCard } from '@/components/shared/KpiCard'
+import { FilterBar } from '@/components/shared/FilterBar'
+import { EmptyState, ErrorState, LoadingState } from '@/components/shared/AsyncStates'
+import { useAuthRole } from '@/components/shared/AuthRoleProvider'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Select,
   SelectContent,
@@ -27,292 +23,446 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { goodsAssuranceApi } from '@/services/goodsAssuranceApi'
+import type {
+  GoodsEvaluationHistoryItem,
+  GoodsEvaluationResponse,
+  GoodsEvaluationScope,
+  GoodsOverallOutcome,
+} from '@/types/goodsAssurance'
 import { GoodsReconciliationWorkspace } from './components/GoodsReconciliationWorkspace'
-import { useAsyncData } from '@/hooks/useAsyncData'
-import { assuranceService } from '@/services/assuranceService'
-import { computeGoodsAssuranceSummary } from '@/domain/assuranceMetrics'
+import { RunGoodsEvaluationDialog } from './components/RunGoodsEvaluationDialog'
 import {
-  formatCurrency,
-  formatDate,
-  formatNumber,
-  formatPercent,
-  formatUnitPrice,
-} from '@/domain/formatters'
-import type { GoodsReceiptRecord, MatchStatus } from '@/types/assurance'
+  formatDecimalAmount,
+  formatDecimalPercent,
+  formatIsoTimestamp,
+  outcomeBadgeMeta,
+  scopeLabel,
+  type DispatchedGoodsEvaluation,
+} from './utils/goodsDisplay'
+
+const DEFAULT_LIMIT = 50
+const LIMIT_OPTIONS: Record<string, number> = {
+  '25': 25,
+  '50': 50,
+  '100': 100,
+  '200': 200,
+}
 
 export function GoodsAssurancePage() {
-  const { selectedPlant } = usePlantScope()
+  const { can } = useAuthRole()
+  const canEvaluate = can('investigation:run_on_demand')
+
+  const [activeTab, setActiveTab] = React.useState<'history' | 'workspace'>('history')
+  const [scopeFilter, setScopeFilter] = React.useState<GoodsEvaluationScope | 'ALL'>('ALL')
+  const [outcomeFilter, setOutcomeFilter] = React.useState<GoodsOverallOutcome | 'ALL'>('ALL')
+  const [limit, setLimit] = React.useState<number>(DEFAULT_LIMIT)
   const [search, setSearch] = React.useState('')
-  const [matchStatus, setMatchStatus] = React.useState<MatchStatus | 'ALL'>('ALL')
-  const [selectedRecord, setSelectedRecord] = React.useState<GoodsReceiptRecord | null>(null)
 
-  const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => assuranceService.getGoodsAssurance(signal).then((res) => res.data),
-    []
-  )
+  const [history, setHistory] = React.useState<GoodsEvaluationHistoryItem[]>([])
+  const [isLoadingHistory, setIsLoadingHistory] = React.useState(true)
+  const [historyError, setHistoryError] = React.useState<Error | null>(null)
 
-  const filteredRecords = React.useMemo(() => {
-    const records = data?.records ?? []
-    const q = search.trim().toLowerCase()
-    return records.filter((r) => {
-      if (selectedPlant !== 'ALL' && r.plant !== selectedPlant) return false
-      if (matchStatus !== 'ALL' && r.matchStatus !== matchStatus) return false
-      if (q) {
-        const hay = `${r.poNumber} ${r.grnNumber} ${r.invoiceNumber} ${r.supplierName} ${r.materialSku} ${r.materialDescription}`.toLowerCase()
-        if (!hay.includes(q)) return false
+  const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const [selectedEval, setSelectedEval] = React.useState<GoodsEvaluationResponse | null>(null)
+  const [isLoadingDetail, setIsLoadingDetail] = React.useState(false)
+  const [detailError, setDetailError] = React.useState<Error | null>(null)
+
+  const [runDialogOpen, setRunDialogOpen] = React.useState(false)
+  const [banner, setBanner] = React.useState<string | null>(null)
+
+  const loadHistory = React.useCallback(
+    async (signal?: AbortSignal) => {
+      setIsLoadingHistory(true)
+      setHistoryError(null)
+      try {
+        const res = await goodsAssuranceApi.listEvaluations(
+          { evaluationScope: scopeFilter, limit },
+          { signal }
+        )
+        setHistory(res.data)
+      } catch (err) {
+        if (signal?.aborted) return
+        setHistoryError(err instanceof Error ? err : new Error(String(err)))
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoadingHistory(false)
+        }
       }
-      return true
+    },
+    [scopeFilter, limit]
+  )
+
+  const loadDetail = React.useCallback(async (evaluationId: string, signal?: AbortSignal) => {
+    setIsLoadingDetail(true)
+    setDetailError(null)
+    try {
+      const res = await goodsAssuranceApi.getEvaluation(evaluationId, { signal })
+      setSelectedEval(res.data)
+    } catch (err) {
+      if (signal?.aborted) return
+      setDetailError(err instanceof Error ? err : new Error(String(err)))
+      setSelectedEval(null)
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoadingDetail(false)
+      }
+    }
+  }, [])
+
+  React.useEffect(() => {
+    const controller = new AbortController()
+    void loadHistory(controller.signal)
+    return () => controller.abort()
+  }, [loadHistory])
+
+  React.useEffect(() => {
+    if (!selectedId) return
+    const controller = new AbortController()
+    void loadDetail(selectedId, controller.signal)
+    return () => controller.abort()
+  }, [selectedId, loadDetail])
+
+  // Auto-select the newest evaluation once history loads for KPI context
+  React.useEffect(() => {
+    if (!selectedId && history.length > 0) {
+      setSelectedId(history[0].evaluationId)
+    }
+  }, [history, selectedId])
+
+  const filteredHistory = React.useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return history.filter((item) => {
+      if (outcomeFilter !== 'ALL' && item.overallOutcome !== outcomeFilter) return false
+      if (!q) return true
+      const hay = `${item.runCode} ${item.evaluationId} ${item.purchaseOrderId ?? ''} ${item.invoiceId ?? ''} ${item.summary}`.toLowerCase()
+      return hay.includes(q)
     })
-  }, [data?.records, selectedPlant, matchStatus, search])
+  }, [history, outcomeFilter, search])
 
-  const summary = React.useMemo(
-    () => computeGoodsAssuranceSummary(filteredRecords),
-    [filteredRecords]
+  const selectedSummary = React.useMemo(
+    () => history.find((h) => h.evaluationId === selectedId) ?? null,
+    [history, selectedId]
   )
 
-  const hasFilters = Boolean(search || matchStatus !== 'ALL')
+  const handleOpenEvaluation = (evaluationId: string) => {
+    setSelectedId(evaluationId)
+    setActiveTab('workspace')
+  }
 
-  const columns = React.useMemo<ColumnDef<GoodsReceiptRecord, unknown>[]>(
-    () => [
-      {
-        accessorKey: 'grnNumber',
-        header: 'PO / GRN / Invoice',
-        cell: ({ row }) => (
-          <div className="font-mono text-xs">
-            <div className="font-semibold text-slate-900">{row.original.grnNumber}</div>
-            <div className="text-[11px] text-slate-500">
-              {row.original.poNumber} • {row.original.invoiceNumber}
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'supplierName',
-        header: 'Supplier & Contract',
-        cell: ({ row }) => (
-          <div className="min-w-[200px]">
-            <Link
-              to={`/suppliers/${row.original.supplierId}`}
-              onClick={(e) => e.stopPropagation()}
-              className="font-medium text-blue-700 hover:underline"
-            >
-              {row.original.supplierName}
-            </Link>
-            <div className="text-xs text-slate-500">
-              <span className="font-mono text-[11px]">{row.original.contractNumber}</span> •{' '}
-              {row.original.plant}
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'materialSku',
-        header: 'Material SKU',
-        cell: ({ row }) => (
-          <div className="min-w-[180px]">
-            <div className="font-mono text-xs font-medium text-slate-900">
-              {row.original.materialSku}
-            </div>
-            <div className="text-xs text-slate-500 line-clamp-1">
-              {row.original.materialDescription}
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'acceptedQty',
-        header: 'Qty (Ord / Acc / Rej)',
-        cell: ({ row }) => (
-          <div className="text-xs tabular-nums">
-            <span>{formatNumber(row.original.orderedQty)}</span> /{' '}
-            <span className="font-semibold text-slate-900">
-              {formatNumber(row.original.acceptedQty)}
-            </span>{' '}
-            /{' '}
-            <span className={row.original.rejectedQty > 0 ? 'font-semibold text-red-700' : 'text-slate-400'}>
-              {formatNumber(row.original.rejectedQty)}
-            </span>
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'varianceUsd',
-        header: 'Invoice Variance',
-        cell: ({ row }) => (
-          <div className="tabular-nums">
-            <div
-              className={`font-semibold ${
-                row.original.varianceUsd > 0 ? 'text-red-700' : 'text-emerald-700'
-              }`}
-            >
-              {formatCurrency(row.original.varianceUsd)}
-            </div>
-            <div className="text-[11px] text-slate-500">
-              of {formatCurrency(row.original.invoiceTotalUsd)}
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'matchStatus',
-        header: '3-Way Match',
-        cell: ({ row }) => <StatusBadge status={row.original.matchStatus} />,
-      },
-    ],
-    []
-  )
+  const handleEvaluated = (result: DispatchedGoodsEvaluation) => {
+    const ev = result.primaryEvaluation
+    setSelectedEval(ev)
+    setSelectedId(ev.evaluationId)
+    setDetailError(null)
+    setActiveTab('workspace')
+    const extra =
+      result.evaluatedInvoiceCount !== undefined
+        ? ` (${result.evaluatedInvoiceCount} linked invoice(s) also evaluated)`
+        : ''
+    setBanner(
+      `Evaluation ${ev.runCode} completed (${ev.overallOutcome}) and persisted${extra}.`
+    )
+    void loadHistory()
+  }
+
+  const selectedOutcomeMeta = selectedEval
+    ? outcomeBadgeMeta(selectedEval.overallOutcome)
+    : selectedSummary
+      ? outcomeBadgeMeta(selectedSummary.overallOutcome)
+      : null
+
+  const payableDisplay = selectedEval?.exposure
+    ? formatDecimalAmount(selectedEval.exposure.supportedPayable, selectedEval.currency)
+    : selectedSummary
+      ? formatDecimalAmount(selectedSummary.recommendedPayable, selectedSummary.currency)
+      : '—'
+
+  const holdDisplay = selectedEval?.exposure
+    ? formatDecimalAmount(selectedEval.exposure.totalRecommendedHold, selectedEval.currency)
+    : selectedSummary
+      ? formatDecimalAmount(selectedSummary.recommendedHold, selectedSummary.currency)
+      : '—'
+
+  const completenessDisplay = selectedEval
+    ? `Completeness: ${formatDecimalPercent(selectedEval.evidenceCompletenessPct)}`
+    : selectedSummary
+      ? `Completeness: ${formatDecimalPercent(selectedSummary.evidenceCompletenessPct)}`
+      : 'Select an evaluation'
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="Goods Assurance"
-        description="Automated 4-point reconciliation verifying contracted unit prices, purchase orders, plant receiving GRNs, quality acceptance lots, and supplier invoices."
+        description="Backend-authoritative 4-stage reconciliation (Contract → PO → GRN → QMS → Invoice → Payment) powered by deterministic Python Decimal rules."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void loadHistory()
+                if (selectedId) void loadDetail(selectedId)
+              }}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setRunDialogOpen(true)}
+              variant={canEvaluate ? 'default' : 'outline'}
+            >
+              <Play className="h-3.5 w-3.5" />
+              Run Evaluation
+            </Button>
+          </div>
+        }
       />
 
-      <Tabs defaultValue="reconciliation">
+      {banner && (
+        <div className="flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900">
+          <span>{banner}</span>
+          <button
+            type="button"
+            onClick={() => setBanner(null)}
+            className="text-blue-700 hover:underline font-medium cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* KPI Strip — displays selected evaluation's authoritative backend values (zero client-side summing) */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Persisted Evaluations"
+          value={String(history.length)}
+          subtitle={`Showing up to ${limit} most recent`}
+          icon={<PackageCheck className="h-4 w-4" />}
+          tone="blue"
+        />
+        <KpiCard
+          label="Selected Outcome"
+          value={selectedOutcomeMeta ? selectedOutcomeMeta.label : '—'}
+          subtitle={
+            selectedEval
+              ? `${selectedEval.runCode} • ${selectedEval.ruleVersion}`
+              : selectedSummary
+                ? `${selectedSummary.runCode} • ${selectedSummary.ruleVersion}`
+                : 'No evaluation selected'
+          }
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          tone={
+            selectedOutcomeMeta?.variant === 'emerald'
+              ? 'emerald'
+              : selectedOutcomeMeta?.variant === 'red'
+                ? 'red'
+                : selectedOutcomeMeta?.variant === 'amber'
+                  ? 'amber'
+                  : 'default'
+          }
+        />
+        <KpiCard
+          label="Selected Payable"
+          value={payableDisplay}
+          subtitle={completenessDisplay}
+          icon={<DollarSign className="h-4 w-4" />}
+          tone="emerald"
+        />
+        <KpiCard
+          label="Selected Hold"
+          value={holdDisplay}
+          subtitle="Authoritative backend Decimal value"
+          icon={<AlertTriangle className="h-4 w-4" />}
+          tone="amber"
+        />
+      </div>
+
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as 'history' | 'workspace')}
+      >
         <TabsList>
-          <TabsTrigger value="reconciliation">Reconciliation Workspace (4-Stage Matrix)</TabsTrigger>
-          <TabsTrigger value="ledger">Goods Receipts Ledger ({filteredRecords.length})</TabsTrigger>
+          <TabsTrigger value="history">Evaluation History ({filteredHistory.length})</TabsTrigger>
+          <TabsTrigger value="workspace">
+            Reconciliation Workspace
+            {selectedSummary ? ` • ${selectedSummary.runCode}` : ''}
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="reconciliation">
-          <GoodsReconciliationWorkspace />
+        <TabsContent value="history" className="mt-4 space-y-4">
+          <FilterBar
+            searchValue={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Filter by run code, PO/Invoice UUID, or summary..."
+            hasActiveFilters={Boolean(search || scopeFilter !== 'ALL' || outcomeFilter !== 'ALL')}
+            onResetFilters={() => {
+              setSearch('')
+              setScopeFilter('ALL')
+              setOutcomeFilter('ALL')
+            }}
+          >
+            <Select
+              value={scopeFilter}
+              onValueChange={(v) => setScopeFilter(v as GoodsEvaluationScope | 'ALL')}
+            >
+              <SelectTrigger className="w-[180px] h-9 text-xs">
+                <SelectValue placeholder="All Scopes" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Scopes</SelectItem>
+                <SelectItem value="PURCHASE_ORDER">Purchase Order</SelectItem>
+                <SelectItem value="INVOICE">Supplier Invoice</SelectItem>
+                <SelectItem value="PO_INVOICES">PO + All Invoices</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={outcomeFilter}
+              onValueChange={(v) => setOutcomeFilter(v as GoodsOverallOutcome | 'ALL')}
+            >
+              <SelectTrigger className="w-[190px] h-9 text-xs">
+                <SelectValue placeholder="All Outcomes" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Outcomes</SelectItem>
+                <SelectItem value="COMPLIANT">Compliant</SelectItem>
+                <SelectItem value="POTENTIAL_DISCREPANCY">Potential Discrepancy</SelectItem>
+                <SelectItem value="REVIEW_REQUIRED">Review Required</SelectItem>
+                <SelectItem value="INSUFFICIENT_EVIDENCE">Insufficient Evidence</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={String(limit)}
+              onValueChange={(v) => setLimit(LIMIT_OPTIONS[v] ?? DEFAULT_LIMIT)}
+            >
+              <SelectTrigger className="w-[120px] h-9 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="25">Limit 25</SelectItem>
+                <SelectItem value="50">Limit 50</SelectItem>
+                <SelectItem value="100">Limit 100</SelectItem>
+                <SelectItem value="200">Limit 200</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterBar>
+
+          {isLoadingHistory ? (
+            <LoadingState variant="table" />
+          ) : historyError ? (
+            <ErrorState error={historyError} onRetry={() => void loadHistory()} />
+          ) : filteredHistory.length === 0 ? (
+            <EmptyState
+              icon={<PackageCheck className="h-5 w-5 text-slate-400" />}
+              title="No Goods Assurance evaluations found"
+              description={
+                history.length === 0
+                  ? 'No persisted Goods Assurance evaluations exist yet. Click "Run Evaluation" with a canonical Purchase Order or Supplier Invoice UUID.'
+                  : 'No evaluations match the active search or filter criteria.'
+              }
+            />
+          ) : (
+            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2.5">Run Code / Scope</th>
+                      <th className="px-4 py-2.5">Outcome</th>
+                      <th className="px-4 py-2.5 text-right">Supported Payable</th>
+                      <th className="px-4 py-2.5 text-right">Recommended Hold</th>
+                      <th className="px-4 py-2.5 text-right">Completeness</th>
+                      <th className="px-4 py-2.5">Executed</th>
+                      <th className="px-4 py-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredHistory.map((item) => {
+                      const om = outcomeBadgeMeta(item.overallOutcome)
+                      const isSelected = item.evaluationId === selectedId
+                      return (
+                        <tr
+                          key={item.evaluationId}
+                          onClick={() => handleOpenEvaluation(item.evaluationId)}
+                          className={`cursor-pointer transition-colors ${
+                            isSelected ? 'bg-blue-50/50' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <td className="px-4 py-2.5">
+                            <div className="font-mono font-semibold text-slate-900">
+                              {item.runCode}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {scopeLabel(item.evaluationScope)} • {item.ruleVersion}
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <Badge variant={om.variant}>{om.label}</Badge>
+                          </td>
+                          <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-700 font-semibold">
+                            {formatDecimalAmount(item.recommendedPayable, item.currency)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-800">
+                            {formatDecimalAmount(item.recommendedHold, item.currency)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-600">
+                            {formatDecimalPercent(item.evidenceCompletenessPct)}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">
+                            {formatIsoTimestamp(item.executedAt)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleOpenEvaluation(item.evaluationId)
+                              }}
+                            >
+                              Inspect
+                            </Button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2 text-[11px] text-slate-500">
+                <span>
+                  Showing {filteredHistory.length} of {history.length} loaded evaluation(s)
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Info className="h-3 w-3" />
+                  Backend returns a flat list capped by limit (offset pagination not yet supported)
+                </span>
+              </div>
+            </div>
+          )}
         </TabsContent>
 
-        <TabsContent value="ledger">
-          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              label="Verified Shipments"
-              value={String(summary.totalRecords)}
-              subtitle={`${summary.matchedCount} matched • ${summary.exceptionCount} flagged`}
-              tone="blue"
-              icon={<PackageCheck className="h-4 w-4" />}
-            />
-            <KpiCard
-              label="3-Way Match Rate"
-              value={formatPercent(summary.matchRatePct)}
-              subtitle="Price, quantity & quality acceptance"
-              tone={summary.matchRatePct >= 80 ? 'emerald' : 'amber'}
-              icon={<CheckCircle2 className="h-4 w-4" />}
-            />
-            <KpiCard
-              label="Invoiced Goods Value"
-              value={formatCurrency(summary.totalInvoicedUsd, true)}
-              subtitle="Current reconciliation window"
-              tone="default"
-              icon={<DollarSign className="h-4 w-4" />}
-            />
-            <KpiCard
-              label="Commercial Variance"
-              value={formatCurrency(summary.totalVarianceUsd)}
-              subtitle="Overbilling, shortfalls & quality holds"
-              tone={summary.totalVarianceUsd > 0 ? 'red' : 'emerald'}
-              icon={<AlertTriangle className="h-4 w-4" />}
-            />
-          </div>
-
-          {isLoading ? (
-            <LoadingState variant="table" rows={6} />
-          ) : error ? (
-            <ErrorState error={error} onRetry={refetch} />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={filteredRecords}
-              onRowClick={(rec) => setSelectedRecord(rec)}
-              emptyTitle="No goods receipts match your filter"
-              emptyDescription="Reset search or match status filters to inspect all plant receiving records."
-              emptyAction={
-                hasFilters ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setSearch('')
-                      setMatchStatus('ALL')
-                    }}
-                  >
-                    Reset Filters
-                  </Button>
-                ) : undefined
-              }
-              toolbar={
-                <FilterBar
-                  searchValue={search}
-                  onSearchChange={setSearch}
-                  searchPlaceholder="Search PO, GRN, invoice, SKU, supplier..."
-                  hasActiveFilters={hasFilters}
-                  onResetFilters={() => {
-                    setSearch('')
-                    setMatchStatus('ALL')
-                  }}
-                >
-                  <Select
-                    value={matchStatus}
-                    onValueChange={(v) => setMatchStatus(v as MatchStatus | 'ALL')}
-                  >
-                    <SelectTrigger className="w-[195px]">
-                      <SelectValue placeholder="Match Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All Match Statuses</SelectItem>
-                      <SelectItem value="Matched">Matched</SelectItem>
-                      <SelectItem value="Price Variance">Price Variance</SelectItem>
-                      <SelectItem value="Unapproved Surcharge">Unapproved Surcharge</SelectItem>
-                      <SelectItem value="Quantity Shortfall">Quantity Shortfall</SelectItem>
-                      <SelectItem value="Quality Hold">Quality Hold</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FilterBar>
-              }
-            />
-          )}
+        <TabsContent value="workspace" className="mt-4">
+          <GoodsReconciliationWorkspace
+            evaluation={selectedEval}
+            isLoading={isLoadingDetail}
+            error={detailError}
+            onRetry={() => {
+              if (selectedId) void loadDetail(selectedId)
+            }}
+          />
         </TabsContent>
       </Tabs>
 
-      <Dialog open={!!selectedRecord} onOpenChange={(open) => !open && setSelectedRecord(null)}>
-        <DialogContent>
-          {selectedRecord && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono text-xs font-semibold text-slate-500">
-                    {selectedRecord.grnNumber}
-                  </span>
-                  <StatusBadge status={selectedRecord.matchStatus} />
-                </div>
-                <DialogTitle>{selectedRecord.materialDescription}</DialogTitle>
-                <DialogDescription>
-                  Received {formatDate(selectedRecord.receivedDate)} at {selectedRecord.plant}
-                </DialogDescription>
-              </DialogHeader>
-
-              <DetailPropertyGrid
-                columns={2}
-                items={[
-                  { label: 'Supplier', value: selectedRecord.supplierName },
-                  { label: 'Contract Number', value: selectedRecord.contractNumber, mono: true },
-                  { label: 'PO / Invoice', value: `${selectedRecord.poNumber} / ${selectedRecord.invoiceNumber}`, mono: true },
-                  { label: 'QA / Inspection Ref', value: selectedRecord.qualityCertificateRef, mono: true },
-                  { label: 'Contracted Unit Price', value: formatUnitPrice(selectedRecord.contractedUnitPriceUsd) },
-                  { label: 'Invoiced Unit Price', value: formatUnitPrice(selectedRecord.invoicedUnitPriceUsd) },
-                  { label: 'Ordered / Received / Accepted', value: `${formatNumber(selectedRecord.orderedQty)} / ${formatNumber(selectedRecord.receivedQty)} / ${formatNumber(selectedRecord.acceptedQty)}` },
-                  { label: 'Expected vs Invoiced Total', value: `${formatCurrency(selectedRecord.expectedTotalUsd)} vs ${formatCurrency(selectedRecord.invoiceTotalUsd)}` },
-                ]}
-              />
-
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setSelectedRecord(null)}>
-                  Close
-                </Button>
-                <Button asChild>
-                  <Link to={`/contracts/${selectedRecord.contractId}`}>Inspect Contract Terms</Link>
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <RunGoodsEvaluationDialog
+        open={runDialogOpen}
+        onOpenChange={setRunDialogOpen}
+        historyItems={history}
+        onEvaluated={handleEvaluated}
+      />
     </div>
   )
 }

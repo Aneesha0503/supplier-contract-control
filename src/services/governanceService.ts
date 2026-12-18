@@ -1,5 +1,4 @@
-import { computeTasksInboxSummary } from '@/domain/assuranceMetrics'
-import { mockRepository } from '@/mocks/mockRepository'
+import type { computeTasksInboxSummary } from '@/domain/assuranceMetrics'
 import {
   apiRequest,
   getStoredBackendConnection,
@@ -21,7 +20,6 @@ export const governanceService = {
     return apiRequest<RepositoryDocument[]>('/documents', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getDocuments(),
     })
   },
 
@@ -32,7 +30,24 @@ export const governanceService = {
     return apiRequest<DocumentVersionRecord[]>(`/documents/${documentId}/versions`, {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getDocumentVersions(documentId),
+    })
+  },
+
+  async registerDocument(payload: {
+    documentCode: string
+    fileName: string
+    category: string
+    supplierId: string
+    contractId?: string | null
+    plant?: string
+    fileSizeKb?: number
+    version?: string
+    sha256Digest?: string | null
+    storageKey?: string | null
+  }): Promise<ApiResponse<RepositoryDocument>> {
+    return apiRequest<RepositoryDocument>('/documents', {
+      method: 'POST',
+      body: payload,
     })
   },
 
@@ -40,19 +55,17 @@ export const governanceService = {
     return apiRequest<ApprovalWorkflowItem[]>('/workflows/approvals', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getApprovals(),
     })
   },
 
   async decideApproval(
     id: string,
     status: ApprovalStatus,
-    actorName = 'Catherine Alvarez'
+    actorName = ''
   ): Promise<ApiResponse<ApprovalWorkflowItem>> {
     return apiRequest<ApprovalWorkflowItem>(`/workflows/approvals/${id}`, {
       method: 'PATCH',
       body: { status, actorName },
-      mockHandler: () => mockRepository.updateApprovalStatus(id, status, actorName),
     })
   },
 
@@ -60,32 +73,33 @@ export const governanceService = {
     return apiRequest<AuditLogEntry[]>('/audit-trail', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getAuditLogs(),
     })
   },
 
   async getSettings(signal?: AbortSignal): Promise<ApiResponse<PlatformSettings>> {
     const conn = getStoredBackendConnection()
-    return apiRequest<PlatformSettings>('/settings', {
+    const res = await apiRequest<PlatformSettings>('/settings', {
       method: 'GET',
       signal,
-      mockHandler: () => ({
-        ...mockRepository.getSettings(),
-        apiBaseUrl: conn.apiBaseUrl,
-        useMockData: conn.useMockData,
-      }),
     })
+    return {
+      ...res,
+      data: {
+        ...res.data,
+        apiBaseUrl: conn.apiBaseUrl,
+        useMockData: false,
+      },
+    }
   },
 
   async saveSettings(payload: PlatformSettings): Promise<ApiResponse<PlatformSettings>> {
     setStoredBackendConnection({
       apiBaseUrl: payload.apiBaseUrl,
-      useMockData: payload.useMockData,
+      useMockData: false,
     })
     return apiRequest<PlatformSettings>('/settings', {
       method: 'PUT',
-      body: payload,
-      mockHandler: () => mockRepository.updateSettings(payload),
+      body: { ...payload, useMockData: false },
     })
   },
 
@@ -96,18 +110,13 @@ export const governanceService = {
       summary: ReturnType<typeof computeTasksInboxSummary>
     }>
   > {
-    return apiRequest('/workflows/inbox', {
+    return apiRequest<{
+      approvals: ApprovalWorkflowItem[]
+      tasks: InboxTaskItem[]
+      summary: ReturnType<typeof computeTasksInboxSummary>
+    }>('/workflows/inbox', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const approvals = mockRepository.getApprovals()
-        const tasks = mockRepository.getInboxTasks()
-        return {
-          approvals,
-          tasks,
-          summary: computeTasksInboxSummary(approvals, tasks),
-        }
-      },
     })
   },
 
@@ -118,7 +127,6 @@ export const governanceService = {
     return apiRequest<InboxTaskItem>(`/workflows/tasks/${taskId}`, {
       method: 'PATCH',
       body: { status },
-      mockHandler: () => mockRepository.updateInboxTaskStatus(taskId, status),
     })
   },
 }

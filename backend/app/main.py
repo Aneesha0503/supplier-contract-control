@@ -5,7 +5,20 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import auth, cases, contracts, documents, governance, health, suppliers, workflows
+from app.api.v1 import (
+    assurance,
+    auth,
+    cases,
+    contract_versioning,
+    contracts,
+    documents,
+    governance,
+    health,
+    integrations,
+    services_assurance,
+    suppliers,
+    workflows,
+)
 from app.core.config import settings
 from app.core.schemas import ApiException
 
@@ -84,10 +97,14 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix=prefix)
     app.include_router(suppliers.router, prefix=prefix)
     app.include_router(contracts.router, prefix=prefix)
+    app.include_router(contract_versioning.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
     app.include_router(cases.router, prefix=prefix)
     app.include_router(workflows.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)
+    app.include_router(integrations.router, prefix=prefix)
+    app.include_router(assurance.router, prefix=prefix)
+    app.include_router(services_assurance.router, prefix=prefix)
 
     return app
 

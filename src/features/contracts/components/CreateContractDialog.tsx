@@ -116,9 +116,9 @@ export function CreateContractDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Register Supplier Contract</DialogTitle>
+          <DialogTitle>Manual Contract Fallback Registration</DialogTitle>
           <DialogDescription>
-            Establish a governed contract record to monitor pricing schedules, SLAs, rebates, and delivery obligations.
+            Restricted fallback for legacy or unmapped agreements. Automated CLM/ERP contract discovery and version ingestion are planned as the primary workflow.
           </DialogDescription>
         </DialogHeader>
 

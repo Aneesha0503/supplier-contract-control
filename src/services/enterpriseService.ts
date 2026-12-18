@@ -1,5 +1,6 @@
-import { mockRepository } from '@/mocks/mockRepository'
 import { apiRequest } from './apiClient'
+import { integrationsApi } from './integrationsApi'
+import type { ExternalMasterMappingRecord } from '@/types/integrations'
 import type { ApiResponse } from '@/types/api'
 import type {
   ApprovalHistoryRecord,
@@ -10,10 +11,32 @@ import type {
   IngestedEmailEvidence,
   MappingVersionEntry,
   QuarantinedRecord,
+  QuarantineIssueType,
   TenantOrganization,
   UpdateConnectorConfigPayload,
 } from '@/types/enterprise'
 import type { DocumentIngestionJob } from '@/types/extensions'
+
+interface BackendSourceSystem {
+  id: string
+  systemCode: string
+  name: string
+  domainType: string
+  vendorType: string
+  integrationMode: string
+  isSimulated: boolean
+  connectionStatus: string
+  syncSchedule: string | null
+  lastSyncAt: string | null
+  lastErrorCode: string | null
+}
+
+function mapIssueType(code: string): QuarantineIssueType {
+  if (code.includes('SUPPLIER') || code.includes('IDENTITY')) return 'Unmatched Supplier'
+  if (code.includes('CONFLICT') || code.includes('DUPLICATE')) return 'Duplicate Transaction'
+  if (code.includes('CURRENCY') || code.includes('UOM')) return 'Conflicting Amount'
+  return 'Missing Mandatory Field'
+}
 
 export const enterpriseService = {
   async listEnterpriseConnectors(signal?: AbortSignal): Promise<
@@ -22,44 +45,88 @@ export const enterpriseService = {
       emails: IngestedEmailEvidence[]
     }>
   > {
-    return apiRequest('/integrations/catalogue', {
+    const sourcesRes = await apiRequest<BackendSourceSystem[]>('/integrations/sources', {
       method: 'GET',
       signal,
-      mockHandler: () => ({
-        connectors: mockRepository.getEnterpriseConnectors(),
-        emails: mockRepository.getIngestedEmails(),
-      }),
     })
+    const connectors: EnterpriseConnector[] = sourcesRes.data.map((s) => {
+      const sim = Boolean(s.isSimulated)
+      return {
+        id: s.id,
+        connectorCode: s.systemCode,
+        providerName: s.name,
+        category:
+          s.domainType === 'ERP'
+            ? 'ERP'
+            : s.domainType === 'EMAIL'
+              ? 'Email'
+              : s.domainType === 'DMS' || s.domainType === 'CLM'
+                ? 'Cloud Storage'
+                : 'Procurement & Operations',
+        domain: s.domainType,
+        isSimulated: sim,
+        status:
+          s.connectionStatus === 'CONNECTED'
+            ? sim
+              ? 'Simulated — Connected'
+              : 'Connected'
+            : s.connectionStatus === 'CREDENTIAL_EXPIRED'
+              ? 'Simulated — Credential Expired'
+              : s.connectionStatus === 'DEGRADED'
+                ? 'Simulated — Degraded'
+                : 'Disconnected',
+        authMethod:
+          s.integrationMode === 'WEBHOOK' ? 'API Key + HMAC Signature' : 'OAuth 2.0 Client Credentials',
+        permissionScope: `${s.domainType} Read-Only`,
+        endpointUrl: s.systemCode,
+        syncMode: s.integrationMode === 'WEBHOOK' ? 'Event Webhook + Incremental' : 'Scheduled Pull',
+        syncSchedule: s.syncSchedule ?? 'On Demand',
+        lastSyncAt: s.lastSyncAt,
+        credentialExpiresAt: null,
+        recordsSyncedLastRun: 0,
+        selectedPlants: [],
+        selectedSupplierCount: 0,
+        dataEntities: [s.domainType],
+        lastError: s.lastErrorCode ?? undefined,
+      }
+    })
+    return {
+      data: {
+        connectors,
+        emails: [],
+      },
+      meta: sourcesRes.meta,
+    }
   },
 
   async updateConnectorConfig(
     payload: UpdateConnectorConfigPayload
   ): Promise<ApiResponse<EnterpriseConnector>> {
-    return apiRequest<EnterpriseConnector>(`/integrations/catalogue/${payload.id}`, {
+    return apiRequest<EnterpriseConnector>(`/integrations/sources/${payload.id}`, {
       method: 'PATCH',
-      body: payload,
-      mockHandler: () => mockRepository.updateEnterpriseConnector(payload),
+      body: {
+        syncSchedule: payload.syncSchedule,
+      },
     })
   },
 
   async reconnectConnector(id: string): Promise<ApiResponse<EnterpriseConnector>> {
-    return apiRequest<EnterpriseConnector>(`/integrations/catalogue/${id}/reconnect`, {
-      method: 'POST',
-      mockHandler: () => mockRepository.reconnectEnterpriseConnector(id),
+    return apiRequest<EnterpriseConnector>(`/integrations/sources/${id}`, {
+      method: 'PATCH',
+      body: { connectionStatus: 'CONNECTED', lastErrorCode: null },
     })
   },
 
   async disconnectConnector(id: string): Promise<ApiResponse<EnterpriseConnector>> {
-    return apiRequest<EnterpriseConnector>(`/integrations/catalogue/${id}/disconnect`, {
-      method: 'POST',
-      mockHandler: () => mockRepository.disconnectEnterpriseConnector(id),
+    return apiRequest<EnterpriseConnector>(`/integrations/sources/${id}`, {
+      method: 'PATCH',
+      body: { connectionStatus: 'DISCONNECTED' },
     })
   },
 
   async routeEmailAttachmentToIngestion(emailId: string): Promise<ApiResponse<DocumentIngestionJob>> {
     return apiRequest<DocumentIngestionJob>(`/integrations/emails/${emailId}/ingest`, {
       method: 'POST',
-      mockHandler: () => mockRepository.routeEmailToIngestion(emailId),
     })
   },
 
@@ -68,17 +135,49 @@ export const enterpriseService = {
       fieldMappings: FieldMappingRule[]
       versions: MappingVersionEntry[]
       quarantined: QuarantinedRecord[]
+      masterMappings: ExternalMasterMappingRecord[]
     }>
   > {
-    return apiRequest('/data-mapping/overview', {
-      method: 'GET',
-      signal,
-      mockHandler: () => ({
-        fieldMappings: mockRepository.getFieldMappings(),
-        versions: mockRepository.getMappingVersions(),
-        quarantined: mockRepository.getQuarantinedRecords(),
-      }),
-    })
+    const [qRes, mRes] = await Promise.all([
+      integrationsApi.listQuarantine({}, { signal }),
+      integrationsApi.listMasterMappings({}, { signal }),
+    ])
+    const quarantined: QuarantinedRecord[] = qRes.data.map((q) => ({
+      id: q.id,
+      quarantineCode: q.quarantineReasonCode,
+      sourceSystem: q.sourceSystemId,
+      externalRef: q.externalRecordId,
+      entityType:
+        q.sourceEntityType === 'PURCHASE_ORDER'
+          ? 'Purchase Order'
+          : q.sourceEntityType === 'GOODS_RECEIPT'
+            ? 'Goods Receipt'
+            : (q.sourceEntityType as QuarantinedRecord['entityType']),
+      issueType: mapIssueType(q.quarantineReasonCode),
+      rawSupplierName: '',
+      rawExternalVendorId: q.externalRecordId,
+      plant: 'Global',
+      amountUsd: 0,
+      detectedAt: q.createdAt,
+      details: q.reasonDetail,
+      status:
+        q.resolutionStatus === 'REPROCESSED'
+          ? 'Reprocessed'
+          : q.resolutionStatus === 'SUPPRESSED'
+            ? 'Suppressed Duplicate'
+            : q.resolutionStatus === 'MAPPED_PENDING_REPLAY'
+              ? 'Resolved — Mapped'
+              : 'Quarantined',
+    }))
+    return {
+      data: {
+        fieldMappings: [],
+        versions: [],
+        quarantined,
+        masterMappings: mRes.data,
+      },
+      meta: qRes.meta,
+    }
   },
 
   async resolveQuarantinedRecord(
@@ -86,10 +185,19 @@ export const enterpriseService = {
     action: 'map' | 'suppress' | 'reprocess',
     supplierId?: string
   ): Promise<ApiResponse<QuarantinedRecord>> {
-    return apiRequest<QuarantinedRecord>(`/data-mapping/quarantine/${id}/resolve`, {
+    if (action === 'reprocess') {
+      return apiRequest<QuarantinedRecord>('/integrations/quarantine/replay', {
+        method: 'POST',
+        body: { recordIds: [id], maxRecords: 1 },
+      })
+    }
+    return apiRequest<QuarantinedRecord>(`/integrations/quarantine/${id}/resolve`, {
       method: 'POST',
-      body: { action, supplierId },
-      mockHandler: () => mockRepository.resolveQuarantinedRecord(id, action, supplierId),
+      body: {
+        action: action === 'suppress' ? 'SUPPRESS' : 'MAP_PENDING_REPLAY',
+        resolvedSupplierId: supplierId || null,
+        resolutionNote: `Resolved via UI (${action})`,
+      },
     })
   },
 
@@ -97,7 +205,6 @@ export const enterpriseService = {
     return apiRequest<DocumentIngestionJob>('/documents/excel-import', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.importExcelWorkbook(payload),
     })
   },
 
@@ -108,15 +215,42 @@ export const enterpriseService = {
       approvalHistory: ApprovalHistoryRecord[]
     }>
   > {
-    return apiRequest('/admin/organizations', {
+    const res = await apiRequest<
+      Array<
+        Partial<TenantOrganization> & {
+          id: string
+          code: string
+          name: string
+          defaultCurrency: string
+          defaultTimezone: string
+          retentionYears: number
+          legalEntities?: TenantOrganization['legalEntities']
+        }
+      >
+    >('/admin/organizations', {
       method: 'GET',
       signal,
-      mockHandler: () => ({
-        organizations: mockRepository.getOrganizations(),
-        delegations: mockRepository.getDelegations(),
-        approvalHistory: mockRepository.getApprovalHistory(),
-      }),
     })
+    const rawOrgs = Array.isArray(res.data) ? res.data : []
+    const organizations: TenantOrganization[] = rawOrgs.map((org) => ({
+      id: org.id,
+      code: org.code,
+      name: org.name,
+      industry: org.industry ?? 'Manufacturing Enterprise',
+      headquarters: org.headquarters ?? org.legalEntities?.[0]?.country ?? 'Multi-Site Operations',
+      defaultCurrency: org.defaultCurrency,
+      defaultTimezone: org.defaultTimezone,
+      retentionYears: org.retentionYears,
+      legalEntities: org.legalEntities ?? [],
+    }))
+    return {
+      data: {
+        organizations,
+        delegations: [],
+        approvalHistory: [],
+      },
+      meta: res.meta,
+    }
   },
 
   async addDelegation(
@@ -125,7 +259,6 @@ export const enterpriseService = {
     return apiRequest<DelegationRecord>('/workflows/delegations', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.addDelegation(payload),
     })
   },
 }

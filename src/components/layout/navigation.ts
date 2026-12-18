@@ -2,10 +2,8 @@ import {
   Activity,
   Briefcase,
   Building2,
-  DollarSign,
   FileText,
   FolderOpen,
-  GitBranch,
   GitPullRequestDraft,
   History,
   LayoutDashboard,
@@ -15,19 +13,16 @@ import {
   Scale,
   Settings,
   Sparkles,
-  Users,
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
 
 export type NavGroup =
-  | 'Overview'
-  | 'Intelligence'
-  | 'Suppliers & Commercial'
-  | 'Operations'
-  | 'Evidence & Assurance'
-  | 'Financial & Automation'
-  | 'Integrations & Admin'
+  | 'Overview & AI'
+  | 'Supplier & Contract Intelligence'
+  | 'Assurance Engines'
+  | 'Cases & Recovery'
+  | 'Integrations & Governance'
 
 export interface NavItem {
   label: string
@@ -39,154 +34,122 @@ export interface NavItem {
 }
 
 export const APP_NAVIGATION: NavItem[] = [
-  // Overview
+  // Overview & AI
   {
     label: 'Executive Dashboard',
     path: '/',
     icon: LayoutDashboard,
-    group: 'Overview',
+    group: 'Overview & AI',
     shortDescription: 'Executive compliance, exposure and recovery posture',
   },
-  // Intelligence
   {
     label: 'Conversational AI',
     path: '/ai-assistant',
     icon: Sparkles,
-    group: 'Intelligence',
-    shortDescription: 'AI obligation investigator with evidence citations & case actions',
+    group: 'Overview & AI',
+    shortDescription: 'Planned agentic investigator workspace (not yet connected)',
   },
-  // Suppliers & Commercial
+  // Supplier & Contract Intelligence
   {
-    label: 'Suppliers',
+    label: 'Supplier Intelligence',
     path: '/suppliers',
     icon: Building2,
-    group: 'Suppliers & Commercial',
-    shortDescription: 'Supplier management, 360° profiles & performance scorecards',
+    group: 'Supplier & Contract Intelligence',
+    shortDescription: 'Integrated supplier registry, discovered records, identity queue & provenance',
   },
   {
-    label: 'Contracts',
+    label: 'Contract Intelligence',
     path: '/contracts',
     icon: FileText,
-    group: 'Suppliers & Commercial',
-    shortDescription: 'Agreements, price schedules, SLAs & version history',
+    group: 'Supplier & Contract Intelligence',
+    shortDescription: 'Contract registry, master mappings, obligations & planned version history',
   },
   {
-    label: 'Contract Obligations',
-    path: '/obligations-recovery?tab=obligations',
-    icon: Scale,
-    group: 'Suppliers & Commercial',
-    shortDescription: 'Monitored contractual obligations & clause thresholds',
+    label: 'Document Repository',
+    path: '/documents',
+    icon: FolderOpen,
+    group: 'Supplier & Contract Intelligence',
+    shortDescription: 'Controlled document metadata registry & planned extraction queue',
   },
-  // Operations
+  // Assurance Engines
   {
     label: 'Goods Assurance',
     path: '/goods-assurance',
     icon: PackageCheck,
-    group: 'Operations',
-    shortDescription: 'PO, GRN, quality acceptance & invoice 4-stage reconciliation',
+    group: 'Assurance Engines',
+    shortDescription: 'PO, GRN, quality acceptance & invoice deterministic evaluation',
   },
   {
     label: 'Services Assurance',
     path: '/services-assurance',
     icon: Wrench,
-    group: 'Operations',
-    shortDescription: 'Maintenance work orders, SLA response & rate card checks',
-  },
-  // Evidence & Assurance
-  {
-    label: 'Documents',
-    path: '/documents',
-    icon: FolderOpen,
-    group: 'Evidence & Assurance',
-    shortDescription: 'Document repository, OCR ingestion & version lineage',
+    group: 'Assurance Engines',
+    shortDescription: 'Maintenance work orders, SLA response & rate card evaluation',
   },
   {
     label: 'Evidence Correlation',
     path: '/evidence-correlation',
     icon: Network,
-    group: 'Evidence & Assurance',
-    shortDescription: 'Visual cross-system lineage from Contract to Case',
+    group: 'Assurance Engines',
+    shortDescription: 'Live cross-system correlation links & financial evaluations',
+  },
+  // Cases & Recovery
+  {
+    label: 'Findings & Recovery',
+    path: '/obligations-recovery',
+    icon: Scale,
+    group: 'Cases & Recovery',
+    shortDescription: 'Monitored contractual obligations, findings & recovery posture',
   },
   {
     label: 'Assurance Cases',
     path: '/assurance-cases',
     icon: Briefcase,
-    group: 'Evidence & Assurance',
-    shortDescription: 'Investigations, AI analysis, CAPA & verified closure',
-  },
-  {
-    label: 'Findings & Triage',
-    path: '/obligations-recovery',
-    icon: GitBranch,
-    group: 'Evidence & Assurance',
-    shortDescription: 'Prioritised discrepancy findings & case conversion queue',
-  },
-  // Financial & Automation
-  {
-    label: 'Recovery & Settlements',
-    path: '/obligations-recovery?tab=recovery',
-    icon: DollarSign,
-    group: 'Financial & Automation',
-    shortDescription: 'Commercial recovery pipeline, credit memos & exposure',
+    group: 'Cases & Recovery',
+    shortDescription: 'Investigations, evidence verification, settlement & verified closure',
   },
   {
     label: 'Workflows & Approvals',
     path: '/workflows',
     icon: GitPullRequestDraft,
-    group: 'Financial & Automation',
+    group: 'Cases & Recovery',
     shortDescription: 'Approval inbox, Segregation of Duties & escalations',
+  },
+  // Integrations & Governance
+  {
+    label: 'Integrations',
+    path: '/integrations',
+    icon: Plug,
+    group: 'Integrations & Governance',
+    shortDescription: 'Enterprise sources, unified mappings, events, checkpoints & quarantine',
   },
   {
     label: 'Event Monitoring',
     path: '/event-monitoring',
     icon: Activity,
-    group: 'Financial & Automation',
-    shortDescription: 'Live enterprise business event ingestion & processing stream',
-  },
-  // Integrations & Admin
-  {
-    label: 'Integrations & Sources',
-    path: '/settings?tab=integrations',
-    icon: Plug,
-    group: 'Integrations & Admin',
-    shortDescription: 'ERP, Email, WMS, QMS & AP connectors and sync health',
-  },
-  {
-    label: 'Data Mapping',
-    path: '/settings?tab=mapping',
-    icon: Network,
-    group: 'Integrations & Admin',
-    shortDescription: 'Canonical field mappings & unmatched record quarantine',
-  },
-  {
-    label: 'Users & Roles',
-    path: '/settings?tab=org',
-    icon: Users,
-    group: 'Integrations & Admin',
-    shortDescription: 'Multi-entity governance, RBAC & approval thresholds',
+    group: 'Integrations & Governance',
+    shortDescription: 'Live enterprise business event ingestion & worker queue stream',
   },
   {
     label: 'Audit Trail',
     path: '/audit-trail',
     icon: History,
-    group: 'Integrations & Admin',
+    group: 'Integrations & Governance',
     shortDescription: 'Immutable compliance, verification & approval log',
   },
   {
     label: 'Settings',
     path: '/settings',
     icon: Settings,
-    group: 'Integrations & Admin',
-    shortDescription: 'Platform settings, FastAPI connection & compliance tolerances',
+    group: 'Integrations & Governance',
+    shortDescription: 'Platform connection, FastAPI auth, organization governance & rules catalog',
   },
 ]
 
 export const NAV_GROUPS: NavGroup[] = [
-  'Overview',
-  'Intelligence',
-  'Suppliers & Commercial',
-  'Operations',
-  'Evidence & Assurance',
-  'Financial & Automation',
-  'Integrations & Admin',
+  'Overview & AI',
+  'Supplier & Contract Intelligence',
+  'Assurance Engines',
+  'Cases & Recovery',
+  'Integrations & Governance',
 ]

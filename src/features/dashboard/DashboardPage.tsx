@@ -44,58 +44,106 @@ import {
 import { DetailPropertyGrid } from '@/components/shared/DetailPropertyGrid'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { dashboardService } from '@/services/dashboardService'
+import { supplierService } from '@/services/supplierService'
+import { contractService } from '@/services/contractService'
+import { assuranceService } from '@/services/assuranceService'
+import { governanceService } from '@/services/governanceService'
+import { apiRequest } from '@/services/apiClient'
 import { formatCurrency, formatDate, formatPercent } from '@/domain/formatters'
-import { mockRepository } from '@/mocks/mockRepository'
-import { sccSourceAdapter } from '@/integrations/sccSourceAdapter'
-import type { ComplianceException } from '@/types/assurance'
+import type { AssuranceCase, ComplianceException } from '@/types/assurance'
+import type { Supplier } from '@/types/supplier'
+
+interface IntegrationsHealthDto {
+  sourceCount: number
+  eventStatusCounts: Record<string, number>
+  openQuarantineCount: number
+  sources: Array<{
+    id: string
+    systemCode: string
+    name: string
+    connectionStatus: string
+  }>
+}
+
+interface LiveIngestionEventRow {
+  id: string
+  externalEventId: string
+  sourceEntityType: string
+  externalRecordId: string
+  eventType: string
+  processingStatus: string
+  receivedAt: string
+}
+
+interface LiveEvaluationRow {
+  evaluationId: string
+  runCode: string
+  overallOutcome: string
+  recommendedPayable: string
+  recommendedHold: string
+}
 
 export function DashboardPage() {
   const navigate = useNavigate()
   const { selectedPlant, openOnDemandInvestigation } = usePlantScope()
   const [selectedException, setSelectedException] = React.useState<ComplianceException | null>(null)
-  const [sourceSnap, setSourceSnap] = React.useState(() =>
-    sccSourceAdapter.getReadOnlyPortfolioSnapshot()
-  )
-
-  React.useEffect(() => {
-    return sccSourceAdapter.subscribe(() => {
-      setSourceSnap(sccSourceAdapter.getReadOnlyPortfolioSnapshot())
-    })
-  }, [])
-
-  const portfolioSnapshot = React.useMemo(() => {
-    const suppliers = mockRepository.getSuppliers()
-    const contracts = mockRepository.getContracts()
-    const cases = mockRepository.getAssuranceCases()
-    const approvals = mockRepository.getApprovals()
-    const totalObligations = contracts.reduce((acc, c) => acc + c.obligations.length, 0)
-    const openCases = cases.filter((c) => c.status !== 'Closed - Recovered')
-    const criticalCases = openCases.filter(
-      (c) => c.severity === 'Critical' || c.severity === 'High'
-    )
-    const pendingRecoveryUsd = approvals
-      .filter((a) => a.status === 'Pending Approval')
-      .reduce((acc, a) => acc + a.amountUsd, 0)
-    const highRiskSuppliers = [...suppliers]
-      .sort((a, b) => b.identifiedExposureUsd - a.identifiedExposureUsd)
-      .slice(0, 5)
-    return {
-      totalObligations,
-      openCasesCount: openCases.length,
-      investigationsInProgress: openCases.filter(
-        (c) => c.status === 'Internal Review' || c.status === 'Issued to Supplier' || c.status === 'Supplier Disputed'
-      ).length,
-      pendingRecoveryUsd,
-      criticalCases,
-      highRiskSuppliers,
-      posUnderAssurance: sourceSnap.posUnderAssurance,
-      qualityExceptionsCount: sourceSnap.qualityExceptionsCount,
-      recentEvents: sourceSnap.recentEvents,
-    }
-  }, [sourceSnap])
 
   const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => dashboardService.getOverview(selectedPlant, signal).then((res) => res.data),
+    async (signal) => {
+      const [overviewRes, suppliersRes, contractsRes, casesRes, approvalsRes, healthRes, eventsRes, evalsRes] =
+        await Promise.all([
+          dashboardService.getOverview(selectedPlant, signal),
+          supplierService.list({}, signal),
+          contractService.list({}, signal),
+          assuranceService.listCases(signal),
+          governanceService.listApprovals(signal),
+          apiRequest<IntegrationsHealthDto>('/integrations/health', { method: 'GET', signal }),
+          apiRequest<LiveIngestionEventRow[]>('/integrations/events', {
+            method: 'GET',
+            query: { limit: 6 },
+            signal,
+          }),
+          apiRequest<LiveEvaluationRow[]>('/assurance/evaluations', {
+            method: 'GET',
+            query: { limit: 50 },
+            signal,
+          }),
+        ])
+
+      const suppliers: Supplier[] = suppliersRes.data
+      const contracts = contractsRes.data
+      const cases: AssuranceCase[] = casesRes.data
+      const approvals = approvalsRes.data
+      const totalObligations = contracts.reduce((acc, c) => acc + c.obligations.length, 0)
+      const openCases = cases.filter((c) => c.status !== 'Closed - Recovered')
+      const criticalCases = openCases.filter(
+        (c) => c.severity === 'Critical' || c.severity === 'High'
+      )
+      const pendingRecoveryUsd = approvals
+        .filter((a) => a.status === 'Pending Approval')
+        .reduce((acc, a) => acc + a.amountUsd, 0)
+      const highRiskSuppliers = [...suppliers]
+        .sort((a, b) => b.identifiedExposureUsd - a.identifiedExposureUsd)
+        .slice(0, 5)
+
+      return {
+        overview: overviewRes.data,
+        totalObligations,
+        evaluationsCount: evalsRes.data.length,
+        openCasesCount: openCases.length,
+        investigationsInProgress: openCases.filter(
+          (c) =>
+            c.status === 'Internal Review' ||
+            c.status === 'Issued to Supplier' ||
+            c.status === 'Supplier Disputed'
+        ).length,
+        pendingRecoveryUsd,
+        criticalCases,
+        highRiskSuppliers,
+        integrationHealth: healthRes.data,
+        recentEvents: eventsRes.data,
+      }
+    },
     [selectedPlant]
   )
 
@@ -171,13 +219,22 @@ export function DashboardPage() {
     []
   )
 
+  const overview = data?.overview
+  const failedEventsCount =
+    (data?.integrationHealth.eventStatusCounts?.FAILED ?? 0) +
+    (data?.integrationHealth.eventStatusCounts?.QUARANTINED ?? 0)
+  const totalEventsCount = Object.values(data?.integrationHealth.eventStatusCounts ?? {}).reduce(
+    (acc, n) => acc + n,
+    0
+  )
+
   return (
     <div>
       <PageHeader
         title="Executive Dashboard"
         description={
           selectedPlant === 'ALL'
-            ? 'Enterprise-wide supplier obligation compliance, operational evidence assurance, financial exposure, and recovery posture.'
+            ? 'Live PostgreSQL supplier obligation compliance, operational evidence assurance, financial exposure, and recovery posture.'
             : `Scoped to manufacturing site: ${selectedPlant}`
         }
         actions={
@@ -188,7 +245,7 @@ export function DashboardPage() {
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/ai-assistant')}>
               <Sparkles className="h-3.5 w-3.5 text-blue-700" />
-              Ask Conversational AI
+              Conversational AI
             </Button>
             <Button
               variant="outline"
@@ -210,76 +267,76 @@ export function DashboardPage() {
         <LoadingState variant="dashboard" />
       ) : error ? (
         <ErrorState error={error} onRetry={refetch} />
-      ) : data ? (
+      ) : data && overview ? (
         <div className="space-y-6">
           {/* KPI Strip */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard
               label="Monitored Contract Value"
-              value={formatCurrency(data.metrics.monitoredContractValueUsd, true)}
-              subtitle={`${data.metrics.activeContractsCount} active contracts across ${data.metrics.activeSuppliersCount} suppliers`}
+              value={formatCurrency(overview.metrics.monitoredContractValueUsd, true)}
+              subtitle={`${overview.metrics.activeContractsCount} active contracts across ${overview.metrics.activeSuppliersCount} suppliers`}
               tone="blue"
               icon={<ShieldCheck className="h-4.5 w-4.5" />}
               onClick={() => navigate('/contracts')}
             />
             <KpiCard
               label="Open Financial Exposure"
-              value={formatCurrency(data.metrics.identifiedExposureUsd)}
-              subtitle={`${data.metrics.openExceptionsCount} open exceptions (${data.metrics.criticalExceptionsCount} critical)`}
+              value={formatCurrency(overview.metrics.identifiedExposureUsd)}
+              subtitle={`${overview.metrics.openExceptionsCount} open cases (${overview.metrics.criticalExceptionsCount} critical)`}
               tone="red"
               icon={<AlertTriangle className="h-4.5 w-4.5" />}
               onClick={() => navigate('/obligations-recovery')}
             />
             <KpiCard
               label="Commercial Recovery YTD"
-              value={formatCurrency(data.metrics.recoveredYtdUsd)}
-              subtitle={`${formatPercent(data.metrics.recoveryConversionRatePct)} recovery realization rate`}
+              value={formatCurrency(overview.metrics.recoveredYtdUsd)}
+              subtitle={`${formatPercent(overview.metrics.recoveryConversionRatePct)} recovery realization rate`}
               tone="emerald"
               icon={<DollarSign className="h-4.5 w-4.5" />}
               onClick={() => navigate('/assurance-cases')}
             />
             <KpiCard
               label="Portfolio Compliance Score"
-              value={formatPercent(data.metrics.overallComplianceRatePct)}
-              subtitle={`${data.metrics.pendingApprovalsCount} pending approvals • ${data.metrics.expiringContractsCount} expiring soon`}
-              tone={data.metrics.overallComplianceRatePct >= 90 ? 'emerald' : 'amber'}
+              value={formatPercent(overview.metrics.overallComplianceRatePct)}
+              subtitle={`${overview.metrics.pendingApprovalsCount} pending approvals • ${overview.metrics.expiringContractsCount} expiring soon`}
+              tone={overview.metrics.overallComplianceRatePct >= 90 ? 'emerald' : 'amber'}
               icon={<CheckCircle2 className="h-4.5 w-4.5" />}
               onClick={() => navigate('/workflows')}
             />
           </div>
 
-          {/* Secondary Compact Operational Metric Strip (Consistent Cross-Module Counts) */}
+          {/* Secondary Compact Operational Metric Strip (Live PostgreSQL Counts) */}
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6">
             {[
               {
                 label: 'Obligations Monitored',
-                value: String(portfolioSnapshot.totalObligations),
+                value: String(data.totalObligations),
                 to: '/obligations-recovery?tab=obligations',
               },
               {
-                label: 'POs Under Assurance',
-                value: String(portfolioSnapshot.posUnderAssurance),
-                to: '/goods-assurance',
+                label: 'Assurance Evaluations',
+                value: String(data.evaluationsCount),
+                to: '/evidence-correlation',
               },
               {
                 label: 'Open Assurance Cases',
-                value: String(portfolioSnapshot.openCasesCount),
+                value: String(data.openCasesCount),
                 to: '/assurance-cases',
               },
               {
                 label: 'Investigations Active',
-                value: String(portfolioSnapshot.investigationsInProgress),
+                value: String(data.investigationsInProgress),
                 to: '/assurance-cases',
               },
               {
                 label: 'Recovery Pending Approval',
-                value: formatCurrency(portfolioSnapshot.pendingRecoveryUsd, true),
+                value: formatCurrency(data.pendingRecoveryUsd, true),
                 to: '/workflows',
               },
               {
-                label: 'Quality NCR Exceptions',
-                value: String(portfolioSnapshot.qualityExceptionsCount),
-                to: '/goods-assurance',
+                label: 'Quarantined Records',
+                value: String(data.integrationHealth.openQuarantineCount),
+                to: '/settings?tab=mapping',
               },
             ].map((metric) => (
               <button
@@ -296,7 +353,7 @@ export function DashboardPage() {
             ))}
           </div>
 
-          {/* Command Center Operations & Escalations Strip */}
+          {/* Live Platform Health Strip */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <button
               type="button"
@@ -305,29 +362,35 @@ export function DashboardPage() {
             >
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                  Integration Health
+                  Integration Sources
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                  15 Connectors • 1 Expired Token
+                  {data.integrationHealth.sourceCount} Registered
                 </div>
               </div>
-              <StatusBadge status="Simulated — Degraded" showDot={false} />
+              <StatusBadge
+                status={data.integrationHealth.sourceCount > 0 ? 'Connected' : 'Not Connected'}
+                showDot={false}
+              />
             </button>
 
             <button
               type="button"
-              onClick={() => navigate('/documents')}
+              onClick={() => navigate('/event-monitoring')}
               className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer"
             >
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                  Ingestion Health
+                  Ingestion Events
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                  2 Needs Verification • 1 OCR Retry
+                  {totalEventsCount} Total • {failedEventsCount} Attention
                 </div>
               </div>
-              <StatusBadge status="Needs Verification" showDot={false} />
+              <StatusBadge
+                status={failedEventsCount > 0 ? 'Needs Verification' : 'Healthy'}
+                showDot={false}
+              />
             </button>
 
             <button
@@ -340,10 +403,13 @@ export function DashboardPage() {
                   Data Quality Quarantine
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                  3 Unmatched / Duplicate Holds
+                  {data.integrationHealth.openQuarantineCount} Open Holds
                 </div>
               </div>
-              <StatusBadge status="Quarantined" showDot={false} />
+              <StatusBadge
+                status={data.integrationHealth.openQuarantineCount > 0 ? 'Quarantined' : 'Clean'}
+                showDot={false}
+              />
             </button>
 
             <button
@@ -353,13 +419,16 @@ export function DashboardPage() {
             >
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                  Approvals & Escalations
+                  Approvals &amp; Critical Cases
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                  {data.metrics.pendingApprovalsCount} Pending • 2 Escalated Cases
+                  {overview.metrics.pendingApprovalsCount} Pending • {data.criticalCases.length} High/Critical
                 </div>
               </div>
-              <StatusBadge status="Escalated" showDot={false} />
+              <StatusBadge
+                status={overview.metrics.pendingApprovalsCount > 0 ? 'Pending Approval' : 'Clear'}
+                showDot={false}
+              />
             </button>
           </div>
 
@@ -367,15 +436,15 @@ export function DashboardPage() {
           <div className="grid gap-4 lg:grid-cols-12">
             <Card className="lg:col-span-7">
               <CardHeader className="pb-3">
-                <CardTitle>Exposure Identified vs. Commercial Recovery (6 Months)</CardTitle>
+                <CardTitle>Exposure Identified vs. Commercial Recovery</CardTitle>
                 <CardDescription>
-                  Monthly detected contractual variances against settled credit notes and invoice offsets (USD)
+                  Live PostgreSQL open case exposure against settled recoveries (USD)
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[290px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.monthlyTrend} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+                    <BarChart data={overview.monthlyTrend} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                       <XAxis
                         dataKey="month"
@@ -429,66 +498,71 @@ export function DashboardPage() {
               <CardHeader className="pb-3">
                 <CardTitle>Exposure by Verification Domain</CardTitle>
                 <CardDescription>
-                  Open commercial variance value across goods, services, pricing, quality and SLAs
+                  Open commercial variance value across assurance domains
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[290px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={data.exposureByCategory}
-                      layout="vertical"
-                      margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                      <XAxis
-                        type="number"
-                        tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
-                        tick={{ fontSize: 11, fill: '#64748b' }}
-                        axisLine={{ stroke: '#cbd5e1' }}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="category"
-                        width={112}
-                        tick={{ fontSize: 12, fill: '#334155' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        formatter={(value: number) => formatCurrency(value)}
-                        contentStyle={{
-                          borderRadius: '8px',
-                          borderColor: '#e2e8f0',
-                          fontSize: '12px',
-                        }}
-                      />
-                      <Bar
-                        dataKey="exposureUsd"
-                        name="Exposure"
-                        fill="#0f172a"
-                        radius={[0, 4, 4, 0]}
-                        maxBarSize={24}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                {overview.exposureByCategory.length === 0 ? (
+                  <div className="flex h-[290px] items-center justify-center text-xs text-slate-500">
+                    No open domain exposure recorded in PostgreSQL.
+                  </div>
+                ) : (
+                  <div className="h-[290px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={overview.exposureByCategory}
+                        layout="vertical"
+                        margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                        <XAxis
+                          type="number"
+                          tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                          tick={{ fontSize: 11, fill: '#64748b' }}
+                          axisLine={{ stroke: '#cbd5e1' }}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          type="category"
+                          dataKey="category"
+                          width={112}
+                          tick={{ fontSize: 12, fill: '#334155' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          formatter={(value: number) => formatCurrency(value)}
+                          contentStyle={{
+                            borderRadius: '8px',
+                            borderColor: '#e2e8f0',
+                            fontSize: '12px',
+                          }}
+                        />
+                        <Bar
+                          dataKey="exposureUsd"
+                          name="Exposure"
+                          fill="#0f172a"
+                          radius={[0, 4, 4, 0]}
+                          maxBarSize={24}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
 
-          {/* Supplier Risk & Delivery Performance + Recent Events / Critical Cases */}
+          {/* Supplier Risk & Delivery Performance + Live Ingestion Events */}
           <div className="grid gap-4 lg:grid-cols-12">
-            {/* Supplier Risk & Delivery Performance Table */}
             <div className="lg:col-span-7 rounded-lg border border-slate-200 bg-white overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Supplier Risk & Delivery Performance
+                    Supplier Risk &amp; Delivery Performance
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Ranked by open financial exposure with OTD and quality acceptance rates
+                    Live suppliers ranked by open financial exposure
                   </p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => navigate('/suppliers')}>
@@ -496,56 +570,61 @@ export function DashboardPage() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200">
-                    <tr>
-                      <th className="px-4 py-2">Supplier</th>
-                      <th className="px-4 py-2">Risk</th>
-                      <th className="px-4 py-2">OTD %</th>
-                      <th className="px-4 py-2">Quality %</th>
-                      <th className="px-4 py-2 text-right">Exposure</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {portfolioSnapshot.highRiskSuppliers.map((sup) => (
-                      <tr
-                        key={sup.id}
-                        onClick={() => navigate(`/suppliers/${sup.id}`)}
-                        className="hover:bg-slate-50 cursor-pointer"
-                      >
-                        <td className="px-4 py-2.5">
-                          <div className="font-medium text-slate-900">{sup.legalName}</div>
-                          <div className="text-[11px] text-slate-400 font-mono">{sup.code}</div>
-                        </td>
-                        <td className="px-4 py-2.5">
-                          <StatusBadge status={sup.riskLevel} />
-                        </td>
-                        <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
-                          {formatPercent(sup.onTimeDeliveryPct)}
-                        </td>
-                        <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
-                          {formatPercent(sup.qualityAcceptancePct)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900">
-                          {formatCurrency(sup.identifiedExposureUsd)}
-                        </td>
+              {data.highRiskSuppliers.length === 0 ? (
+                <div className="px-4 py-10 text-center text-xs text-slate-500">
+                  No suppliers registered in this organization yet.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-[11px] font-medium text-slate-500 border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-2">Supplier</th>
+                        <th className="px-4 py-2">Risk</th>
+                        <th className="px-4 py-2">OTD %</th>
+                        <th className="px-4 py-2">Quality %</th>
+                        <th className="px-4 py-2 text-right">Exposure</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.highRiskSuppliers.map((sup) => (
+                        <tr
+                          key={sup.id}
+                          onClick={() => navigate(`/suppliers/${sup.id}`)}
+                          className="hover:bg-slate-50 cursor-pointer"
+                        >
+                          <td className="px-4 py-2.5">
+                            <div className="font-medium text-slate-900">{sup.legalName}</div>
+                            <div className="text-[11px] text-slate-400 font-mono">{sup.code}</div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <StatusBadge status={sup.riskLevel} />
+                          </td>
+                          <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
+                            {formatPercent(sup.onTimeDeliveryPct)}
+                          </td>
+                          <td className="px-4 py-2.5 tabular-nums font-medium text-slate-700">
+                            {formatPercent(sup.qualityAcceptancePct)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900">
+                            {formatCurrency(sup.identifiedExposureUsd)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
-            {/* Critical Cases & Live Enterprise Events */}
             <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Recent Business Events & Critical Cases
+                    Recent Ingestion Events &amp; Critical Cases
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Latest ERP, QMS & Email signals synced into SCC
+                    Live events persisted in PostgreSQL ingestion_events
                   </p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => navigate('/event-monitoring')}>
@@ -554,39 +633,39 @@ export function DashboardPage() {
                 </Button>
               </div>
               <div className="divide-y divide-slate-100 flex-1">
-                {portfolioSnapshot.recentEvents.map((evt) => (
-                  <button
-                    key={evt.id}
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        evt.relatedCaseId
-                          ? `/assurance-cases/${evt.relatedCaseId}`
-                          : '/event-monitoring'
-                      )
-                    }
-                    className="flex w-full items-start justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-semibold text-blue-700">
-                          {evt.relatedRef}
-                        </span>
-                        <span className="text-xs font-medium text-slate-900 truncate">
-                          {evt.eventType}
-                        </span>
+                {data.recentEvents.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-slate-500">
+                    No integration events ingested yet. Events synced via /api/v1/integrations/events will appear here.
+                  </div>
+                ) : (
+                  data.recentEvents.map((evt) => (
+                    <button
+                      key={evt.id}
+                      type="button"
+                      onClick={() => navigate('/event-monitoring')}
+                      className="flex w-full items-start justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-[11px] font-semibold text-blue-700">
+                            {evt.externalRecordId}
+                          </span>
+                          <span className="text-xs font-medium text-slate-900 truncate">
+                            {evt.eventType}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                          {evt.sourceEntityType} • {evt.externalEventId}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
-                        {evt.supplierName} — {evt.summary}
-                      </div>
-                    </div>
-                    <StatusBadge status={evt.processingStatus} className="shrink-0" />
-                  </button>
-                ))}
+                      <StatusBadge status={evt.processingStatus} className="shrink-0" />
+                    </button>
+                  ))
+                )}
               </div>
               <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 flex items-center justify-between text-xs">
                 <span className="text-slate-600">
-                  <strong className="text-slate-900">{portfolioSnapshot.criticalCases.length}</strong>{' '}
+                  <strong className="text-slate-900">{data.criticalCases.length}</strong>{' '}
                   high/critical cases awaiting resolution
                 </span>
                 <button
@@ -601,75 +680,28 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Plant Compliance Breakdown */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle>Plant Assurance Posture</CardTitle>
-              <CardDescription>
-                Receiving dock, quality acceptance, and maintenance verification match rate per manufacturing facility
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {data.plantCompliance.map((plant) => (
-                  <div
-                    key={plant.plant}
-                    className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5 space-y-2"
-                  >
-                    <div className="text-xs font-semibold text-slate-900 truncate" title={plant.plant}>
-                      {plant.plant}
-                    </div>
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-lg font-semibold text-slate-900 tabular-nums">
-                        {formatPercent(plant.compliancePct)}
-                      </span>
-                      <span className="text-xs text-slate-500 tabular-nums">
-                        {plant.openExceptions} open exc.
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className={`h-full rounded-full ${
-                          plant.compliancePct >= 80
-                            ? 'bg-emerald-600'
-                            : plant.compliancePct >= 50
-                              ? 'bg-amber-500'
-                              : 'bg-red-600'
-                        }`}
-                        style={{ width: `${Math.min(100, plant.compliancePct)}%` }}
-                      />
-                    </div>
-                    <div className="text-[11px] text-slate-500 tabular-nums">
-                      Exposure: <strong className="text-slate-800">{formatCurrency(plant.exposureUsd)}</strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Recent Compliance Exceptions */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">Recent Compliance Exceptions</h2>
                 <p className="text-xs text-slate-500">
-                  Evidence-backed discrepancies flagged across POs, GRNs, quality reports, work orders and supplier invoices. Click any row to inspect evidence.
+                  Live discrepancies returned by the backend overview service.
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={() => navigate('/obligations-recovery')}>
                 <FileWarning className="h-3.5 w-3.5" />
-                View All Obligations
+                View Obligations
               </Button>
             </div>
 
             <DataTable
               columns={exceptionColumns}
-              data={data.recentExceptions}
+              data={overview.recentExceptions}
               pageSize={8}
               onRowClick={(exc) => setSelectedException(exc)}
-              emptyTitle="No compliance exceptions in this plant scope"
-              emptyDescription="All monitored goods receipts, work orders, and supplier invoices currently satisfy contractual terms."
+              emptyTitle="No compliance exceptions recorded"
+              emptyDescription="Live compliance exceptions generated by assurance runs will appear here."
             />
           </div>
         </div>

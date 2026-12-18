@@ -27,6 +27,15 @@ import {
 } from '@/components/ui/select'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { enterpriseService } from '@/services/enterpriseService'
+import { supplierService } from '@/services/supplierService'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { formatCurrency, formatDateTime } from '@/domain/formatters'
 import type {
   FieldMappingRule,
@@ -40,28 +49,42 @@ export function DataMappingQualityTab() {
   const [search, setSearch] = React.useState('')
   const [systemFilter, setSystemFilter] = React.useState('ALL')
   const [busyId, setBusyId] = React.useState<string | null>(null)
+  const [mapTarget, setMapTarget] = React.useState<QuarantinedRecord | null>(null)
+  const [selectedSupplierId, setSelectedSupplierId] = React.useState('')
 
   const { data, isLoading, error, refetch } = useAsyncData(
-    (signal) => enterpriseService.getDataMappingCenter(signal).then((res) => res.data),
+    async (signal) => {
+      const [centerRes, supRes] = await Promise.all([
+        enterpriseService.getDataMappingCenter(signal),
+        supplierService.list({}, signal),
+      ])
+      return { ...centerRes.data, suppliers: supRes.data }
+    },
     []
   )
 
   const canResolve = can('mapping:resolve_quarantine')
+  const canSync = can('integrations:sync')
 
   const handleResolve = React.useCallback(
-    async (rec: QuarantinedRecord, action: 'map' | 'suppress' | 'reprocess') => {
+    async (rec: QuarantinedRecord, action: 'map' | 'suppress' | 'reprocess', supplierId?: string) => {
+      if (action === 'map' && !supplierId) {
+        setMapTarget(rec)
+        setSelectedSupplierId('')
+        return
+      }
       setBusyId(rec.id)
       try {
-        const res = await enterpriseService.resolveQuarantinedRecord(
-          rec.id,
-          action,
-          action === 'map' ? 'sup-002' : undefined
-        )
+        const res = await enterpriseService.resolveQuarantinedRecord(rec.id, action, supplierId)
         notify({
           tone: 'success',
-          title: `Quarantine Resolved (${res.data.status})`,
+          title:
+            action === 'reprocess'
+              ? 'Quarantine Replay Triggered'
+              : `Quarantine Resolved (${res.data.status ?? action})`,
           description: `${rec.quarantineCode} (${rec.externalRef}) updated and logged to Audit Trail.`,
         })
+        setMapTarget(null)
         refetch()
       } catch (err) {
         notify({
@@ -232,7 +255,7 @@ export function DataMappingQualityTab() {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!canResolve || busyId === rec.id}
+                disabled={!canSync || busyId === rec.id}
                 onClick={() => handleResolve(rec, 'reprocess')}
               >
                 <RefreshCw className="h-3 w-3" />
@@ -243,7 +266,7 @@ export function DataMappingQualityTab() {
         },
       },
     ],
-    [busyId, canResolve, handleResolve]
+    [busyId, canResolve, canSync, handleResolve]
   )
 
   const versionColumns = React.useMemo<ColumnDef<MappingVersionEntry, unknown>[]>(
@@ -378,6 +401,62 @@ export function DataMappingQualityTab() {
         />
       </div>
 
+      {/* Canonical External Master Mappings (from GET /api/v1/integrations/master-mappings) */}
+      <div className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900">
+            Canonical External Master Mappings ({data.masterMappings.length})
+          </h3>
+          <p className="text-xs text-slate-500">
+            Live cross-system identity mappings for contracts, plants, legal entities, SKUs, and service codes stored in PostgreSQL.
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white overflow-x-auto">
+          {data.masterMappings.length === 0 ? (
+            <div className="px-4 py-4 text-xs text-slate-500">
+              No canonical master mappings registered yet.
+            </div>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Entity Type</th>
+                  <th className="px-4 py-2">External ID</th>
+                  <th className="px-4 py-2">Internal Target</th>
+                  <th className="px-4 py-2">Verified</th>
+                  <th className="px-4 py-2">Last Matched</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.masterMappings.map((m) => (
+                  <tr key={m.id}>
+                    <td className="px-4 py-2 font-mono">{m.entityType}</td>
+                    <td className="px-4 py-2 font-mono font-semibold text-slate-900">
+                      {m.externalEntityId}
+                    </td>
+                    <td className="px-4 py-2 font-mono text-slate-600">
+                      {m.internalSkuCode ||
+                        m.internalServiceCode ||
+                        (m.contractId ? `contract:${m.contractId.slice(0, 8)}…` : '') ||
+                        (m.plantId ? `plant:${m.plantId.slice(0, 8)}…` : '') ||
+                        (m.legalEntityId ? `entity:${m.legalEntityId.slice(0, 8)}…` : '—')}
+                    </td>
+                    <td className="px-4 py-2">
+                      <Badge variant={m.verified ? 'emerald' : 'amber'}>
+                        {m.verified ? 'Verified' : 'Unverified'}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-2 font-mono text-[11px] text-slate-500">
+                      {formatDateTime(m.lastMatchedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
       {/* Mapping Version History */}
       <div className="space-y-3">
         <div>
@@ -385,6 +464,43 @@ export function DataMappingQualityTab() {
         </div>
         <DataTable columns={versionColumns} data={data.versions} pageSize={5} />
       </div>
+
+      {/* Supplier Selector Dialog for Quarantine Mapping */}
+      <Dialog open={!!mapTarget} onOpenChange={(o) => !o && setMapTarget(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Map Quarantined Record to Supplier</DialogTitle>
+            <DialogDescription>
+              Select the authoritative PostgreSQL supplier for {mapTarget?.externalRef}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-2">
+            <Select value={selectedSupplierId} onValueChange={setSelectedSupplierId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choose a supplier..." />
+              </SelectTrigger>
+              <SelectContent>
+                {data.suppliers.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.legalName} ({s.code})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setMapTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={!selectedSupplierId || (mapTarget ? busyId === mapTarget.id : false)}
+              onClick={() => mapTarget && void handleResolve(mapTarget, 'map', selectedSupplierId)}
+            >
+              Confirm Mapping
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -1,11 +1,11 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query
 from pydantic import Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.audit import (
@@ -16,6 +16,7 @@ from app.core.audit import (
 from app.core.database import get_db
 from app.core.schemas import ApiException, ApiModel, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.canonical import SourceSystem
 from app.models.entities import (
     AssuranceCase,
     Contract,
@@ -24,6 +25,16 @@ from app.models.entities import (
     Supplier,
 )
 from app.modules.cases.fsm import lifecycle_to_ui_status
+from app.modules.integrations.mapping_service import (
+    patch_supplier_mapping,
+    serialize_supplier_mapping,
+)
+from app.modules.integrations.schemas import ExternalEntityMappingPatchRequest
+from app.modules.integrations.supplier_foundation import (
+    AUTHORITATIVE_SUPPLIER_FIELDS,
+    SCC_GOVERNANCE_SUPPLIER_FIELDS,
+    normalize_supplier_name,
+)
 
 router = APIRouter(tags=["Suppliers & External Mappings"])
 
@@ -33,6 +44,29 @@ class SupplierContactInput(ApiModel):
     role: str
     email: str
     phone: str
+
+
+class SupplierPatchRequest(ApiModel):
+    # Permitted SCC governance annotations
+    risk_level: Optional[str] = Field(default=None, max_length=32)
+    tier: Optional[str] = Field(default=None, max_length=64)
+    category: Optional[str] = Field(default=None, max_length=120)
+    account_owner: Optional[str] = Field(default=None, max_length=200)
+    notes: Optional[str] = None
+    monitoring_enabled: Optional[bool] = None
+    plants_served: Optional[list[str]] = None
+    iso_certifications: Optional[list[str]] = None
+    # Authoritative ERP-owned fields accepted solely to detect & block unauthorized mutations (409)
+    legal_name: Optional[str] = None
+    code: Optional[str] = None
+    duns_number: Optional[str] = None
+    tax_id: Optional[str] = None
+    country: Optional[str] = None
+    region: Optional[str] = None
+    headquarters: Optional[str] = None
+    status: Optional[str] = None
+    primary_contact: Optional[dict] = None
+    legal_entity_id: Optional[UUID] = None
 
 
 class CreateSupplierRequest(ApiModel):
@@ -56,11 +90,13 @@ class CreateSupplierRequest(ApiModel):
 class CreateExternalMappingRequest(ApiModel):
     supplier_id: UUID
     source_system: str = Field(min_length=2, max_length=100)
+    source_system_id: Optional[UUID] = None
     external_vendor_id: str = Field(min_length=2, max_length=120)
     external_contract_ref: Optional[str] = None
     business_unit: str = Field(min_length=2, max_length=120)
     monitoring_enabled: bool = True
     sync_cadence: str = "Every 4 Hours"
+    is_primary_source: bool = False
 
 
 def _serialize_supplier(db: Session, supplier: Supplier) -> dict:
@@ -117,6 +153,17 @@ def _serialize_supplier(db: Session, supplier: Supplier) -> dict:
         "isoCertifications": supplier.iso_certifications,
         "notes": supplier.notes,
         "monitoringEnabled": supplier.monitoring_enabled,
+        "legalEntityId": str(supplier.legal_entity_id) if supplier.legal_entity_id else None,
+        "normalizedName": supplier.normalized_name,
+        "recordOrigin": supplier.record_origin,
+        "sourceSystemId": str(supplier.source_system_id) if supplier.source_system_id else None,
+        "externalRecordId": supplier.external_record_id,
+        "externalVersion": supplier.external_version,
+        "sourceUpdatedAt": supplier.source_updated_at.isoformat() if supplier.source_updated_at else None,
+        "lastSyncedAt": supplier.last_synced_at.isoformat() if supplier.last_synced_at else None,
+        "syncStatus": supplier.sync_status,
+        "identityVerificationStatus": supplier.identity_verification_status,
+        "candidateReviewStatus": supplier.candidate_review_status,
     }
 
 
@@ -151,7 +198,7 @@ def list_suppliers(
             s
             for s in suppliers
             if needle
-            in f"{s.legal_name} {s.code} {s.country} {s.category} {s.account_owner}".lower()
+            in f"{s.legal_name} {s.code} {s.country or ''} {s.category or ''} {s.account_owner or ''}".lower()
         ]
 
     return make_response([_serialize_supplier(db, s) for s in suppliers])
@@ -192,6 +239,8 @@ def create_supplier(
         organization_id=current_user.organization_id,
         code=payload.code.strip().upper(),
         legal_name=payload.legal_name.strip(),
+        normalized_name=normalize_supplier_name(payload.legal_name),
+        record_origin="MANUAL",
         duns_number=payload.duns_number.strip(),
         tax_id=payload.tax_id.strip(),
         category=payload.category,
@@ -234,6 +283,118 @@ def create_supplier(
         endpoint="POST /api/v1/suppliers",
         request_payload=payload_dict,
         status_code=201,
+        response_body=response,
+    )
+    db.commit()
+    return response
+
+
+@router.patch("/suppliers/{supplier_id}")
+def patch_supplier(
+    supplier_id: UUID,
+    payload: SupplierPatchRequest,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    current_user: CurrentUser = Depends(require_permission("supplier:update")),
+    db: Session = Depends(get_db),
+):
+    """Update permitted SCC governance annotations on a supplier (D-5/D-6 source ownership enforced)."""
+    payload_dict = payload.model_dump(mode="json", exclude_unset=True)
+    endpoint_key = f"PATCH /api/v1/suppliers/{supplier_id}"
+    cached = lookup_idempotent_response(
+        db,
+        organization_id=current_user.organization_id,
+        idempotency_key=idempotency_key,
+        endpoint=endpoint_key,
+        request_payload=payload_dict,
+    )
+    if cached is not None:
+        return cached
+
+    supplier = db.execute(
+        select(Supplier).where(
+            Supplier.id == supplier_id,
+            Supplier.organization_id == current_user.organization_id,
+        )
+    ).scalar_one_or_none()
+    if supplier is None:
+        raise ApiException(
+            status_code=404,
+            code="SUPPLIER_NOT_FOUND",
+            message=f"Supplier '{supplier_id}' was not found in your organization.",
+        )
+
+    is_source_owned = supplier.record_origin == "INTEGRATED" or supplier.source_system_id is not None
+    locked_candidates = AUTHORITATIVE_SUPPLIER_FIELDS | {"code"}
+    attempted_locked = [
+        f
+        for f in sorted(payload.model_fields_set & locked_candidates)
+        if getattr(supplier, f) != getattr(payload, f)
+    ]
+    if is_source_owned and attempted_locked:
+        raise ApiException(
+            status_code=409,
+            code="SOURCE_OWNED_FIELD_LOCKED",
+            message=(
+                "Cannot modify ERP-owned master fields on an integrated supplier inside SCC; "
+                "update the authoritative source system and resynchronize."
+            ),
+            details=[
+                {
+                    "code": "SOURCE_OWNED_FIELD_LOCKED",
+                    "supplierId": str(supplier.id),
+                    "recordOrigin": supplier.record_origin,
+                    "sourceSystemId": str(supplier.source_system_id) if supplier.source_system_id else None,
+                    "lockedFields": attempted_locked,
+                }
+            ],
+        )
+
+    allowed_fields = sorted(
+        (SCC_GOVERNANCE_SUPPLIER_FIELDS & payload.model_fields_set)
+        | (
+            (AUTHORITATIVE_SUPPLIER_FIELDS & payload.model_fields_set)
+            if not is_source_owned
+            else set()
+        )
+    )
+
+    before_state: dict = {}
+    after_state: dict = {}
+    for fname in allowed_fields:
+        new_val = getattr(payload, fname)
+        if isinstance(new_val, str):
+            new_val = new_val.strip()
+        old_val = getattr(supplier, fname)
+        if old_val != new_val:
+            before_state[fname] = old_val
+            setattr(supplier, fname, new_val)
+            after_state[fname] = new_val
+            if fname == "legal_name" and isinstance(new_val, str):
+                supplier.normalized_name = normalize_supplier_name(new_val)
+
+    supplier.updated_at = datetime.now(timezone.utc)
+    if after_state:
+        write_audit_log(
+            db,
+            organization_id=current_user.organization_id,
+            actor=current_user,
+            module="Suppliers",
+            action="SUPPLIER_GOVERNANCE_UPDATED",
+            entity_type="Supplier",
+            entity_ref=supplier.code,
+            details=f"Updated SCC-owned fields on supplier '{supplier.code}': {sorted(after_state.keys())}.",
+            before_state=before_state,
+            after_state=after_state,
+        )
+
+    response = make_response(_serialize_supplier(db, supplier))
+    store_idempotent_response(
+        db,
+        organization_id=current_user.organization_id,
+        idempotency_key=idempotency_key,
+        endpoint=endpoint_key,
+        request_payload=payload_dict,
+        status_code=200,
         response_body=response,
     )
     db.commit()
@@ -330,24 +491,7 @@ def list_external_mappings(
         .order_by(ExternalEntityMapping.source_system, ExternalEntityMapping.external_vendor_id)
     ).all()
 
-    return make_response(
-        [
-            {
-                "id": str(m.id),
-                "supplierId": str(m.supplier_id),
-                "supplierName": s.legal_name,
-                "sourceSystem": m.source_system,
-                "externalVendorId": m.external_vendor_id,
-                "externalContractRef": m.external_contract_ref,
-                "businessUnit": m.business_unit,
-                "monitoringEnabled": m.monitoring_enabled,
-                "syncCadence": m.sync_cadence,
-                "verified": m.verified,
-                "lastMatchedAt": m.last_matched_at.isoformat(),
-            }
-            for m, s in rows
-        ]
-    )
+    return make_response([serialize_supplier_mapping(m, s.legal_name) for m, s in rows])
 
 
 @router.post("/integrations/mappings", status_code=201)
@@ -369,16 +513,60 @@ def create_external_mapping(
             message="Supplier not found in your organization.",
         )
 
+    if payload.source_system_id is not None:
+        src = db.execute(
+            select(SourceSystem).where(
+                SourceSystem.id == payload.source_system_id,
+                SourceSystem.organization_id == current_user.organization_id,
+            )
+        ).scalar_one_or_none()
+        if src is None:
+            raise ApiException(
+                status_code=404,
+                code="SOURCE_SYSTEM_NOT_FOUND",
+                message="Source system not found in your organization.",
+            )
+
+    ext_vendor_id = payload.external_vendor_id.strip()
+    dup_clauses = [
+        (ExternalEntityMapping.source_system == payload.source_system)
+        & (ExternalEntityMapping.external_vendor_id == ext_vendor_id)
+    ]
+    if payload.source_system_id is not None:
+        dup_clauses.append(
+            (ExternalEntityMapping.source_system_id == payload.source_system_id)
+            & (ExternalEntityMapping.external_vendor_id == ext_vendor_id)
+        )
+    existing = db.execute(
+        select(ExternalEntityMapping).where(
+            ExternalEntityMapping.organization_id == current_user.organization_id,
+            or_(*dup_clauses),
+        )
+    ).scalars().first()
+    if existing is not None:
+        raise ApiException(
+            status_code=409,
+            code="MAPPING_ALREADY_EXISTS",
+            message=f"External vendor mapping '{ext_vendor_id}' already exists for source '{payload.source_system}'.",
+        )
+
+    # Creation and verification are strictly separate operations (SoD enforced in PATCH /mappings/{id})
     mapping = ExternalEntityMapping(
         organization_id=current_user.organization_id,
         supplier_id=supplier.id,
         source_system=payload.source_system,
-        external_vendor_id=payload.external_vendor_id.strip(),
+        source_system_id=payload.source_system_id,
+        external_vendor_id=ext_vendor_id,
         external_contract_ref=payload.external_contract_ref,
         business_unit=payload.business_unit.strip(),
         monitoring_enabled=payload.monitoring_enabled,
         sync_cadence=payload.sync_cadence,
-        verified=True,
+        verified=False,
+        verified_by_id=None,
+        verified_at=None,
+        mapping_status="ACTIVE",
+        is_primary_source=payload.is_primary_source,
+        raw_metadata={"createdById": str(current_user.id)},
     )
     db.add(mapping)
     db.flush()
@@ -391,22 +579,25 @@ def create_external_mapping(
         action="EXTERNAL_ERP_MAPPING_CREATED",
         entity_type="ExternalEntityMapping",
         entity_ref=f"{mapping.source_system}:{mapping.external_vendor_id}",
-        details=f"Mapped {supplier.legal_name} to {mapping.source_system} vendor {mapping.external_vendor_id}.",
+        details=f"Registered unverified mapping from {supplier.legal_name} to {mapping.source_system} vendor {mapping.external_vendor_id}.",
     )
     db.commit()
 
-    return make_response(
-        {
-            "id": str(mapping.id),
-            "supplierId": str(mapping.supplier_id),
-            "supplierName": supplier.legal_name,
-            "sourceSystem": mapping.source_system,
-            "externalVendorId": mapping.external_vendor_id,
-            "externalContractRef": mapping.external_contract_ref,
-            "businessUnit": mapping.business_unit,
-            "monitoringEnabled": mapping.monitoring_enabled,
-            "syncCadence": mapping.sync_cadence,
-            "verified": mapping.verified,
-            "lastMatchedAt": mapping.last_matched_at.isoformat(),
-        }
+    return make_response(serialize_supplier_mapping(mapping, supplier.legal_name))
+
+
+@router.patch("/integrations/mappings/{mapping_id}")
+def patch_external_mapping(
+    mapping_id: UUID,
+    payload: ExternalEntityMappingPatchRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    mapping, supplier = patch_supplier_mapping(
+        db,
+        organization_id=current_user.organization_id,
+        mapping_id=mapping_id,
+        payload=payload,
+        actor=current_user,
     )
+    return make_response(serialize_supplier_mapping(mapping, supplier.legal_name))

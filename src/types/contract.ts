@@ -69,7 +69,7 @@ export interface Contract {
   supplierCode: string
   contractType: ContractType
   status: ContractStatus
-  currency: 'USD' | 'EUR'
+  currency: string
   totalContractValueUsd: number
   ytdInvoicedSpendUsd: number
   effectiveDate: string

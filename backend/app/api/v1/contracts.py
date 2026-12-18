@@ -111,7 +111,7 @@ def serialize_contract(db: Session, contract: Contract, supplier: Supplier) -> d
         "totalContractValueUsd": float(contract.total_contract_value),
         "ytdInvoicedSpendUsd": float(contract.ytd_invoiced_spend),
         "effectiveDate": contract.effective_date.isoformat(),
-        "expirationDate": contract.expiration_date.isoformat(),
+        "expirationDate": contract.expiration_date.isoformat() if contract.expiration_date else None,
         "renewalNoticeDays": contract.renewal_notice_days,
         "autoRenew": contract.auto_renew,
         "paymentTerms": contract.payment_terms,
@@ -309,7 +309,7 @@ def get_contract_detail(
         if contract.total_contract_value > Decimal("0")
         else Decimal("0.0")
     )
-    days_until_exp = (contract.expiration_date - date.today()).days
+    days_until_exp = (contract.expiration_date - date.today()).days if contract.expiration_date else None
 
     enriched_price_schedule = []
     for item in contract.price_schedule:
@@ -338,7 +338,7 @@ def get_contract_detail(
             ContractVersion.organization_id == current_user.organization_id,
             ContractVersion.contract_id == contract.id,
         )
-        .order_by(ContractVersion.effective_from.desc())
+        .order_by(ContractVersion.sequence_number.desc(), ContractVersion.effective_from.desc())
     ).scalars().all()
 
     docs = db.execute(

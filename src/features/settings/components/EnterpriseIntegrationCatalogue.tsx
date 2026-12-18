@@ -1,5 +1,4 @@
 import * as React from 'react'
-import { useNavigate } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
   AlertCircle,
@@ -65,7 +64,6 @@ export function EnterpriseIntegrationCatalogue({
   emails,
   onUpdated,
 }: EnterpriseIntegrationCatalogueProps) {
-  const navigate = useNavigate()
   const { notify } = useToast()
   const { can } = useAuthRole()
   const [category, setCategory] = React.useState<IntegrationCategory | 'ALL'>('ALL')
@@ -162,43 +160,27 @@ export function EnterpriseIntegrationCatalogue({
   const handleTestLiveSync = async (conn: EnterpriseConnector) => {
     setBusyId(conn.id)
     try {
-      await rulesAndIntegrationsService.triggerLiveConnectorSync(conn.connectorCode)
+      const res = await rulesAndIntegrationsService.triggerLiveConnectorSync(conn.id)
+      const b = res.data
       notify({
         tone: 'success',
-        title: `Live Sync Triggered (${conn.providerName})`,
-        description: 'FastAPI sync worker acknowledged request.',
+        title: `Fixture Sync Completed (${conn.providerName})`,
+        description: `Batch ${b.batchCode} (${b.status}): applied ${b.recordsApplied}, duplicates ${b.recordsSkippedDuplicate}, quarantined ${b.recordsQuarantined}, failed ${b.recordsFailed}.`,
       })
+      onUpdated()
     } catch (err) {
       notify({
         tone: 'error',
-        title: 'Simulated Connector — FastAPI Backend Required',
+        title: 'Synchronization Failed',
         description:
           err instanceof Error
             ? err.message
-            : 'Live external ERP/Email/Cloud sync requires the planned FastAPI backend.',
+            : 'Unable to trigger fixture synchronization on FastAPI.',
       })
     } finally {
       setBusyId(null)
     }
   }
-
-  const handleRouteEmail = React.useCallback(
-    async (email: IngestedEmailEvidence) => {
-      setBusyId(email.id)
-      try {
-        const res = await enterpriseService.routeEmailAttachmentToIngestion(email.id)
-        notify({
-          tone: 'success',
-          title: 'Email Attachment Routed to Document Intelligence',
-          description: `${email.attachmentName} queued as ${res.data.jobCode} for verification.`,
-        })
-        onUpdated()
-      } finally {
-        setBusyId(null)
-      }
-    },
-    [notify, onUpdated]
-  )
 
   const emailColumns = React.useMemo<ColumnDef<IngestedEmailEvidence, unknown>[]>(
     () => [
@@ -243,26 +225,12 @@ export function EnterpriseIntegrationCatalogue({
       },
       {
         id: 'actions',
-        header: 'Evidence Action',
+        header: 'Pipeline Status',
         enableSorting: false,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-1.5">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busyId === row.original.id}
-              onClick={() => handleRouteEmail(row.original)}
-            >
-              Extract Attachment
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => navigate('/documents')}>
-              Queue
-            </Button>
-          </div>
-        ),
+        cell: () => <StatusBadge status="PLANNED_FUTURE" showDot={false} />,
       },
     ],
-    [busyId, handleRouteEmail, navigate]
+    []
   )
 
   return (
@@ -308,7 +276,19 @@ export function EnterpriseIntegrationCatalogue({
                     <CardTitle className="mt-1 text-sm">{conn.providerName}</CardTitle>
                     <CardDescription>{conn.domain}</CardDescription>
                   </div>
-                  <StatusBadge status={conn.status} />
+                  <div className="flex flex-col items-end gap-1">
+                    <StatusBadge
+                      status={
+                        conn.status === 'Planned (Not Configured)'
+                          ? 'PLANNED_FUTURE'
+                          : conn.isSimulated
+                            ? 'DEV_FIXTURE_BACKEND'
+                            : 'PRODUCTION_LIVE'
+                      }
+                      showDot={false}
+                    />
+                    <StatusBadge status={conn.status} />
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
@@ -392,7 +372,7 @@ export function EnterpriseIntegrationCatalogue({
                       className="h-7.5 text-xs"
                     >
                       <RefreshCw className="h-3 w-3" />
-                      Test Live Sync
+                      Sync Fixture
                     </Button>
                   )}
                   {conn.status !== 'Disconnected' && conn.status !== 'Planned (Not Configured)' && (
@@ -414,18 +394,21 @@ export function EnterpriseIntegrationCatalogue({
         })}
       </div>
 
-      {/* Email & Attachment Ingestion Feed (Outlook / Gmail) */}
+      {/* Email & Attachment Ingestion Feed (Planned) */}
       <div className="space-y-3">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Mail className="h-4 w-4 text-blue-700" />
-            Supplier Email & Attachment Capture Feed (Outlook / Gmail — Simulated)
-          </h3>
-          <p className="text-xs text-slate-500">
-            Automatically classifies supplier invoices, credit notes, and metrology attachments arriving in monitored mailboxes and routes them to the Document Intelligence queue.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Mail className="h-4 w-4 text-blue-700" />
+              Supplier Email & Attachment Capture Pipeline
+            </h3>
+            <p className="text-xs text-slate-500">
+              Structured <code>EMAIL_MESSAGE</code> events ingest via <code>POST /api/v1/integrations/events</code>; automated Outlook/Gmail attachment OCR &amp; parsing is planned for a future release.
+            </p>
+          </div>
+          <StatusBadge status="PLANNED_FUTURE" showDot={false} />
         </div>
-        <DataTable columns={emailColumns} data={emails} pageSize={6} />
+        {emails.length > 0 && <DataTable columns={emailColumns} data={emails} pageSize={6} />}
       </div>
 
       {/* Connector Configuration Dialog */}
@@ -442,7 +425,7 @@ export function EnterpriseIntegrationCatalogue({
                 </div>
                 <DialogTitle>Configure {editing.providerName}</DialogTitle>
                 <DialogDescription>
-                  Simulated connector blueprint — live external credential vaulting and execution require the planned FastAPI backend.
+                  Updates connector schedule and status in PostgreSQL <code>source_systems</code> via <code>PATCH /api/v1/integrations/sources/&#123;id&#125;</code>.
                 </DialogDescription>
               </DialogHeader>
 

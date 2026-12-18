@@ -52,7 +52,11 @@ export interface AssuranceEngineRun {
   uploadedDocsCount: number
   rulesExecuted: string[]
   outcome: AssuranceDecisionOutcome
-  calculatedExposureUsd: number
+  /** Exact backend Python Decimal string when available; `null` if unavailable. */
+  calculatedExposure?: string | null
+  currency?: string | null
+  /** Legacy numeric field; `null` for live backend runs (use `calculatedExposure`). */
+  calculatedExposureUsd: number | null
   summary: string
   missingEvidenceNotes: string[]
   linkedCaseId?: string

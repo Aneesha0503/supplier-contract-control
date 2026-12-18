@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { INITIAL_SUPPLIERS, MANUFACTURING_PLANTS } from '@/mocks/manufacturingData'
 import { qmsSimulatorStore, type QmsNcrRecord } from '@/simulators/qms/qmsStore'
 import { formatCurrency, formatDate } from '@/domain/formatters'
 
@@ -44,6 +45,21 @@ export function QmsSimulatorPage() {
   const [snapshot, setSnapshot] = React.useState(() => qmsSimulatorStore.getSnapshot())
   const [search, setSearch] = React.useState('')
   const [createNcrOpen, setCreateNcrOpen] = React.useState(false)
+  const [recordLotOpen, setRecordLotOpen] = React.useState(false)
+
+  // Record Inspection Lot form
+  const [inspSupplierId, setInspSupplierId] = React.useState(INITIAL_SUPPLIERS[0].id)
+  const [inspPoNumber, setInspPoNumber] = React.useState('PO-2026-45209')
+  const [inspGrnNumber, setInspGrnNumber] = React.useState('GRN-SIM-89008')
+  const [inspPlant, setInspPlant] = React.useState<string>(MANUFACTURING_PLANTS[1])
+  const [inspSku, setInspSku] = React.useState('HM-4420-X')
+  const [inspAcceptedQty, setInspAcceptedQty] = React.useState('560')
+  const [inspRejectedQty, setInspRejectedQty] = React.useState('40')
+  const [inspMeasuredSpec, setInspMeasuredSpec] = React.useState('Surface finish Ra 2.4µm (out of tolerance)')
+  const [inspRequiredSpec, setInspRequiredSpec] = React.useState('Ra <= 1.6µm (Schedule B Annex C)')
+  const [inspScrapUsd, setInspScrapUsd] = React.useState('16480')
+  const [inspCategory, setInspCategory] =
+    React.useState<QmsNcrRecord['defectCategory']>('Dimensional Drift')
 
   // Create NCR form
   const [lotId, setLotId] = React.useState(() => snapshot.inspectionLots[0]?.id ?? '')
@@ -65,6 +81,34 @@ export function QmsSimulatorPage() {
   const totalRejectedUnits = inspectionLots.reduce((sum, l) => sum + l.rejectedQty, 0)
   const totalScrapUsd = openNcrs.reduce((sum, n) => sum + n.estimatedScrapUsd, 0)
 
+  const handleRecordInspection = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!inspPoNumber.trim() || !inspGrnNumber.trim()) return
+    const result = qmsSimulatorStore.recordInspectionLot({
+      supplierId: inspSupplierId,
+      poNumber: inspPoNumber,
+      grnNumber: inspGrnNumber,
+      plant: inspPlant,
+      materialSku: inspSku,
+      materialDescription: inspSku,
+      acceptedQty: Math.max(0, Number(inspAcceptedQty) || 0),
+      rejectedQty: Math.max(0, Number(inspRejectedQty) || 0),
+      measuredSpec: inspMeasuredSpec,
+      requiredSpec: inspRequiredSpec,
+      inspector: 'Dr. Stefan Weber',
+      defectCategory: inspCategory,
+      estimatedScrapUsd: Math.max(0, Number(inspScrapUsd) || 0),
+    })
+    setRecordLotOpen(false)
+    notify({
+      tone: result.ncr ? 'error' : 'success',
+      title: result.ncr
+        ? `Logged ${result.lot.lotNumber} & Opened ${result.ncr.ncrNumber} (Browser Simulator)`
+        : `Logged ${result.lot.lotNumber} (Browser Simulator)`,
+      description: 'Saved in browser ApexQMS localStorage only (not synced to FastAPI PostgreSQL).',
+    })
+  }
+
   const handleCreateNcr = (e: React.FormEvent) => {
     e.preventDefault()
     const created = qmsSimulatorStore.createNcr({
@@ -79,8 +123,8 @@ export function QmsSimulatorPage() {
       setCreateNcrOpen(false)
       notify({
         tone: 'error',
-        title: `Opened ${created.ncrNumber}`,
-        description: 'Persisted in ApexQMS and emitted webhook event via simulated n8n WF-QMS-03 to SCC.',
+        title: `Opened ${created.ncrNumber} (Browser Simulator)`,
+        description: 'Saved in browser ApexQMS localStorage only (not synced to FastAPI PostgreSQL).',
       })
     }
   }
@@ -189,8 +233,20 @@ export function QmsSimulatorPage() {
               )
             })}
           </nav>
-          <div className="border-t border-slate-200 p-3 bg-slate-50">
-            <Button size="sm" className="w-full bg-amber-600 hover:bg-amber-700 text-white" onClick={() => setCreateNcrOpen(true)}>
+          <div className="border-t border-slate-200 p-3 bg-slate-50 space-y-2">
+            <Button
+              size="sm"
+              className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+              onClick={() => setRecordLotOpen(true)}
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" /> Record Inspection
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full"
+              onClick={() => setCreateNcrOpen(true)}
+            >
               <Plus className="h-3.5 w-3.5" /> Open New NCR
             </Button>
           </div>
@@ -407,6 +463,100 @@ export function QmsSimulatorPage() {
           )}
         </main>
       </div>
+
+      {/* Record Inspection Lot Dialog */}
+      <Dialog open={recordLotOpen} onOpenChange={setRecordLotOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Record QMS Incoming Inspection Lot</DialogTitle>
+            <DialogDescription>
+              Logs accepted & rejected quantities in ApexQMS for any PO/GRN (automatically opens an NCR when rejected qty &gt; 0) and emits WF-QMS-03.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleRecordInspection} className="space-y-3 text-xs">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Supplier</label>
+                <Select value={inspSupplierId} onValueChange={setInspSupplierId}>
+                  <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {INITIAL_SUPPLIERS.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.legalName}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Plant</label>
+                <Select value={inspPlant} onValueChange={setInspPlant}>
+                  <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {MANUFACTURING_PLANTS.map((p) => (
+                      <SelectItem key={p} value={p}>{p}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">PO Number</label>
+                <Input value={inspPoNumber} onChange={(e) => setInspPoNumber(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">GRN Number</label>
+                <Input value={inspGrnNumber} onChange={(e) => setInspGrnNumber(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Material SKU</label>
+                <Input value={inspSku} onChange={(e) => setInspSku(e.target.value)} />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Accepted Qty</label>
+                <Input type="number" min={0} value={inspAcceptedQty} onChange={(e) => setInspAcceptedQty(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Rejected Qty</label>
+                <Input type="number" min={0} value={inspRejectedQty} onChange={(e) => setInspRejectedQty(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Est. Scrap (USD)</label>
+                <Input type="number" min={0} value={inspScrapUsd} onChange={(e) => setInspScrapUsd(e.target.value)} />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Measured Spec</label>
+                <Input value={inspMeasuredSpec} onChange={(e) => setInspMeasuredSpec(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Required Spec</label>
+                <Input value={inspRequiredSpec} onChange={(e) => setInspRequiredSpec(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-slate-700">Defect Category (if rejected &gt; 0)</label>
+              <Select value={inspCategory} onValueChange={(v) => setInspCategory(v as QmsNcrRecord['defectCategory'])}>
+                <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Dimensional Drift">Dimensional Drift</SelectItem>
+                  <SelectItem value="Coating Thickness">Coating Thickness</SelectItem>
+                  <SelectItem value="Metallurgical Void">Metallurgical Void</SelectItem>
+                  <SelectItem value="Missing MTC">Missing MTC</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setRecordLotOpen(false)}>Cancel</Button>
+              <Button type="submit" className="bg-amber-600 hover:bg-amber-700 text-white">
+                Save Inspection & Emit WF-QMS-03
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Create NCR Dialog */}
       <Dialog open={createNcrOpen} onOpenChange={setCreateNcrOpen}>

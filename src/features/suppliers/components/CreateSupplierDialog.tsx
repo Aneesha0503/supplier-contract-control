@@ -120,9 +120,9 @@ export function CreateSupplierDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Onboard Manufacturing Supplier</DialogTitle>
+          <DialogTitle>Manual Supplier Fallback Registration</DialogTitle>
           <DialogDescription>
-            Register a supplier legal entity to monitor contracts, deliveries, quality acceptance, and invoices.
+            Restricted fallback for historical or unmapped exception suppliers (<code>recordOrigin: MANUAL</code>). Authoritative supplier master records are expected to synchronize via ERP/enterprise integrations.
           </DialogDescription>
         </DialogHeader>
 

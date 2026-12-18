@@ -16,8 +16,9 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import SessionLocal, set_rls_bypass
+from app.core.database import SessionLocal, clear_rls_context, set_rls_bypass
 from app.core.security import hash_password
+from app.models.services import ServiceRateCard, ServiceSlaDefinition
 from app.models.entities import (
     ApprovalWorkflow,
     AssuranceCase,
@@ -59,8 +60,102 @@ def seed_database(db: Session) -> None:
     set_rls_bypass(db, True)
     try:
         _seed_database_inner(db)
+        # Bypass is strictly transaction-local; _seed_database_inner commits above.
+        set_rls_bypass(db, True)
+        _seed_services_contract_terms_idempotent(db)
     finally:
-        set_rls_bypass(db, False)
+        clear_rls_context(db)
+
+
+def _seed_services_contract_terms_idempotent(db: Session) -> None:
+    """Idempotently seed baseline verified Rate Card & SLA Definition for existing SLA-2026-0118."""
+    ctr_maint = db.execute(
+        select(Contract).where(
+            Contract.organization_id == ORG_A_ID,
+            Contract.contract_number == "SLA-2026-0118",
+        )
+    ).scalar_one_or_none()
+    if ctr_maint is None:
+        return
+
+    now = datetime.now(timezone.utc)
+    existing_rc = db.execute(
+        select(ServiceRateCard).where(
+            ServiceRateCard.organization_id == ORG_A_ID,
+            ServiceRateCard.contract_id == ctr_maint.id,
+            ServiceRateCard.rate_card_code == "RC-CNC-TECH-STD",
+            ServiceRateCard.effective_from == date(2026, 1, 1),
+        )
+    ).scalar_one_or_none()
+    if existing_rc is None:
+        db.add(
+            ServiceRateCard(
+                organization_id=ORG_A_ID,
+                contract_id=ctr_maint.id,
+                rate_card_code="RC-CNC-TECH-STD",
+                service_code="SVC-CNC-MAINT",
+                service_category="EQUIPMENT_MAINTENANCE",
+                description="5-Axis CNC Senior Technician Hourly Maintenance Rate",
+                role_or_skill_tier="SENIOR_CNC_TECHNICIAN",
+                pricing_model="HOURLY",
+                billing_unit="HR",
+                source_currency="USD",
+                currency="USD",
+                contracted_rate=Decimal("165.0000"),
+                overtime_multiplier=Decimal("1.5000"),
+                weekend_holiday_multiplier=Decimal("1.7500"),
+                max_tolerance_pct=Decimal("0.0000"),
+                nte_cap_amount=Decimal("1850000.0000"),
+                effective_from=date(2026, 1, 1),
+                effective_to=date(2027, 6, 30),
+                activation_state="VERIFIED_ACTIVE",
+                verified_by_id=USER_VP_ID,
+                verified_at=now,
+                raw_metadata={"seededFor": "SLA-2026-0118", "isDemoFixture": True},
+            )
+        )
+
+    existing_sla = db.execute(
+        select(ServiceSlaDefinition).where(
+            ServiceSlaDefinition.organization_id == ORG_A_ID,
+            ServiceSlaDefinition.contract_id == ctr_maint.id,
+            ServiceSlaDefinition.sla_code == "SLA-CNC-P1-RESP",
+            ServiceSlaDefinition.effective_from == date(2026, 1, 1),
+        )
+    ).scalar_one_or_none()
+    if existing_sla is None:
+        db.add(
+            ServiceSlaDefinition(
+                organization_id=ORG_A_ID,
+                contract_id=ctr_maint.id,
+                sla_code="SLA-CNC-P1-RESP",
+                metric_name="Critical CNC Breakdown Response Time",
+                metric_type="RESPONSE_TIME_HOURS",
+                severity_scope="P1_CRITICAL",
+                comparison_operator="LTE",
+                target_value=Decimal("4.0000"),
+                measurement_unit="HOURS",
+                measurement_window="PER_INCIDENT",
+                time_basis="CALENDAR_HOURS",
+                response_threshold_hours=Decimal("4.0000"),
+                resolution_threshold_hours=Decimal("12.0000"),
+                applicable_service_scope="5-Axis CNC machining centers across Detroit and Stuttgart plants",
+                exclusion_policy_ref="SLA-2026-0118 §8.4 Force Majeure & Customer Safety Lockout",
+                penalty_model="PCT_OF_PERIOD_FEE",
+                credit_rate_pct=Decimal("10.0000"),
+                currency="USD",
+                max_credit_cap_pct=Decimal("25.0000"),
+                grace_breaches_allowed=0,
+                effective_from=date(2026, 1, 1),
+                effective_to=date(2027, 6, 30),
+                activation_state="VERIFIED_ACTIVE",
+                verified_by_id=USER_VP_ID,
+                verified_at=now,
+                raw_metadata={"seededFor": "SLA-2026-0118", "isDemoFixture": True},
+            )
+        )
+
+    db.commit()
 
 
 def _seed_database_inner(db: Session) -> None:
@@ -679,4 +774,5 @@ if __name__ == "__main__":
         seed_database(session)
         print("Milestone 1 seed completed successfully.")
     finally:
+        clear_rls_context(session)
         session.close()

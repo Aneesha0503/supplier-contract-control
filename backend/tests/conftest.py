@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.database import clear_rls_context, create_db_engine, get_db, set_rls_bypass
+import app.models  # noqa: F401 - ensure all 40 ORM models register on Base.metadata
+from app.core.database import Base, clear_rls_context, create_db_engine, get_db
 from app.main import create_app
 from app.seed import DEV_SEED_PASSWORD, seed_database
 
@@ -18,47 +19,112 @@ TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
     "postgresql+psycopg://scc_app:scc_app_password@localhost:5432/supplier_contract_control_test",
 )
+TEST_ADMIN_DATABASE_URL = os.environ.get(
+    "TEST_ADMIN_DATABASE_URL",
+    "postgresql+psycopg://scc_test_migrator:scc_test_migrator_password@localhost:5432/supplier_contract_control_test",
+)
 
 
-@pytest.fixture(scope="session")
-def pg_engine():
-    env = {**os.environ, "DATABASE_URL": TEST_DATABASE_URL}
+def _assert_dedicated_test_database(url: str) -> None:
+    """Hard safety guard: refuse destructive test cleanup on any non-test database."""
+    db_name = url.rsplit("/", 1)[-1].split("?", 1)[0].lower()
+    assert "test" in db_name, (
+        f"Refusing to run destructive test fixture cleanup against non-test database '{db_name}'. "
+        "Set TEST_DATABASE_URL / TEST_ADMIN_DATABASE_URL to a dedicated '*_test' database."
+    )
+
+
+def _metadata_truncate_sql() -> str:
+    """Build TRUNCATE statement strictly scoped to SQLAlchemy Base.metadata tables."""
+    table_names = sorted(Base.metadata.tables.keys())
+    assert len(table_names) >= 22, "Expected SQLAlchemy Base.metadata tables to be registered."
+    quoted = ", ".join(f'public."{name}"' for name in table_names)
+    return f"TRUNCATE TABLE {quoted} CASCADE"
+
+
+def sync_test_runtime_privileges(admin_eng) -> None:
+    """Grant standard runtime CRUD to `scc_app` without loosening 0008 `contract_versions` locks."""
+    _assert_dedicated_test_database(str(admin_eng.url))
+    with admin_eng.begin() as conn:
+        rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+        conn.execute(text("GRANT USAGE ON SCHEMA public TO scc_app"))
+        conn.execute(text("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO scc_app"))
+        conn.execute(text("GRANT SELECT ON public.alembic_version TO scc_app"))
+
+        table_rows = conn.execute(
+            text(
+                "SELECT tablename FROM pg_tables "
+                "WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
+            )
+        ).fetchall()
+        for (tbl,) in table_rows:
+            if tbl == "contract_versions" and rev == "0008_cv_lifecycle_hardening":
+                conn.execute(
+                    text("REVOKE UPDATE, DELETE, TRUNCATE ON public.contract_versions FROM PUBLIC, scc_app")
+                )
+                conn.execute(text("GRANT SELECT, INSERT ON public.contract_versions TO scc_app"))
+            else:
+                conn.execute(text(f'GRANT SELECT, INSERT, UPDATE, DELETE ON public."{tbl}" TO scc_app'))
+
+
+def run_alembic_as_admin(*args: str, sync_privileges: bool = True) -> subprocess.CompletedProcess[str]:
+    """Execute Alembic DDL commands against the isolated test DB using TEST_ADMIN_DATABASE_URL."""
+    _assert_dedicated_test_database(TEST_ADMIN_DATABASE_URL)
+    env = {**os.environ, "DATABASE_URL": TEST_ADMIN_DATABASE_URL}
     alembic_exe = Path(sys.executable).parent / ("alembic.exe" if os.name == "nt" else "alembic")
-
-    # Reset schema cleanly and apply authoritative Alembic 0001 migration on real PostgreSQL
-    eng = create_db_engine(TEST_DATABASE_URL)
-    with eng.begin() as conn:
-        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
-
     res = subprocess.run(
-        [str(alembic_exe), "upgrade", "head"],
+        [str(alembic_exe), *args],
         cwd=str(BACKEND_DIR),
         env=env,
         capture_output=True,
         text=True,
         check=False,
     )
+    if res.returncode == 0 and sync_privileges and args and args[0] == "upgrade":
+        adm_eng = create_db_engine(TEST_ADMIN_DATABASE_URL)
+        try:
+            sync_test_runtime_privileges(adm_eng)
+        finally:
+            adm_eng.dispose()
+    return res
+
+
+@pytest.fixture(scope="session")
+def admin_pg_engine():
+    _assert_dedicated_test_database(TEST_ADMIN_DATABASE_URL)
+    eng = create_db_engine(TEST_ADMIN_DATABASE_URL)
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture(scope="session")
+def pg_engine(admin_pg_engine):
+    _assert_dedicated_test_database(TEST_DATABASE_URL)
+    _assert_dedicated_test_database(TEST_ADMIN_DATABASE_URL)
+
+    # Reset test schema cleanly using admin/migrator role and apply migrations (0001 -> head)
+    with admin_pg_engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
+
+    res = run_alembic_as_admin("upgrade", "head", sync_privileges=False)
     assert res.returncode == 0, f"Alembic upgrade failed:\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
+    sync_test_runtime_privileges(admin_pg_engine)
+
+    # Tests & application sessions run strictly as the unprivileged runtime role (scc_app)
+    eng = create_db_engine(TEST_DATABASE_URL)
     yield eng
     eng.dispose()
 
 
 @pytest.fixture()
-def db_session(pg_engine) -> Generator[Session, None, None]:
+def db_session(pg_engine, admin_pg_engine) -> Generator[Session, None, None]:
+    _assert_dedicated_test_database(TEST_DATABASE_URL)
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=pg_engine)
 
-    # Clean tables between tests (audit_logs is append-only via trigger, so TRUNCATE CASCADE resets test DB cleanly)
-    with pg_engine.begin() as conn:
+    # Clean strictly SQLAlchemy metadata tables between tests using admin role on isolated test DB
+    with admin_pg_engine.begin() as conn:
         conn.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
-        conn.execute(
-            text(
-                "TRUNCATE TABLE idempotency_keys, audit_logs, approval_workflows, recovery_claims, "
-                "evidence_items, assurance_cases, assurance_checks, assurance_runs, transactions, "
-                "documents, obligations, contract_versions, contracts, external_entity_mappings, "
-                "suppliers, organization_settings, login_attempts, revoked_tokens, users, plants, "
-                "legal_entities, organizations CASCADE"
-            )
-        )
+        conn.execute(text(_metadata_truncate_sql()))
 
     session = TestingSessionLocal()
     seed_database(session)

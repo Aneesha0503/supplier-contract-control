@@ -8,6 +8,7 @@ export type IntegrationCategory =
   | 'File & API'
 
 export type EnterpriseConnectorStatus =
+  | 'Connected'
   | 'Simulated — Connected'
   | 'Simulated — Degraded'
   | 'Simulated — Credential Expired'
@@ -29,7 +30,7 @@ export interface EnterpriseConnector {
   providerName: string
   category: IntegrationCategory
   domain: string
-  isSimulated: true
+  isSimulated: boolean
   status: EnterpriseConnectorStatus
   authMethod: AuthMethod
   permissionScope: string

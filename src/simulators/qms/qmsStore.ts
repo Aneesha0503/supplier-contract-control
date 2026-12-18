@@ -8,7 +8,11 @@
  * - SCC never directly mutates QMS records.
  */
 
-import { INITIAL_GOODS_RECEIPTS } from '@/mocks/manufacturingData'
+import {
+  INITIAL_CONTRACTS,
+  INITIAL_GOODS_RECEIPTS,
+  INITIAL_SUPPLIERS,
+} from '@/mocks/manufacturingData'
 import { n8nEventBus } from '@/integrations/n8nOrchestrationAdapter'
 
 const QMS_STORAGE_KEY = 'sim_qms_state_v1'
@@ -297,6 +301,137 @@ class QmsSimulatorStore {
     })
 
     return newNcr
+  }
+
+  recordInspectionLot(input: {
+    supplierId: string
+    poNumber: string
+    grnNumber: string
+    plant: string
+    materialSku: string
+    materialDescription: string
+    acceptedQty: number
+    rejectedQty: number
+    measuredSpec: string
+    requiredSpec: string
+    inspector: string
+    defectCategory?: QmsNcrRecord['defectCategory']
+    defectDetails?: string
+    estimatedScrapUsd?: number
+    issueCertificate?: boolean
+  }): { lot: QmsInspectionLot; ncr?: QmsNcrRecord; certificate?: QmsCertificate } {
+    const supplier = INITIAL_SUPPLIERS.find((s) => s.id === input.supplierId) ?? INITIAL_SUPPLIERS[0]
+    const contract =
+      INITIAL_CONTRACTS.find((c) => c.supplierId === supplier.id) ?? INITIAL_CONTRACTS[0]
+    const nowDate = new Date().toISOString().slice(0, 10)
+    const lotNumber = `LOT-2026-${4100 + this.state.inspectionLots.length}`
+    const inspectedQty = input.acceptedQty + input.rejectedQty
+    const hasReject = input.rejectedQty > 0
+    const ncrNumber = hasReject ? `NCR-QMS-2026-${500 + this.state.ncrs.length}` : undefined
+    const certNumber =
+      input.issueCertificate !== false
+        ? hasReject
+          ? ncrNumber!
+          : `QA-LOT-${202600 + this.state.certificates.length}`
+        : 'PENDING-MTC'
+
+    const lot: QmsInspectionLot = {
+      id: `qms-lot-${Date.now()}`,
+      lotNumber,
+      grnNumber: input.grnNumber.trim(),
+      poNumber: input.poNumber.trim(),
+      supplierId: supplier.id,
+      supplierName: supplier.legalName,
+      contractId: contract.id,
+      contractNumber: contract.contractNumber,
+      plant: input.plant,
+      materialSku: input.materialSku.trim(),
+      materialDescription: input.materialDescription.trim() || input.materialSku.trim(),
+      inspectedQty,
+      acceptedQty: input.acceptedQty,
+      rejectedQty: input.rejectedQty,
+      measuredSpec: input.measuredSpec.trim(),
+      requiredSpec: input.requiredSpec.trim(),
+      inspector: input.inspector.trim() || 'Dr. Stefan Weber',
+      inspectionDate: nowDate,
+      disposition: hasReject ? 'Inspection Failed' : 'Passed',
+      certificateRef: certNumber,
+    }
+
+    let createdNcr: QmsNcrRecord | undefined
+    if (hasReject && ncrNumber) {
+      createdNcr = {
+        id: `qms-ncr-${Date.now()}`,
+        ncrNumber,
+        lotNumber,
+        grnNumber: lot.grnNumber,
+        poNumber: lot.poNumber,
+        supplierId: supplier.id,
+        supplierName: supplier.legalName,
+        contractNumber: contract.contractNumber,
+        plant: lot.plant,
+        severity: input.rejectedQty >= 50 ? 'Critical' : 'High',
+        rejectedQty: input.rejectedQty,
+        estimatedScrapUsd: input.estimatedScrapUsd ?? 0,
+        defectCategory: input.defectCategory ?? 'Dimensional Drift',
+        defectDetails:
+          input.defectDetails?.trim() ||
+          `${input.rejectedQty} units rejected during incoming QMS inspection (${input.measuredSpec} vs ${input.requiredSpec}).`,
+        status: 'Open',
+        openedDate: nowDate,
+      }
+    }
+
+    let createdCert: QmsCertificate | undefined
+    if (input.issueCertificate !== false) {
+      createdCert = {
+        id: `qms-cert-${Date.now()}`,
+        certificateNumber: certNumber,
+        type: hasReject ? 'Spectrometry Lab Sheet' : 'CMM Dimensional Report',
+        supplierName: supplier.legalName,
+        poNumber: lot.poNumber,
+        grnNumber: lot.grnNumber,
+        issuedDate: nowDate,
+        verifiedStatus: hasReject ? 'Rejected' : 'Verified',
+        labFacility: lot.plant.includes('Stuttgart')
+          ? 'Stuttgart Metallurgy Lab'
+          : lot.plant.includes('Monterrey')
+            ? 'Monterrey NDT Center'
+            : 'Detroit Receiving QA Lab',
+      }
+    }
+
+    this.state = {
+      inspectionLots: [lot, ...this.state.inspectionLots],
+      ncrs: createdNcr ? [createdNcr, ...this.state.ncrs] : this.state.ncrs,
+      certificates: createdCert ? [createdCert, ...this.state.certificates] : this.state.certificates,
+    }
+    this.persist()
+
+    n8nEventBus.publishFromSource({
+      sourceKey: 'QMS',
+      eventType: hasReject ? 'Quality Inspection Failed' : 'Goods Receipt Recorded',
+      sourceSystem: 'ETQ Reliance QMS',
+      supplierId: supplier.id,
+      supplierName: supplier.legalName,
+      plant: lot.plant,
+      contractId: contract.id,
+      contractNumber: contract.contractNumber,
+      relatedRef: createdNcr ? createdNcr.ncrNumber : lotNumber,
+      processingStatus: hasReject ? 'Action Required' : 'Processed',
+      severity: hasReject ? 'High' : 'Low',
+      summary: `ApexQMS logged ${lotNumber} on ${lot.grnNumber} (${lot.poNumber}): ${input.acceptedQty} accepted, ${input.rejectedQty} rejected.${createdNcr ? ` Opened ${createdNcr.ncrNumber}.` : ''}`,
+      payloadPreview: {
+        lotNumber,
+        ncrNumber: createdNcr?.ncrNumber ?? 'None',
+        poNumber: lot.poNumber,
+        grnNumber: lot.grnNumber,
+        acceptedQty: input.acceptedQty,
+        rejectedQty: input.rejectedQty,
+      },
+    })
+
+    return { lot, ncr: createdNcr, certificate: createdCert }
   }
 
   updateNcrStatus(ncrId: string, status: QmsNcrRecord['status']): void {

@@ -150,7 +150,7 @@ export function DocumentsPage() {
     <div>
       <PageHeader
         title="Document Repository"
-        description="Controlled storage of executed contracts, amendments, quality certificates, GRNs, supplier invoices, and automated ingestion & field verification."
+        description="PostgreSQL-backed registry of executed contract metadata, quality certificates, and evidence digests, with planned OCR extraction roadmap visibility."
         actions={
           <Button
             size="sm"
@@ -160,7 +160,7 @@ export function DocumentsPage() {
             }}
           >
             <Upload className="h-3.5 w-3.5" />
-            Upload Document
+            Register Metadata
           </Button>
         }
       />
@@ -168,7 +168,7 @@ export function DocumentsPage() {
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'catalog' | 'ingestion')}>
         <TabsList>
           <TabsTrigger value="catalog">Document Catalog ({(data ?? []).length})</TabsTrigger>
-          <TabsTrigger value="ingestion">Ingestion & Processing Queue</TabsTrigger>
+          <TabsTrigger value="ingestion">Metadata Intake &amp; Extraction Status (Planned)</TabsTrigger>
         </TabsList>
 
         <TabsContent value="catalog">

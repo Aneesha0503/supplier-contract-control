@@ -1,25 +1,11 @@
 import * as React from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Controller, useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertTriangle, CheckCircle2, DollarSign, Edit3, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, DollarSign, ShieldCheck } from 'lucide-react'
 import { DataTable } from '@/components/shared/DataTable'
 import { FilterBar } from '@/components/shared/FilterBar'
 import { KpiCard } from '@/components/shared/KpiCard'
 import { StatusBadge } from '@/components/shared/StatusBadge'
-import { FormField } from '@/components/shared/FormField'
 import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
-import { useToast } from '@/components/shared/ToastProvider'
-import { Button } from '@/components/ui/button'
-import { Input, Textarea } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import {
   Select,
   SelectContent,
@@ -30,10 +16,6 @@ import {
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { rulesAndIntegrationsService } from '@/services/rulesAndIntegrationsService'
 import { formatCurrency, formatDateTime, formatNumber } from '@/domain/formatters'
-import {
-  updateComplianceRuleSchema,
-  type UpdateComplianceRuleValues,
-} from '../schemas/ruleSchema'
 import type {
   ComplianceRule,
   ComplianceRuleCategory,
@@ -41,36 +23,13 @@ import type {
 } from '@/types/extensions'
 
 export function ComplianceRulesTab() {
-  const { notify } = useToast()
   const [search, setSearch] = React.useState('')
   const [categoryFilter, setCategoryFilter] = React.useState<ComplianceRuleCategory | 'ALL'>('ALL')
-  const [editingRule, setEditingRule] = React.useState<ComplianceRule | null>(null)
 
   const { data, isLoading, error, refetch } = useAsyncData(
     (signal) => rulesAndIntegrationsService.getRulesAndHistory(signal).then((res) => res.data),
     []
   )
-
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<UpdateComplianceRuleValues>({
-    resolver: zodResolver(updateComplianceRuleSchema),
-  })
-
-  React.useEffect(() => {
-    if (editingRule) {
-      reset({
-        thresholdValue: editingRule.thresholdValue,
-        recoveryFormula: editingRule.recoveryFormula,
-        severityOnBreach: editingRule.severityOnBreach,
-        enabled: editingRule.enabled,
-      })
-    }
-  }, [editingRule, reset])
 
   const filteredRules = React.useMemo(() => {
     const list = data?.rules ?? []
@@ -84,29 +43,6 @@ export function ComplianceRulesTab() {
       return true
     })
   }, [data?.rules, search, categoryFilter])
-
-  const handleSaveRule = async (values: UpdateComplianceRuleValues) => {
-    if (!editingRule) return
-    try {
-      const res = await rulesAndIntegrationsService.updateRule({
-        id: editingRule.id,
-        ...values,
-      })
-      notify({
-        tone: 'success',
-        title: 'Compliance Rule Updated',
-        description: `${res.data.ruleCode} saved and logged to Audit Trail.`,
-      })
-      setEditingRule(null)
-      refetch()
-    } catch (err) {
-      notify({
-        tone: 'error',
-        title: 'Rule Update Failed',
-        description: err instanceof Error ? err.message : 'Unable to save rule.',
-      })
-    }
-  }
 
   const ruleColumns = React.useMemo<ColumnDef<ComplianceRule, unknown>[]>(
     () => [
@@ -150,19 +86,10 @@ export function ComplianceRulesTab() {
         ),
       },
       {
-        id: 'actions',
-        header: 'Configure',
+        id: 'governanceMode',
+        header: 'Governance',
         enableSorting: false,
-        cell: ({ row }) => (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setEditingRule(row.original)}
-          >
-            <Edit3 className="h-3.5 w-3.5" />
-            Edit
-          </Button>
-        ),
+        cell: () => <StatusBadge status="Executed Active" />,
       },
     ],
     []
@@ -279,13 +206,16 @@ export function ComplianceRulesTab() {
       </div>
 
       <div className="space-y-3">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">
-            Compliance Rules & Tolerance Registry
-          </h3>
-          <p className="text-xs text-slate-500">
-            Deterministic contractual verification policies governing automated variance detection and recovery calculations.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Compliance Rules & Tolerance Registry (Read-Only Deterministic Catalog)
+            </h3>
+            <p className="text-xs text-slate-500">
+              Live rule definitions returned by <code>GET /api/v1/assurance/rules</code>. Runtime rule-threshold editing via UI is planned for a future release.
+            </p>
+          </div>
+          <StatusBadge status="PLANNED_FUTURE" showDot={false} />
         </div>
 
         <DataTable
@@ -334,80 +264,6 @@ export function ComplianceRulesTab() {
         </div>
         <DataTable columns={executionColumns} data={executions} pageSize={8} />
       </div>
-
-      {/* Edit Rule Dialog */}
-      <Dialog open={!!editingRule} onOpenChange={(open) => !open && setEditingRule(null)}>
-        <DialogContent className="max-w-lg">
-          {editingRule && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Edit Rule — {editingRule.ruleCode}</DialogTitle>
-                <DialogDescription>
-                  {editingRule.name} ({editingRule.category})
-                </DialogDescription>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmit(handleSaveRule)} noValidate className="space-y-4">
-                <FormField
-                  label="Tolerance / Threshold Policy"
-                  htmlFor="thresholdValue"
-                  required
-                  error={errors.thresholdValue?.message}
-                >
-                  <Input id="thresholdValue" {...register('thresholdValue')} />
-                </FormField>
-
-                <FormField
-                  label="Recovery Calculation Formula"
-                  htmlFor="recoveryFormula"
-                  required
-                  error={errors.recoveryFormula?.message}
-                >
-                  <Textarea id="recoveryFormula" className="font-mono text-xs" {...register('recoveryFormula')} />
-                </FormField>
-
-                <FormField label="Severity on Breach" required error={errors.severityOnBreach?.message}>
-                  <Controller
-                    control={control}
-                    name="severityOnBreach"
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Critical">Critical</SelectItem>
-                          <SelectItem value="High">High</SelectItem>
-                          <SelectItem value="Medium">Medium</SelectItem>
-                          <SelectItem value="Low">Low</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </FormField>
-
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 text-blue-700"
-                    {...register('enabled')}
-                  />
-                  Rule enabled for automated verification runs
-                </label>
-
-                <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setEditingRule(null)}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Saving...' : 'Save Rule'}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

@@ -8,7 +8,11 @@ export type UserRole =
 
 export type PermissionAction =
   | 'supplier:create'
+  | 'supplier:update'
   | 'supplier:configure_monitoring'
+  | 'supplier:review_identity_candidates'
+  | 'supplier:verify_mapping'
+  | 'supplier:manage_integration_exceptions'
   | 'contract:create'
   | 'obligation:verify_activate'
   | 'investigation:run_on_demand'
@@ -27,6 +31,7 @@ export type PermissionAction =
   | 'mapping:resolve_quarantine'
   | 'org:manage'
   | 'platform:manage'
+  | 'service:manage_sla_waiver'
 
 export interface ActiveUserProfile {
   id: string
@@ -105,7 +110,11 @@ export const DEMO_USER_PROFILES: ActiveUserProfile[] = [
 export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
   VP_PROCUREMENT: [
     'supplier:create',
+    'supplier:update',
     'supplier:configure_monitoring',
+    'supplier:review_identity_candidates',
+    'supplier:verify_mapping',
+    'supplier:manage_integration_exceptions',
     'contract:create',
     'obligation:verify_activate',
     'investigation:run_on_demand',
@@ -119,10 +128,14 @@ export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
     'recovery:record_settlement',
     'rules:edit',
     'integrations:sync',
+    'service:manage_sla_waiver',
   ],
   PROCUREMENT_LEAD: [
     'supplier:create',
+    'supplier:update',
     'supplier:configure_monitoring',
+    'supplier:review_identity_candidates',
+    'supplier:manage_integration_exceptions',
     'contract:create',
     'obligation:verify_activate',
     'investigation:run_on_demand',
@@ -134,6 +147,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
     'mapping:resolve_quarantine',
   ],
   COMPLIANCE_AUDITOR: [
+    'supplier:review_identity_candidates',
+    'supplier:verify_mapping',
     'investigation:run_on_demand',
     'case:verify_evidence',
     'case:run_ai_investigation',
@@ -148,7 +163,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
   ],
   ORG_ADMIN: [
     'supplier:create',
+    'supplier:update',
     'supplier:configure_monitoring',
+    'supplier:review_identity_candidates',
+    'supplier:verify_mapping',
+    'supplier:manage_integration_exceptions',
     'contract:create',
     'integrations:configure',
     'integrations:sync',
@@ -160,7 +179,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
   ],
   PLATFORM_ADMIN: [
     'supplier:create',
+    'supplier:update',
     'supplier:configure_monitoring',
+    'supplier:review_identity_candidates',
+    'supplier:verify_mapping',
+    'supplier:manage_integration_exceptions',
     'contract:create',
     'obligation:verify_activate',
     'investigation:run_on_demand',
@@ -179,7 +202,22 @@ export const ROLE_PERMISSIONS: Record<UserRole, PermissionAction[]> = {
     'mapping:resolve_quarantine',
     'org:manage',
     'platform:manage',
+    'service:manage_sla_waiver',
   ],
+}
+
+/**
+ * Integration-first fallback restriction: manual supplier and contract creation
+ * are visible only to Organization Admin and authorized Procurement Lead users.
+ */
+export function canUseManualMasterFallback(
+  role: UserRole,
+  canFn: (action: PermissionAction) => boolean,
+  entity: 'supplier' | 'contract'
+): boolean {
+  const requiredAction: PermissionAction =
+    entity === 'supplier' ? 'supplier:create' : 'contract:create'
+  return (role === 'ORG_ADMIN' || role === 'PROCUREMENT_LEAD') && canFn(requiredAction)
 }
 
 export function hasPermission(role: UserRole, action: PermissionAction): boolean {

@@ -5,12 +5,13 @@ import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
-  Cpu,
   DollarSign,
   FileText,
+  Info,
   Play,
   Scale,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { usePlantScope } from '@/components/layout/AppShell'
@@ -48,7 +49,6 @@ export function ContractDetailPage() {
   const { openOnDemandInvestigation } = usePlantScope()
   const { user, can } = useAuthRole()
   const { notify } = useToast()
-  const [extracting, setExtracting] = React.useState(false)
   const [verifyTarget, setVerifyTarget] = React.useState<ContractObligation | null>(null)
   const [verifyingObl, setVerifyingObl] = React.useState(false)
 
@@ -77,29 +77,6 @@ export function ContractDetailPage() {
       })
     } finally {
       setVerifyingObl(false)
-    }
-  }
-
-  const handleRunClauseExtraction = async () => {
-    setExtracting(true)
-    try {
-      const res = await contractService.triggerClauseExtraction(contractId)
-      notify({
-        tone: 'success',
-        title: 'Clause Extraction Queued',
-        description: `FastAPI job ${res.data.jobId} started for this contract.`,
-      })
-    } catch (err) {
-      notify({
-        tone: 'error',
-        title: 'FastAPI Backend Required',
-        description:
-          err instanceof Error
-            ? err.message
-            : 'Configure and connect the FastAPI backend in Settings to run automated extraction.',
-      })
-    } finally {
-      setExtracting(false)
     }
   }
 
@@ -313,62 +290,93 @@ export function ContractDetailPage() {
       {
         accessorKey: 'versionNumber',
         header: 'Version / Code',
-        cell: ({ row }) => (
-          <div className="font-mono text-xs whitespace-nowrap">
-            <div className="font-semibold text-blue-700">{row.original.versionNumber}</div>
-            <div className="text-[11px] text-slate-500">{row.original.amendmentCode}</div>
-          </div>
-        ),
+        cell: ({ row }) => {
+          const verLabel = row.original.versionNumber || row.original.version || '—'
+          return (
+            <div className="font-mono text-xs whitespace-nowrap">
+              <div className="font-semibold text-blue-700">{verLabel}</div>
+              <div className="text-[11px] text-slate-500">{row.original.amendmentCode || '—'}</div>
+            </div>
+          )
+        },
       },
       {
         accessorKey: 'title',
         header: 'Amendment & Commercial Summary',
-        cell: ({ row }) => (
-          <div className="min-w-[260px]">
-            <div className="font-medium text-slate-900">{row.original.title}</div>
-            <div className="mt-0.5 text-xs text-slate-500">{row.original.changeSummary}</div>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {row.original.modifiedClauses.map((clause) => (
-                <span
-                  key={clause}
-                  className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-600"
-                >
-                  {clause}
-                </span>
-              ))}
+        cell: ({ row }) => {
+          const summaryText = row.original.changeSummary || row.original.summary || '—'
+          const clauses = Array.isArray(row.original.modifiedClauses)
+            ? row.original.modifiedClauses
+            : []
+          return (
+            <div className="min-w-[260px]">
+              <div className="font-medium text-slate-900">{row.original.title || '—'}</div>
+              <div className="mt-0.5 text-xs text-slate-500">{summaryText}</div>
+              {clauses.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {clauses.map((clause) => (
+                    <span
+                      key={clause}
+                      className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-600"
+                    >
+                      {clause}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        ),
+          )
+        },
       },
       {
         accessorKey: 'commercialDeltaUsd',
         header: 'Commercial Impact',
-        cell: ({ row }) => (
-          <span className="font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-            {row.original.commercialDeltaUsd > 0
-              ? `+${formatCurrency(row.original.commercialDeltaUsd, true)}`
-              : 'Terms Only ($0)'}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const delta = row.original.commercialDeltaUsd
+          if (delta === null || delta === undefined || Number.isNaN(delta)) {
+            return <span className="text-xs text-slate-400">Unavailable</span>
+          }
+          if (delta > 0) {
+            return (
+              <span className="font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                +{formatCurrency(delta, true)}
+              </span>
+            )
+          }
+          if (delta < 0) {
+            return (
+              <span className="font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                {formatCurrency(delta, true)}
+              </span>
+            )
+          }
+          return (
+            <span className="font-medium text-slate-600 tabular-nums whitespace-nowrap">
+              Terms Only ($0)
+            </span>
+          )
+        },
       },
       {
         accessorKey: 'effectiveDate',
         header: 'Effective Date',
         cell: ({ row }) => (
           <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">
-            {formatDate(row.original.effectiveDate)}
+            {row.original.effectiveDate ? formatDate(row.original.effectiveDate) : '—'}
           </span>
         ),
       },
       {
         accessorKey: 'legalApprover',
         header: 'Legal Sign-Off',
-        cell: ({ row }) => <span className="text-xs text-slate-700">{row.original.legalApprover}</span>,
+        cell: ({ row }) => (
+          <span className="text-xs text-slate-700">{row.original.legalApprover || '—'}</span>
+        ),
       },
       {
         accessorKey: 'status',
         header: 'Status',
-        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+        cell: ({ row }) => <StatusBadge status={row.original.status || 'Executed'} />,
       },
     ],
     []
@@ -453,6 +461,23 @@ export function ContractDetailPage() {
         actions={
           <>
             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const params = new URLSearchParams({
+                  prompt: `Verify active obligations, price schedules, and exposure under contract ${contract.contractNumber} (${contract.supplierName}).`,
+                  agent: 'obligation',
+                  entityType: 'contract',
+                  entityId: contract.id,
+                  title: `Ask SCC: ${contract.contractNumber}`,
+                })
+                navigate(`/ai-assistant?${params.toString()}`)
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-blue-700" />
+              Ask SCC
+            </Button>
+            <Button
               size="sm"
               onClick={() =>
                 openOnDemandInvestigation({
@@ -462,16 +487,7 @@ export function ContractDetailPage() {
               }
             >
               <Play className="h-3.5 w-3.5" />
-              On-Demand Check
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRunClauseExtraction}
-              disabled={extracting}
-            >
-              <Cpu className="h-3.5 w-3.5" />
-              {extracting ? 'Requesting...' : 'Run FastAPI Extraction'}
+              Run Evaluation
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/assurance-cases')}>
               <Scale className="h-3.5 w-3.5" />
@@ -609,31 +625,51 @@ export function ContractDetailPage() {
         </TabsContent>
 
         <TabsContent value="amendments">
+          <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+                <span>Contract Version Snapshots & Amendment Timeline</span>
+                <StatusBadge status="PLANNED_FUTURE" showDot={false} />
+              </div>
+              <p className="mt-0.5 text-slate-600">
+                Persisted baseline version rows are displayed below. Immutable commercial term snapshots, side-by-side diffs, future-scheduled effective windows, and point-in-time AssuranceRun lineage are scheduled in the upcoming contract versioning release (Migration 0007).
+              </p>
+            </div>
+          </div>
           <DataTable
             columns={amendmentColumns}
             data={amendments}
-            emptyTitle="No contract amendments logged"
-            emptyDescription="Executed contract addenda, price schedule amendments, and draft legal revisions appear here."
+            emptyTitle="No contract version rows stored"
+            emptyDescription="Executed contract addenda and baseline versions will populate here."
           />
         </TabsContent>
 
         <TabsContent value="documents">
           <Card className="mb-4">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-blue-700" />
-                Controlled Contract & Evidence Artifacts
-              </CardTitle>
-              <CardDescription>
-                Executed agreements, amendments, lab reports, and assurance evidence packs indexed for {contract.contractNumber}.
-              </CardDescription>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-blue-700" />
+                    Controlled Contract & Evidence Artifacts
+                  </CardTitle>
+                  <CardDescription>
+                    Metadata documents linked to {contract.contractNumber} via PostgreSQL <code>/api/v1/documents</code>.
+                  </CardDescription>
+                </div>
+                <StatusBadge status="PLANNED_FUTURE" showDot={false} />
+              </div>
             </CardHeader>
+            <CardContent className="pt-0 text-xs text-slate-600">
+              <strong>Automated PDF/OCR Clause Extraction (Planned):</strong> Binary file ingestion and asynchronous AI clause extraction are not yet connected on the backend. Use the Obligations tab human verification gate (<code>Verify &amp; Activate</code>) for persisted contract obligations.
+            </CardContent>
           </Card>
           <DataTable
             columns={documentColumns}
             data={documents}
             emptyTitle="No indexed documents for this contract"
-            emptyDescription="Upload executed PDFs or ERP evidence packs in the Document Repository."
+            emptyDescription="Register executed contract metadata in the Document Repository."
           />
         </TabsContent>
       </Tabs>

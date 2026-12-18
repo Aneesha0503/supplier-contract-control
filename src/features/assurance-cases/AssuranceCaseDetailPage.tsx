@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertOctagon,
   CalendarClock,
@@ -10,6 +10,7 @@ import {
   FileText,
   Scale,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { KpiCard } from '@/components/shared/KpiCard'
@@ -46,6 +47,7 @@ import type { CaseTimelineStage } from '@/types/extensions'
 export function AssuranceCaseDetailPage() {
   const { caseId = '' } = useParams()
   const { user, can } = useAuthRole()
+  const navigate = useNavigate()
   const { notify } = useToast()
   const [activeTab, setActiveTab] = React.useState('timeline')
   const [activeStageModal, setActiveStageModal] = React.useState<CaseTimelineStage | null>(null)
@@ -58,13 +60,21 @@ export function AssuranceCaseDetailPage() {
 
   const { data, isLoading, error, refetch } = useAsyncData(
     async (signal) => {
-      const [detailRes, aiRes] = await Promise.all([
+      const [detailRes, aiReport] = await Promise.all([
         assuranceService.getCaseDetail(caseId, signal),
-        assuranceEngineService.getAiInvestigation(caseId, signal),
+        assuranceEngineService
+          .getAiInvestigation(caseId, signal)
+          .then((res) => res.data)
+          .catch((err) => {
+            if (err && typeof err === 'object' && 'status' in err && err.status === 404) {
+              return null
+            }
+            throw err
+          }),
       ])
       return {
         ...detailRes.data,
-        aiReport: aiRes.data,
+        aiReport,
       }
     },
     [caseId]
@@ -205,9 +215,28 @@ export function AssuranceCaseDetailPage() {
           </div>
         }
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link to={`/contracts/${assuranceCase.contractId}`}>Open Governing Contract</Link>
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const params = new URLSearchParams({
+                  prompt: `Review Assurance Case ${assuranceCase.caseNumber} (${assuranceCase.title}), supporting evidence, and recovery posture for ${assuranceCase.supplierName}.`,
+                  agent: 'recovery-case',
+                  entityType: 'case',
+                  entityId: assuranceCase.id,
+                  title: `Ask SCC: ${assuranceCase.caseNumber}`,
+                })
+                navigate(`/ai-assistant?${params.toString()}`)
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-blue-700" />
+              Ask SCC
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to={`/contracts/${assuranceCase.contractId}`}>Open Governing Contract</Link>
+            </Button>
+          </>
         }
       />
 

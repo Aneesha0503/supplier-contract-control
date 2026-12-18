@@ -1,0 +1,766 @@
+{
+  "fixtureVersion": "1.0",
+  "description": "Deterministic Task 2D.2a Services Assurance integration fixture scenarios covering all 12 required scenarios.",
+  "scenarios": {
+    "services_happy_path": [
+      {
+        "externalEventId": "SVC-EVT-HP-001",
+        "sourceEntityType": "SUPPLIER_REF",
+        "externalRecordId": "MX-VEND-8821",
+        "externalVersion": "v1",
+        "eventType": "SUPPLIER_SYNCED",
+        "sourceOccurredAt": "2026-12-01T08:00:00Z",
+        "rawPayload": {
+          "externalVendorId": "MX-VEND-8821",
+          "supplierCode": "SUP-1002",
+          "legalName": "Precision Robotics & CNC Maintenance Ltd.",
+          "businessUnit": "Global Maintenance"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-002",
+        "sourceEntityType": "MASTER_MAPPING",
+        "externalRecordId": "SLA-CNC-2026",
+        "externalVersion": "v1",
+        "eventType": "CONTRACT_REF_SYNCED",
+        "sourceOccurredAt": "2026-12-01T08:01:00Z",
+        "rawPayload": {
+          "entityType": "CONTRACT",
+          "externalEntityId": "SLA-CNC-2026",
+          "contractNumber": "SLA-2026-0118"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-003",
+        "sourceEntityType": "MASTER_MAPPING",
+        "externalRecordId": "MX-ACT-CNC-PM",
+        "externalVersion": "v1",
+        "eventType": "SERVICE_CODE_SYNCED",
+        "sourceOccurredAt": "2026-12-01T08:02:00Z",
+        "rawPayload": {
+          "entityType": "SERVICE_CODE",
+          "externalEntityId": "MX-ACT-CNC-PM",
+          "internalServiceCode": "SVC-CNC-MAINT"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-004",
+        "sourceEntityType": "SERVICE_RATE_CARD",
+        "externalRecordId": "MX-RC-CNC-APPR-2026",
+        "externalVersion": "v1",
+        "eventType": "RATE_CARD_SYNCED",
+        "sourceOccurredAt": "2026-12-01T08:05:00Z",
+        "rawPayload": {
+          "externalContractId": "SLA-CNC-2026",
+          "rateCardCode": "RC-CNC-CALIB-VISIT",
+          "serviceCode": "SVC-CNC-CALIB",
+          "serviceCategory": "EQUIPMENT_MAINTENANCE",
+          "description": "5-Axis CNC Laser Calibration Per Visit",
+          "pricingModel": "PER_VISIT",
+          "billingUnit": "VISIT",
+          "currency": "USD",
+          "contractedRate": "1250.0000",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "activationState": "VERIFIED_ACTIVE"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-005",
+        "sourceEntityType": "SERVICE_SLA_DEFINITION",
+        "externalRecordId": "MX-SLA-PM-COMP-2026",
+        "externalVersion": "v1",
+        "eventType": "SLA_DEFINITION_SYNCED",
+        "sourceOccurredAt": "2026-12-01T08:06:00Z",
+        "rawPayload": {
+          "externalContractId": "SLA-CNC-2026",
+          "slaCode": "SLA-CNC-PM-COMP",
+          "metricName": "Monthly Preventive Maintenance Completion Rate",
+          "metricType": "PM_COMPLETION_PCT",
+          "severityScope": "ALL",
+          "comparisonOperator": "GTE",
+          "targetValue": "98.0000",
+          "measurementUnit": "PCT",
+          "measurementWindow": "MONTHLY",
+          "timeBasis": "CALENDAR_HOURS",
+          "penaltyModel": "PCT_OF_PERIOD_FEE",
+          "creditRatePct": "5.0000",
+          "currency": "USD",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "activationState": "VERIFIED_ACTIVE"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-006",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5001",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_COMPLETED",
+        "sourceOccurredAt": "2026-12-05T14:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5001",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "externalServiceCode": "MX-ACT-CNC-PM",
+          "serviceCategory": "EQUIPMENT_MAINTENANCE",
+          "workOrderType": "PREVENTIVE",
+          "billingModel": "TIME_AND_MATERIALS",
+          "priority": "P3_MEDIUM",
+          "assetTag": "CNC-5AX-DET-04",
+          "serviceLocation": "Detroit Powertrain Plant — Bay 4",
+          "serviceScope": "Quarterly 5-axis spindle alignment and lubricant flush",
+          "scheduledStartAt": "2026-12-05T08:00:00Z",
+          "scheduledEndAt": "2026-12-05T16:00:00Z",
+          "actualStartAt": "2026-12-05T08:15:00Z",
+          "actualCompletedAt": "2026-12-05T13:45:00Z",
+          "currency": "USD",
+          "estimatedAmount": "1650.0000",
+          "workOrderStatus": "COMPLETED"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-007",
+        "sourceEntityType": "SERVICE_ENTRY_SHEET",
+        "externalRecordId": "SAP-SES-10005001",
+        "externalVersion": "v1",
+        "eventType": "SES_ACCEPTED",
+        "sourceOccurredAt": "2026-12-06T10:00:00Z",
+        "rawPayload": {
+          "sesNumber": "SES-2026-5001",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "workOrderNumber": "WO-2026-5001",
+          "servicePeriodStart": "2026-12-05",
+          "servicePeriodEnd": "2026-12-05",
+          "submittedAt": "2026-12-05T15:00:00Z",
+          "acceptanceStatus": "ACCEPTED",
+          "acceptedByName": "Marcus Vance (Plant Engineer)",
+          "acceptedAt": "2026-12-06T09:30:00Z",
+          "currency": "USD",
+          "sourceSubmittedAmount": "1650.0000",
+          "sourceAcceptedAmount": "1650.0000",
+          "sourceRejectedAmount": "0.0000",
+          "sourcePendingAmount": "0.0000",
+          "lines": [
+            {
+              "lineNumber": 10,
+              "serviceCode": "SVC-CNC-MAINT",
+              "rateCardCode": "RC-CNC-TECH-STD",
+              "roleOrSkillTier": "SENIOR_CNC_TECHNICIAN",
+              "description": "Senior CNC Technician — PM Spindle Alignment",
+              "sourceUom": "HRS",
+              "submittedQty": "10.0000",
+              "acceptedQty": "10.0000",
+              "rejectedQty": "0.0000",
+              "pendingQty": "0.0000",
+              "sourceUnitRate": "165.0000",
+              "sourceLineAmount": "1650.0000"
+            }
+          ]
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-008",
+        "sourceEntityType": "SUPPLIER_INVOICE",
+        "externalRecordId": "AP-SINV-2026-5001",
+        "externalVersion": "v1",
+        "eventType": "INVOICE_POSTED",
+        "sourceOccurredAt": "2026-12-07T09:00:00Z",
+        "rawPayload": {
+          "invoiceNumber": "SINV-2026-5001",
+          "documentType": "INVOICE",
+          "invoiceDomain": "SERVICE",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "workOrderNumber": "WO-2026-5001",
+          "sesNumber": "SES-2026-5001",
+          "servicePeriodStart": "2026-12-05",
+          "servicePeriodEnd": "2026-12-05",
+          "invoiceDate": "2026-12-07",
+          "dueDate": "2027-01-06",
+          "currency": "USD",
+          "sourceSubtotalAmount": "1650.0000",
+          "sourceTaxAmount": "0.0000",
+          "sourceTotalAmount": "1650.0000",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "chargeType": "SERVICE",
+              "sesLineNumber": 10,
+              "rateCardCode": "RC-CNC-TECH-STD",
+              "description": "CNC PM Spindle Alignment (10 HR)",
+              "uom": "HR",
+              "billedQty": "10.0000",
+              "billedUnitPrice": "165.0000",
+              "sourceLineSubtotal": "1650.0000",
+              "sourceTaxAmount": "0.0000",
+              "sourceLineTotal": "1650.0000"
+            }
+          ]
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-HP-009",
+        "sourceEntityType": "PAYMENT_REFERENCE",
+        "externalRecordId": "PAY-SINV-5001",
+        "externalVersion": "v1",
+        "eventType": "PAYMENT_POSTED",
+        "sourceOccurredAt": "2026-12-10T12:00:00Z",
+        "rawPayload": {
+          "paymentRef": "ACH-SVC-5001",
+          "externalVendorId": "MX-VEND-8821",
+          "invoiceExternalId": "AP-SINV-2026-5001",
+          "paymentDate": "2026-12-10",
+          "currency": "USD",
+          "paidAmount": "1650.0000",
+          "paymentMethod": "ACH",
+          "paymentStatus": "PAID"
+        }
+      }
+    ],
+    "services_partial_delivery_acceptance": [
+      {
+        "externalEventId": "SVC-EVT-PA-001",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5002",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_UPDATED",
+        "sourceOccurredAt": "2026-12-08T10:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5002",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "serviceCode": "SVC-CNC-MAINT",
+          "workOrderType": "CORRECTIVE",
+          "billingModel": "TIME_AND_MATERIALS",
+          "priority": "P2_HIGH",
+          "assetTag": "CNC-5AX-DET-07",
+          "serviceScope": "Multi-day servo drive rebuild",
+          "currency": "USD",
+          "workOrderStatus": "PARTIALLY_COMPLETED"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-PA-002",
+        "sourceEntityType": "SERVICE_ENTRY_SHEET",
+        "externalRecordId": "SAP-SES-10005002",
+        "externalVersion": "v1",
+        "eventType": "SES_PARTIALLY_ACCEPTED",
+        "sourceOccurredAt": "2026-12-09T11:00:00Z",
+        "rawPayload": {
+          "sesNumber": "SES-2026-5002",
+          "externalVendorId": "MX-VEND-8821",
+          "workOrderNumber": "WO-2026-5002",
+          "servicePeriodStart": "2026-12-08",
+          "servicePeriodEnd": "2026-12-09",
+          "acceptanceStatus": "PARTIALLY_ACCEPTED",
+          "currency": "USD",
+          "sourceSubmittedAmount": "3300.0000",
+          "sourceAcceptedAmount": "1980.0000",
+          "sourceRejectedAmount": "330.0000",
+          "sourcePendingAmount": "990.0000",
+          "lines": [
+            {
+              "lineNumber": 10,
+              "serviceCode": "SVC-CNC-MAINT",
+              "description": "Servo drive diagnostics and replacement",
+              "uom": "HR",
+              "submittedQty": "20.0000",
+              "acceptedQty": "12.0000",
+              "rejectedQty": "2.0000",
+              "pendingQty": "6.0000",
+              "sourceUnitRate": "165.0000",
+              "sourceLineAmount": "3300.0000"
+            }
+          ]
+        }
+      }
+    ],
+    "services_rejected_delivery": [
+      {
+        "externalEventId": "SVC-EVT-REJ-001",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5003",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_COMPLETED",
+        "sourceOccurredAt": "2026-12-08T12:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5003",
+          "externalVendorId": "MX-VEND-8821",
+          "serviceCode": "SVC-CNC-CALIB",
+          "workOrderType": "CORRECTIVE",
+          "billingModel": "UNIT_RATE",
+          "serviceScope": "Laser interferometry calibration check",
+          "currency": "USD",
+          "workOrderStatus": "REJECTED"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-REJ-002",
+        "sourceEntityType": "SERVICE_ENTRY_SHEET",
+        "externalRecordId": "SAP-SES-10005003",
+        "externalVersion": "v1",
+        "eventType": "SES_REJECTED",
+        "sourceOccurredAt": "2026-12-08T16:00:00Z",
+        "rawPayload": {
+          "sesNumber": "SES-2026-5003",
+          "externalVendorId": "MX-VEND-8821",
+          "workOrderNumber": "WO-2026-5003",
+          "servicePeriodStart": "2026-12-08",
+          "servicePeriodEnd": "2026-12-08",
+          "acceptanceStatus": "REJECTED",
+          "rejectionReason": "Calibration runout exceeded 0.005mm tolerance; rework required.",
+          "currency": "USD",
+          "sourceSubmittedAmount": "1250.0000",
+          "sourceAcceptedAmount": "0.0000",
+          "sourceRejectedAmount": "1250.0000",
+          "sourcePendingAmount": "0.0000",
+          "lines": [
+            {
+              "lineNumber": 10,
+              "serviceCode": "SVC-CNC-CALIB",
+              "description": "Laser calibration visit",
+              "uom": "VISIT",
+              "submittedQty": "1.0000",
+              "acceptedQty": "0.0000",
+              "rejectedQty": "1.0000",
+              "pendingQty": "0.0000",
+              "sourceUnitRate": "1250.0000",
+              "sourceLineAmount": "1250.0000"
+            }
+          ]
+        }
+      }
+    ],
+    "services_missing_or_late_contract": [
+      {
+        "externalEventId": "SVC-EVT-MC-001",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5004",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_CREATED",
+        "sourceOccurredAt": "2026-12-09T08:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5004",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "UNMAPPED-LATE-CTR-99",
+          "serviceCode": "SVC-CNC-MAINT",
+          "serviceScope": "Work order referencing late-arriving contract mapping",
+          "currency": "USD",
+          "workOrderStatus": "SCHEDULED"
+        }
+      }
+    ],
+    "services_unmapped_supplier_or_service_code": [
+      {
+        "externalEventId": "SVC-EVT-US-001",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5005",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_CREATED",
+        "sourceOccurredAt": "2026-12-09T09:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5005",
+          "externalVendorId": "UNKNOWN-VENDOR-777",
+          "serviceCode": "SVC-CNC-MAINT",
+          "serviceScope": "Work order from unmapped supplier",
+          "currency": "USD",
+          "workOrderStatus": "SCHEDULED"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-US-002",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5006",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_CREATED",
+        "sourceOccurredAt": "2026-12-09T09:05:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5006",
+          "externalVendorId": "MX-VEND-8821",
+          "externalServiceCode": "UNMAPPED-SVC-XYZ",
+          "serviceScope": "Work order with unmapped external service code",
+          "currency": "USD",
+          "workOrderStatus": "SCHEDULED"
+        }
+      }
+    ],
+    "services_sla_incident": [
+      {
+        "externalEventId": "SVC-EVT-INC-001",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5007",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_CREATED",
+        "sourceOccurredAt": "2026-12-10T02:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5007",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "serviceCode": "SVC-CNC-MAINT",
+          "workOrderType": "EMERGENCY",
+          "billingModel": "TIME_AND_MATERIALS",
+          "priority": "P1_CRITICAL",
+          "assetTag": "CNC-5AX-DET-01",
+          "serviceScope": "Emergency P1 spindle bearing seizure",
+          "currency": "USD",
+          "workOrderStatus": "COMPLETED"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-INC-002",
+        "sourceEntityType": "SERVICE_INCIDENT",
+        "externalRecordId": "SNOW-INC-90041",
+        "externalVersion": "v1",
+        "eventType": "INCIDENT_RESOLVED",
+        "sourceOccurredAt": "2026-12-10T14:30:00Z",
+        "rawPayload": {
+          "incidentNumber": "INC-2026-90041",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "workOrderNumber": "WO-2026-5007",
+          "incidentCategory": "EQUIPMENT_BREAKDOWN",
+          "assetTag": "CNC-5AX-DET-01",
+          "serviceLocation": "Detroit Powertrain Plant — Line A",
+          "severity": "P1_CRITICAL",
+          "openedAt": "2026-12-10T02:00:00Z",
+          "acknowledgedAt": "2026-12-10T02:45:00Z",
+          "respondedAt": "2026-12-10T08:30:00Z",
+          "resolvedAt": "2026-12-10T14:00:00Z",
+          "closedAt": "2026-12-10T14:30:00Z",
+          "downtimeMinutes": "720.0000",
+          "excusedDowntimeMinutes": "30.0000",
+          "faultAttribution": "SUPPLIER_ATTRIBUTABLE",
+          "incidentStatus": "CLOSED",
+          "rootCauseSummary": "Delayed dispatch of replacement bearing technician (6.5h response)."
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-INC-003",
+        "sourceEntityType": "SERVICE_SLA_MEASUREMENT",
+        "externalRecordId": "SNOW-SLAM-90041",
+        "externalVersion": "v1",
+        "eventType": "SLA_MEASUREMENT_RECORDED",
+        "sourceOccurredAt": "2026-12-10T15:00:00Z",
+        "rawPayload": {
+          "measurementCode": "SLAM-2026-90041",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "slaCode": "SLA-CNC-P1-RESP",
+          "workOrderNumber": "WO-2026-5007",
+          "incidentNumber": "INC-2026-90041",
+          "periodStart": "2026-12-10",
+          "periodEnd": "2026-12-10",
+          "measuredValue": "6.5000",
+          "measurementUnit": "HOURS",
+          "measurementBasis": "CALENDAR_HOURS",
+          "sampleSize": 1,
+          "sourceReportedResult": "BREACHED",
+          "verificationStatus": "UNVERIFIED"
+        }
+      }
+    ],
+    "services_timesheet_submission_approval": [
+      {
+        "externalEventId": "SVC-EVT-TS-001",
+        "sourceEntityType": "SERVICE_TIMESHEET",
+        "externalRecordId": "FG-TS-88101",
+        "externalVersion": "v1",
+        "eventType": "TIMESHEET_SUBMITTED",
+        "sourceOccurredAt": "2026-12-05T17:00:00Z",
+        "rawPayload": {
+          "timesheetRef": "TS-2026-88101",
+          "externalVendorId": "MX-VEND-8821",
+          "workOrderNumber": "WO-2026-5001",
+          "sesNumber": "SES-2026-5001",
+          "sesLineNumber": 10,
+          "rateCardCode": "RC-CNC-TECH-STD",
+          "workerExternalId": "WRK-EXT-4410",
+          "workerRoleTier": "SENIOR_CNC_TECHNICIAN",
+          "workDate": "2026-12-05",
+          "billingUnit": "HR",
+          "regularHours": "8.0000",
+          "overtimeHours": "2.0000",
+          "holidayHours": "0.0000",
+          "submittedHours": "10.0000",
+          "approvedHours": "0.0000",
+          "approvalStatus": "SUBMITTED",
+          "attendanceEvidenceVerified": true
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-TS-002",
+        "sourceEntityType": "SERVICE_TIMESHEET",
+        "externalRecordId": "FG-TS-88101",
+        "externalVersion": "v2",
+        "eventType": "TIMESHEET_APPROVED",
+        "sourceOccurredAt": "2026-12-06T09:00:00Z",
+        "rawPayload": {
+          "timesheetRef": "TS-2026-88101",
+          "externalVendorId": "MX-VEND-8821",
+          "workOrderNumber": "WO-2026-5001",
+          "sesNumber": "SES-2026-5001",
+          "sesLineNumber": 10,
+          "rateCardCode": "RC-CNC-TECH-STD",
+          "workerExternalId": "WRK-EXT-4410",
+          "workerRoleTier": "SENIOR_CNC_TECHNICIAN",
+          "workDate": "2026-12-05",
+          "billingUnit": "HR",
+          "regularHours": "8.0000",
+          "overtimeHours": "2.0000",
+          "holidayHours": "0.0000",
+          "submittedHours": "10.0000",
+          "approvedHours": "10.0000",
+          "approvalStatus": "APPROVED",
+          "approvedByName": "Marcus Vance",
+          "approvedAt": "2026-12-06T09:00:00Z",
+          "attendanceEvidenceVerified": true
+        }
+      }
+    ],
+    "services_milestone_submission_acceptance": [
+      {
+        "externalEventId": "SVC-EVT-MS-001",
+        "sourceEntityType": "SERVICE_MILESTONE",
+        "externalRecordId": "PS-MS-SAT-01",
+        "externalVersion": "v1",
+        "eventType": "MILESTONE_SUBMITTED",
+        "sourceOccurredAt": "2026-12-11T10:00:00Z",
+        "rawPayload": {
+          "milestoneCode": "MS-CNC-SAT-01",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "workOrderNumber": "WO-2026-5001",
+          "title": "Site Acceptance Test (SAT) Sign-Off",
+          "description": "Full 24-hour production stability run with zero axis drift.",
+          "sequenceOrder": 1,
+          "plannedDueDate": "2026-12-15",
+          "actualDeliveredDate": "2026-12-11",
+          "submittedAt": "2026-12-11T10:00:00Z",
+          "weightPct": "40.0000",
+          "currency": "USD",
+          "plannedAmount": "24000.0000",
+          "milestoneStatus": "SUBMITTED",
+          "acceptanceStatus": "PENDING"
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-MS-002",
+        "sourceEntityType": "SERVICE_MILESTONE",
+        "externalRecordId": "PS-MS-SAT-01",
+        "externalVersion": "v2",
+        "eventType": "MILESTONE_ACCEPTED",
+        "sourceOccurredAt": "2026-12-12T15:00:00Z",
+        "rawPayload": {
+          "milestoneCode": "MS-CNC-SAT-01",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "workOrderNumber": "WO-2026-5001",
+          "title": "Site Acceptance Test (SAT) Sign-Off",
+          "sequenceOrder": 1,
+          "plannedDueDate": "2026-12-15",
+          "actualDeliveredDate": "2026-12-11",
+          "submittedAt": "2026-12-11T10:00:00Z",
+          "weightPct": "40.0000",
+          "currency": "USD",
+          "plannedAmount": "24000.0000",
+          "milestoneStatus": "ACCEPTED",
+          "acceptanceStatus": "ACCEPTED",
+          "acceptedByName": "Catherine Alvarez",
+          "acceptedAt": "2026-12-12T15:00:00Z"
+        }
+      }
+    ],
+    "services_duplicate_replay": [
+      {
+        "externalEventId": "SVC-EVT-HP-006",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5001",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_COMPLETED",
+        "sourceOccurredAt": "2026-12-05T14:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5001",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "externalServiceCode": "MX-ACT-CNC-PM",
+          "serviceCategory": "EQUIPMENT_MAINTENANCE",
+          "workOrderType": "PREVENTIVE",
+          "billingModel": "TIME_AND_MATERIALS",
+          "priority": "P3_MEDIUM",
+          "assetTag": "CNC-5AX-DET-04",
+          "serviceLocation": "Detroit Powertrain Plant — Bay 4",
+          "serviceScope": "Quarterly 5-axis spindle alignment and lubricant flush",
+          "scheduledStartAt": "2026-12-05T08:00:00Z",
+          "scheduledEndAt": "2026-12-05T16:00:00Z",
+          "actualStartAt": "2026-12-05T08:15:00Z",
+          "actualCompletedAt": "2026-12-05T13:45:00Z",
+          "currency": "USD",
+          "estimatedAmount": "1650.0000",
+          "workOrderStatus": "COMPLETED"
+        }
+      }
+    ],
+    "services_conflicting_payload_hash": [
+      {
+        "externalEventId": "SVC-EVT-HP-006",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5001",
+        "externalVersion": "v1-tampered",
+        "eventType": "WORK_ORDER_COMPLETED",
+        "sourceOccurredAt": "2026-12-05T14:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5001",
+          "externalVendorId": "MX-VEND-8821",
+          "serviceScope": "TAMPERED PAYLOAD WITH SAME EXTERNAL EVENT ID",
+          "currency": "USD",
+          "estimatedAmount": "99999.0000",
+          "workOrderStatus": "COMPLETED"
+        }
+      }
+    ],
+    "services_out_of_order_records": [
+      {
+        "externalEventId": "SVC-EVT-OOO-001",
+        "sourceEntityType": "SERVICE_ENTRY_SHEET",
+        "externalRecordId": "SAP-SES-10005099",
+        "externalVersion": "v1",
+        "eventType": "SES_SUBMITTED",
+        "sourceOccurredAt": "2026-12-11T08:00:00Z",
+        "rawPayload": {
+          "sesNumber": "SES-2026-5099",
+          "externalVendorId": "MX-VEND-8821",
+          "workOrderNumber": "WO-2026-5099",
+          "servicePeriodStart": "2026-12-10",
+          "servicePeriodEnd": "2026-12-10",
+          "acceptanceStatus": "PENDING_ACCEPTANCE",
+          "currency": "USD",
+          "sourceSubmittedAmount": "825.0000",
+          "sourcePendingAmount": "825.0000",
+          "lines": [
+            {
+              "lineNumber": 10,
+              "serviceCode": "SVC-CNC-MAINT",
+              "description": "Early SES arriving before parent WO",
+              "uom": "HR",
+              "submittedQty": "5.0000",
+              "pendingQty": "5.0000",
+              "sourceUnitRate": "165.0000",
+              "sourceLineAmount": "825.0000"
+            }
+          ]
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-OOO-002",
+        "sourceEntityType": "SERVICE_WORK_ORDER",
+        "externalRecordId": "MX-WO-2026-5099",
+        "externalVersion": "v1",
+        "eventType": "WORK_ORDER_CREATED",
+        "sourceOccurredAt": "2026-12-11T09:00:00Z",
+        "rawPayload": {
+          "workOrderNumber": "WO-2026-5099",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "serviceCode": "SVC-CNC-MAINT",
+          "serviceScope": "Late-arriving parent work order for out-of-order replay test",
+          "currency": "USD",
+          "workOrderStatus": "COMPLETED"
+        }
+      }
+    ],
+    "services_mixed_goods_services_po_invoice": [
+      {
+        "externalEventId": "SVC-EVT-MIX-001",
+        "sourceEntityType": "PURCHASE_ORDER",
+        "externalRecordId": "SAP-PO-MIX-7001",
+        "externalVersion": "v1",
+        "eventType": "PO_CREATED",
+        "sourceOccurredAt": "2026-12-12T08:00:00Z",
+        "rawPayload": {
+          "poNumber": "PO-2026-MIX-7001",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "orderCategory": "MIXED",
+          "poStatus": "OPEN",
+          "currency": "USD",
+          "sourceTotalAmount": "11650.0000",
+          "orderDate": "2026-12-12",
+          "buyerName": "David Chen",
+          "lines": [
+            {
+              "lineNumber": 10,
+              "lineType": "GOODS",
+              "materialSku": "SPINDLE-KIT-5AX",
+              "materialDescription": "5-Axis CNC Replacement Spindle Bearing Kit",
+              "uom": "EA",
+              "orderedQty": "2.0000",
+              "poUnitPrice": "5000.0000",
+              "sourceLineTotal": "10000.0000"
+            },
+            {
+              "lineNumber": 20,
+              "lineType": "SERVICE",
+              "billingModel": "TIME_AND_MATERIALS",
+              "serviceCode": "SVC-CNC-MAINT",
+              "materialDescription": "On-Site Spindle Installation & Alignment",
+              "uom": "HR",
+              "orderedQty": "10.0000",
+              "poUnitPrice": "165.0000",
+              "sourceLineTotal": "1650.0000"
+            }
+          ]
+        }
+      },
+      {
+        "externalEventId": "SVC-EVT-MIX-002",
+        "sourceEntityType": "SUPPLIER_INVOICE",
+        "externalRecordId": "AP-MINV-7001",
+        "externalVersion": "v1",
+        "eventType": "INVOICE_POSTED",
+        "sourceOccurredAt": "2026-12-13T10:00:00Z",
+        "rawPayload": {
+          "invoiceNumber": "INV-2026-MIX-7001",
+          "documentType": "INVOICE",
+          "invoiceDomain": "MIXED",
+          "externalVendorId": "MX-VEND-8821",
+          "externalContractId": "SLA-CNC-2026",
+          "poNumber": "PO-2026-MIX-7001",
+          "invoiceDate": "2026-12-13",
+          "currency": "USD",
+          "sourceSubtotalAmount": "11650.0000",
+          "sourceTaxAmount": "0.0000",
+          "sourceTotalAmount": "11650.0000",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "chargeType": "GOODS",
+              "poLineNumber": 10,
+              "materialSku": "SPINDLE-KIT-5AX",
+              "description": "Replacement Spindle Bearing Kit (2 EA)",
+              "uom": "EA",
+              "billedQty": "2.0000",
+              "billedUnitPrice": "5000.0000",
+              "sourceLineSubtotal": "10000.0000",
+              "sourceTaxAmount": "0.0000",
+              "sourceLineTotal": "10000.0000"
+            },
+            {
+              "lineNumber": 2,
+              "chargeType": "SERVICE",
+              "poLineNumber": 20,
+              "description": "On-Site Spindle Installation (10 HR)",
+              "uom": "HR",
+              "billedQty": "10.0000",
+              "billedUnitPrice": "165.0000",
+              "sourceLineSubtotal": "1650.0000",
+              "sourceTaxAmount": "0.0000",
+              "sourceLineTotal": "1650.0000"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

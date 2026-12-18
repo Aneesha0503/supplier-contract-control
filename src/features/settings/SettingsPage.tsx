@@ -26,6 +26,7 @@ import { useAsyncData } from '@/hooks/useAsyncData'
 import { governanceService } from '@/services/governanceService'
 import {
   checkFastApiHealth,
+  DEFAULT_LIVE_API_BASE_URL,
   getStoredAuthSession,
   loginFastApi,
   logoutFastApi,
@@ -86,7 +87,7 @@ export function SettingsPage() {
   }
 
   const handleLiveSignIn = async () => {
-    const targetUrl = apiBaseUrl || 'http://localhost:8000/api/v1'
+    const targetUrl = apiBaseUrl || DEFAULT_LIVE_API_BASE_URL
     setSigningIn(true)
     try {
       const session = await loginFastApi(targetUrl, loginEmail, loginPassword)
@@ -108,7 +109,7 @@ export function SettingsPage() {
   }
 
   const handleLiveSignOut = async () => {
-    await logoutFastApi(apiBaseUrl || 'http://localhost:8000/api/v1')
+    await logoutFastApi(apiBaseUrl || DEFAULT_LIVE_API_BASE_URL)
     setLiveSession(null)
     notify({
       tone: 'info',
@@ -183,7 +184,7 @@ export function SettingsPage() {
                 >
                   <Input
                     id="apiBaseUrl"
-                    placeholder="http://localhost:8000/api/v1"
+                    placeholder={DEFAULT_LIVE_API_BASE_URL}
                     className="font-mono text-xs"
                     {...register('apiBaseUrl')}
                   />
@@ -220,19 +221,15 @@ export function SettingsPage() {
                 </div>
               )}
 
-              <label className="flex items-start gap-2.5 rounded-md border border-slate-200 bg-slate-50/70 p-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
-                  {...register('useMockData')}
-                />
-                <span className="text-xs">
-                  <strong className="block text-slate-900">Use Local Mock Manufacturing Repository</strong>
-                  <span className="text-slate-500">
-                    Uncheck to direct all service requests to the configured FastAPI backend URL. Unreachable endpoints will surface explicit API error states.
+              <div className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  <strong className="block text-emerald-950">Live FastAPI Mode Active</strong>
+                  <span className="text-emerald-800">
+                    All service requests route directly to the configured FastAPI + PostgreSQL backend. Local mock data mode is disabled.
                   </span>
                 </span>
-              </label>
+              </div>
 
               {/* FastAPI Live JWT Session */}
               <div className="rounded-md border border-slate-200 bg-white p-4 space-y-3">

@@ -1,5 +1,4 @@
-import { computeIngestionQueueSummary } from '@/domain/assuranceMetrics'
-import { mockRepository } from '@/mocks/mockRepository'
+import type { computeIngestionQueueSummary } from '@/domain/assuranceMetrics'
 import { apiRequest } from './apiClient'
 import type { ApiResponse } from '@/types/api'
 import type {
@@ -17,13 +16,6 @@ export const ingestionService = {
     return apiRequest<IngestionQueueDto>('/documents/ingestion-queue', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const jobs = mockRepository.getIngestionJobs()
-        return {
-          jobs,
-          summary: computeIngestionQueueSummary(jobs),
-        }
-      },
     })
   },
 
@@ -33,14 +25,12 @@ export const ingestionService = {
     return apiRequest<DocumentIngestionJob>('/documents/ingestion-queue', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.stageDocumentUpload(payload),
     })
   },
 
   async retryJob(jobId: string): Promise<ApiResponse<DocumentIngestionJob>> {
     return apiRequest<DocumentIngestionJob>(`/documents/ingestion-queue/${jobId}/retry`, {
       method: 'POST',
-      mockHandler: () => mockRepository.retryIngestionJob(jobId),
     })
   },
 
@@ -54,7 +44,6 @@ export const ingestionService = {
       {
         method: 'PATCH',
         body: { verified },
-        mockHandler: () => mockRepository.verifyExtractedField(jobId, fieldId, verified),
       }
     )
   },

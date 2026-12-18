@@ -14,6 +14,7 @@ import { AssuranceCaseDetailPage } from '@/features/assurance-cases/AssuranceCas
 import { DocumentsPage } from '@/features/documents/DocumentsPage'
 import { EventMonitoringPage } from '@/features/event-monitoring/EventMonitoringPage'
 import { EvidenceCorrelationPage } from '@/features/evidence-correlation/EvidenceCorrelationPage'
+import { IntegrationsPage } from '@/features/integrations/IntegrationsPage'
 import { WorkflowsPage } from '@/features/workflows/WorkflowsPage'
 import { AuditTrailPage } from '@/features/audit-trail/AuditTrailPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
@@ -58,6 +59,7 @@ export const appRouter = createBrowserRouter([
       { path: 'assurance-cases/:caseId', element: <AssuranceCaseDetailPage /> },
       { path: 'documents', element: <DocumentsPage /> },
       { path: 'evidence-correlation', element: <EvidenceCorrelationPage /> },
+      { path: 'integrations', element: <IntegrationsPage /> },
       { path: 'event-monitoring', element: <EventMonitoringPage /> },
       { path: 'workflows', element: <WorkflowsPage /> },
       { path: 'audit-trail', element: <AuditTrailPage /> },

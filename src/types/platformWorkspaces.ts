@@ -1,9 +1,45 @@
 // Shared TypeScript contracts for Conversational AI, ERP Simulator, Email Simulator,
 // Event Monitoring, and Evidence Correlation workspaces (UI-First Mock Data Contracts)
 
+export type SccAgentId =
+  | 'auto'
+  | 'obligation'
+  | 'invoice-audit'
+  | 'quality-delivery'
+  | 'recovery-case'
+
+export type SccSpecialistAgentId = Exclude<SccAgentId, 'auto'>
+
+export interface AiToolTraceStep {
+  id: string
+  stepOrder: number
+  toolName: string
+  sourceSystem: string
+  actionSummary: string
+  recordRefs: string[]
+  mode: 'Read-Only Adapter' | 'Deterministic Rule' | 'Advisory Synthesis'
+}
+
+export interface AiAgentExecutionMeta {
+  agentId: SccSpecialistAgentId
+  agentName: string
+  agentRole: string
+  routingMode: 'Auto-Routed' | 'User-Selected'
+  isSimulated: true
+  toolTrace: AiToolTraceStep[]
+}
+
 export interface AiCitation {
   id: string
-  type: 'Contract' | 'Purchase Order' | 'Goods Receipt' | 'Quality NCR' | 'Invoice' | 'Email' | 'Assurance Case'
+  type:
+    | 'Contract'
+    | 'Purchase Order'
+    | 'Goods Receipt'
+    | 'Quality NCR'
+    | 'Invoice'
+    | 'Email'
+    | 'Document'
+    | 'Assurance Case'
   reference: string
   sourceSystem: string
   excerpt: string
@@ -24,6 +60,7 @@ export interface AiStructuredBlock {
   status: 'Potential Discrepancy' | 'Confirmed Non-Compliance' | 'Evidence Insufficient' | 'Compliant'
   confidencePct: number
   evidenceCompletenessPct: number
+  agentMeta?: AiAgentExecutionMeta
   supplier?: {
     id: string
     name: string
@@ -141,6 +178,14 @@ export interface ErpQualityRecord {
   result: 'Passed' | 'Inspection Failed' | 'Pending Inspection'
 }
 
+export interface ErpInvoiceLineItem {
+  lineNumber: number
+  skuCode: string
+  billedQty: number
+  billedUnitPriceUsd: number
+  lineTotalUsd: number
+}
+
 export interface ErpInvoice {
   id: string
   invoiceNumber: string
@@ -151,6 +196,10 @@ export interface ErpInvoice {
   contractNumber: string
   invoiceDate: string
   dueDate: string
+  currency?: 'USD' | 'EUR' | 'GBP'
+  invoicedQty?: number
+  invoicedUnitPriceUsd?: number
+  lineItems?: ErpInvoiceLineItem[]
   contractedAmountUsd: number
   invoiceAmountUsd: number
   taxUsd: number
@@ -304,15 +353,20 @@ export type CorrelationNodeType =
   | 'Purchase Order'
   | 'Goods Receipt'
   | 'Quality Inspection'
+  | 'Document'
   | 'Supplier Email'
   | 'Invoice'
   | 'Assurance Finding'
   | 'Assurance Case'
 
+export type SourceDomainTag = 'CLM' | 'ERP' | 'WMS' | 'QMS' | 'DMS' | 'EMAIL' | 'SCC'
+
 export interface CorrelationNode {
   id: string
   stepOrder: number
   type: CorrelationNodeType
+  relationshipType?: string
+  sourceDomain?: SourceDomainTag
   reference: string
   title: string
   sourceSystem: string
@@ -323,6 +377,108 @@ export interface CorrelationNode {
   summary: string
   provenanceHash: string
   route?: string
+}
+
+export interface CorrelationUnresolvedRef {
+  id: string
+  expectedType: CorrelationNodeType
+  sourceDomain: SourceDomainTag
+  referenceHint: string
+  reason: string
+  severity: 'Info' | 'Warning' | 'Critical'
+}
+
+export interface EvidenceVerificationStage {
+  key:
+    | 'recordExists'
+    | 'relationshipVerified'
+    | 'evidenceReceived'
+    | 'evidenceInspected'
+    | 'obligationVerified'
+  label: string
+  status: 'Complete' | 'Partial' | 'Pending'
+  scorePct: number
+  detail: string
+}
+
+export interface UnresolvedFinancialCondition {
+  id: string
+  code: string
+  title: string
+  clauseRef?: string
+  affectedAmountUsd: number
+  blocksPayable: boolean
+  detail: string
+}
+
+export interface DeterministicAssuranceEvaluation {
+  // 1–6. Disjoint Quantity Classification (qmsAccepted + qmsRejected + qualityPending + undelivered = ordered when delivered <= ordered)
+  orderedQty: number
+  deliveredQty: number
+  receivedQty: number // alias of deliveredQty for backwards compatibility
+  qmsAcceptedQty: number
+  acceptedQty: number // alias of qmsAcceptedQty (strictly QMS-verified when inspection is required)
+  qmsRejectedQty: number
+  rejectedQty: number // alias of qmsRejectedQty
+  qualityPendingQty: number
+  undeliveredQty: number
+  overDeliveredQty: number
+  shortfallQty: number // alias of undeliveredQty
+  grnCount: number
+  inspectedGrnCount: number
+  pendingInspectionGrnCount: number
+  inspectionRequired: boolean
+  invoiceCount: number
+  duplicateInvoiceCount: number
+  currencyMismatch: boolean
+
+  // 7–10. Disjoint Financial Classifications & Contract-Aware Payable/Hold Decomposition
+  contractedUnitPriceUsd: number
+  poUnitPriceUsd: number
+  effectiveInvoicedUnitPriceUsd: number
+  orderedContractValueUsd: number
+  confirmedAcceptedValueUsd: number
+  rejectedValueUsd: number
+  qualityPendingValueUsd: number
+  undeliveredValueUsd: number
+  overDeliveredValueUsd: number
+  invoicedQty: number
+  totalInvoicedUsd: number
+  contractuallySupportedPayableUsd: number
+  expectedPayableUsd: number // alias of contractuallySupportedPayableUsd
+  priceVarianceUsd: number
+  recommendedHoldUsd: number
+
+  // Disjoint Hold Waterfall (sum === recommendedHoldUsd, zero double-counting)
+  holdBreakdown: {
+    priceVarianceHoldUsd: number
+    rejectedGoodsHoldUsd: number
+    qualityPendingHoldUsd: number
+    undeliveredHoldUsd: number
+    overDeliveredHoldUsd: number
+    contractConditionHoldUsd: number
+  }
+
+  // Backward-compatible summary metrics (disjoint ordered-quantity value classifications)
+  quantityVarianceUsd: number
+  qualityHoldUsd: number
+
+  // Contract payment/inspection metadata & unresolved financial conditions
+  paymentTerms: string
+  unresolvedFinancialConditions: UnresolvedFinancialCondition[]
+  verificationStages: EvidenceVerificationStage[]
+
+  triggeredRules: Array<{
+    ruleCode: string
+    label: string
+    severity: 'Low' | 'Medium' | 'High' | 'Critical'
+    detail: string
+  }>
+  findingClassification:
+    | 'Potential Discrepancy'
+    | 'Confirmed Non-Compliance'
+    | 'Evidence Insufficient'
+    | 'Matched'
 }
 
 export interface CorrelationChain {
@@ -342,6 +498,14 @@ export interface CorrelationChain {
   caseNumber?: string
   financialVarianceUsd: number
   evidenceCompletenessPct: number
-  overallStatus: 'Potential Discrepancy' | 'Confirmed Non-Compliance' | 'Matched'
+  overallStatus:
+    | 'Potential Discrepancy'
+    | 'Confirmed Non-Compliance'
+    | 'Evidence Insufficient'
+    | 'Matched'
+  lastUpdatedAt: string
+  isDynamicUserCreated?: boolean
+  unresolvedRefs: CorrelationUnresolvedRef[]
+  evaluation: DeterministicAssuranceEvaluation
   nodes: CorrelationNode[]
 }

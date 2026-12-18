@@ -126,15 +126,15 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
             "tokenType": "bearer",
             "expiresIn": expires_in,
             "user": {
-                "id": str(user.id),
-                "name": user.full_name,
+                "id": str(actor.id),
+                "name": actor.full_name,
                 "initials": actor.initials,
-                "title": user.title,
-                "email": user.email,
-                "role": user.role,
-                "roleLabel": ROLE_LABELS.get(user.role, user.role),
-                "organizationId": str(user.organization_id),
-                "permissions": sorted(ROLE_PERMISSIONS.get(user.role, set())),
+                "title": actor.title,
+                "email": actor.email,
+                "role": actor.role,
+                "roleLabel": ROLE_LABELS.get(actor.role, actor.role),
+                "organizationId": str(actor.organization_id),
+                "permissions": sorted(ROLE_PERMISSIONS.get(actor.role, set())),
             },
         }
     )

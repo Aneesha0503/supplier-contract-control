@@ -20,11 +20,13 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.models.canonical import iso_4217_check_sql
 
 JSONVariant = JSON().with_variant(JSONB(), "postgresql")
 
@@ -197,24 +199,82 @@ class Supplier(Base):
     __table_args__ = (
         UniqueConstraint("organization_id", "id", name="uq_suppliers_org_id"),
         UniqueConstraint("organization_id", "code", name="uq_suppliers_org_code"),
+        ForeignKeyConstraint(
+            ["organization_id", "legal_entity_id"],
+            ["legal_entities.organization_id", "legal_entities.id"],
+            name="fk_suppliers_org_legal_entity",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_suppliers_org_source_sys",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint("annual_contracted_spend >= 0", name="ck_suppliers_spend_nonneg"),
+        CheckConstraint(
+            "record_origin IN ('MANUAL', 'INTEGRATED', 'SEED')",
+            name="ck_suppliers_record_origin",
+        ),
+        CheckConstraint(
+            "sync_status IN ('UNSYNCED', 'SYNCED', 'STALE_IGNORED', 'PENDING_REVIEW', 'CONFLICT', 'ERROR')",
+            name="ck_suppliers_sync_status",
+        ),
+        CheckConstraint(
+            "identity_verification_status IN ('UNVERIFIED', 'VERIFIED', 'CANDIDATE_REVIEW', 'REJECTED')",
+            name="ck_suppliers_identity_verification_status",
+        ),
+        CheckConstraint(
+            "candidate_review_status IN ('NONE', 'PENDING_REVIEW', 'RESOLVED', 'CONFLICT')",
+            name="ck_suppliers_candidate_review_status",
+        ),
+        Index(
+            "uq_suppliers_org_src_ext_rec",
+            "organization_id",
+            "source_system_id",
+            "external_record_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL AND external_record_id IS NOT NULL"),
+        ),
+        Index("ix_suppliers_org_normalized_name", "organization_id", "normalized_name"),
+        Index(
+            "ix_suppliers_org_tax_id",
+            "organization_id",
+            "tax_id",
+            postgresql_where=text("tax_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_suppliers_org_duns_number",
+            "organization_id",
+            "duns_number",
+            postgresql_where=text("duns_number IS NOT NULL"),
+        ),
+        Index(
+            "ix_suppliers_org_legal_entity",
+            "organization_id",
+            "legal_entity_id",
+            postgresql_where=text("legal_entity_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     organization_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True
     )
+    legal_entity_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     code: Mapped[str] = mapped_column(String(64), nullable=False)
     legal_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    duns_number: Mapped[str] = mapped_column(String(64), nullable=False)
-    tax_id: Mapped[str] = mapped_column(String(100), nullable=False)
-    category: Mapped[str] = mapped_column(String(120), nullable=False)
-    tier: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Candidate discovery only — NEVER used to establish identity or auto-merge (Decision D-1)
+    normalized_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    duns_number: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    tax_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    category: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    tier: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="Active")
     risk_level: Mapped[str] = mapped_column(String(32), nullable=False, default="Low")
-    country: Mapped[str] = mapped_column(String(100), nullable=False)
-    region: Mapped[str] = mapped_column(String(100), nullable=False)
-    headquarters: Mapped[str] = mapped_column(String(255), nullable=False)
+    country: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    region: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    headquarters: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     plants_served: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     annual_contracted_spend: Mapped[Decimal] = mapped_column(
         Numeric(18, 4), nullable=False, default=Decimal("0.0000")
@@ -230,11 +290,24 @@ class Supplier(Base):
     )
     last_audit_date: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
     primary_contact: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
-    account_owner: Mapped[str] = mapped_column(String(200), nullable=False)
+    account_owner: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     iso_certifications: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     monitoring_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Task 2D.4.2 supplier provenance, identity & synchronization columns
+    record_origin: Mapped[str] = mapped_column(String(16), nullable=False, default="MANUAL")
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_synced_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_source_payload_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    sync_status: Mapped[str] = mapped_column(String(24), nullable=False, default="UNSYNCED")
+    identity_verification_status: Mapped[str] = mapped_column(String(24), nullable=False, default="UNVERIFIED")
+    candidate_review_status: Mapped[str] = mapped_column(String(24), nullable=False, default="NONE")
+    provenance_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     contracts: Mapped[list[Contract]] = relationship(back_populates="supplier")
     external_mappings: Mapped[list[ExternalEntityMapping]] = relationship(back_populates="supplier")
@@ -255,6 +328,49 @@ class ExternalEntityMapping(Base):
             name="fk_ext_mapping_org_supplier",
             ondelete="CASCADE",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_ext_mapping_org_source_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "verified_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_ext_mapping_org_verifier",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "deactivated_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_ext_mapping_org_deactivator",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "mapping_status IN ('ACTIVE', 'INACTIVE', 'DEPRECATED', 'MERGED')",
+            name="ck_ext_mapping_status",
+        ),
+        Index(
+            "uq_ext_mapping_org_src_vendor",
+            "organization_id",
+            "source_system_id",
+            "external_vendor_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_ext_mapping_org_supplier_primary",
+            "organization_id",
+            "supplier_id",
+            unique=True,
+            postgresql_where=text("is_primary_source = TRUE AND mapping_status = 'ACTIVE'"),
+        ),
+        Index(
+            "ix_ext_mapping_org_status",
+            "organization_id",
+            "mapping_status",
+            "verified",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -270,6 +386,22 @@ class ExternalEntityMapping(Base):
     sync_cadence: Mapped[str] = mapped_column(String(64), nullable=False, default="Every 4 Hours")
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_matched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    # Task 2B additive supplier-only source provenance columns
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    raw_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    # Task 2D.4.2 shared mapping lifecycle & verification provenance columns
+    mapping_status: Mapped[str] = mapped_column(String(16), nullable=False, default="ACTIVE")
+    is_primary_source: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    verified_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    deactivated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    deactivated_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    deactivation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     supplier: Mapped[Supplier] = relationship(
         back_populates="external_mappings",
@@ -288,8 +420,56 @@ class Contract(Base):
             name="fk_contracts_org_supplier",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "legal_entity_id"],
+            ["legal_entities.organization_id", "legal_entities.id"],
+            name="fk_contracts_org_legal_entity",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "parent_contract_id"],
+            ["contracts.organization_id", "contracts.id"],
+            name="fk_contracts_org_parent",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_contracts_org_src_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "id", "current_version_id"],
+            ["contract_versions.organization_id", "contract_versions.contract_id", "contract_versions.id"],
+            name="fk_contracts_org_current_ver",
+            ondelete="RESTRICT",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
         CheckConstraint("total_contract_value >= 0", name="ck_contracts_tcv_nonneg"),
         CheckConstraint("ytd_invoiced_spend >= 0", name="ck_contracts_ytd_nonneg"),
+        CheckConstraint(
+            "record_origin IN ('MANUAL', 'INTEGRATED', 'SEED')",
+            name="ck_contracts_record_origin",
+        ),
+        CheckConstraint(
+            "sync_status IN ('UNSYNCED', 'SYNCED', 'STALE_IGNORED', 'PENDING_REVIEW', 'CONFLICT', 'ERROR')",
+            name="ck_contracts_sync_status",
+        ),
+        Index(
+            "uq_contracts_org_src_ext_rec",
+            "organization_id",
+            "source_system_id",
+            "external_record_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL AND external_record_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_contracts_org_parent",
+            "organization_id",
+            "parent_contract_id",
+            postgresql_where=text("parent_contract_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -297,6 +477,9 @@ class Contract(Base):
         Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     supplier_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    legal_entity_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    parent_contract_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    current_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     contract_number: Mapped[str] = mapped_column(String(100), nullable=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     contract_type: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -307,13 +490,13 @@ class Contract(Base):
         Numeric(18, 4), nullable=False, default=Decimal("0.0000")
     )
     effective_date: Mapped[date] = mapped_column(Date, nullable=False)
-    expiration_date: Mapped[date] = mapped_column(Date, nullable=False)
+    expiration_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     renewal_notice_days: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     auto_renew: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     payment_terms: Mapped[str] = mapped_column(String(64), nullable=False, default="Net 45")
     covered_plants: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
-    contract_owner: Mapped[str] = mapped_column(String(200), nullable=False)
-    legal_reviewer: Mapped[str] = mapped_column(String(200), nullable=False)
+    contract_owner: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    legal_reviewer: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     compliance_score_pct: Mapped[Decimal] = mapped_column(
         Numeric(6, 2), nullable=False, default=Decimal("98.00")
     )
@@ -321,26 +504,303 @@ class Contract(Base):
     sla_terms: Mapped[list[dict[str, Any]]] = mapped_column(JSONVariant, nullable=False, default=list)
     summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
     monitoring_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    record_origin: Mapped[str] = mapped_column(String(16), nullable=False, default="MANUAL")
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_synced_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_source_payload_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    sync_status: Mapped[str] = mapped_column(String(24), nullable=False, default="UNSYNCED")
+    provenance_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     supplier: Mapped[Supplier] = relationship(
         back_populates="contracts",
         foreign_keys=[organization_id, supplier_id],
+        overlaps="current_version",
     )
-    versions: Mapped[list[ContractVersion]] = relationship(back_populates="contract")
-    obligations: Mapped[list[Obligation]] = relationship(back_populates="contract")
+    versions: Mapped[list[ContractVersion]] = relationship(
+        back_populates="contract",
+        foreign_keys="[ContractVersion.organization_id, ContractVersion.contract_id]",
+        overlaps="current_version,contracts,supplier",
+    )
+    current_version: Mapped[Optional[ContractVersion]] = relationship(
+        foreign_keys=[organization_id, id, current_version_id],
+        primaryjoin="and_(Contract.organization_id == ContractVersion.organization_id, Contract.id == ContractVersion.contract_id, Contract.current_version_id == ContractVersion.id)",
+        viewonly=True,
+        overlaps="versions,contract,contracts,supplier",
+    )
+    amendments: Mapped[list[ContractAmendment]] = relationship(
+        back_populates="contract",
+        foreign_keys="[ContractAmendment.organization_id, ContractAmendment.contract_id]",
+        overlaps="supplier,contracts,versions",
+    )
+    obligations: Mapped[list[Obligation]] = relationship(
+        back_populates="contract",
+        overlaps="supplier,contracts,versions,amendments",
+    )
+
+
+class ContractAmendment(Base):
+    """Amendment workflow record staging draft, reviewed, approved, executed, rejected & withdrawn changes."""
+
+    __tablename__ = "contract_amendments"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_contract_amendments_org_id"),
+        UniqueConstraint(
+            "organization_id",
+            "contract_id",
+            "amendment_code",
+            name="uq_contract_amendments_org_ctr_code",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "contract_id"],
+            ["contracts.organization_id", "contracts.id"],
+            name="fk_amd_org_contract",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "target_base_version_id"],
+            ["contract_versions.organization_id", "contract_versions.id"],
+            name="fk_amd_org_base_ver",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "resulting_version_id"],
+            ["contract_versions.organization_id", "contract_versions.id"],
+            name="fk_amd_org_res_ver",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_amd_org_src_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "ingested_event_id"],
+            ["ingestion_events.organization_id", "ingestion_events.id"],
+            name="fk_amd_org_ing_evt",
+            ondelete="SET NULL (ingested_event_id)",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_document_id"],
+            ["documents.organization_id", "documents.id"],
+            name="fk_amd_org_src_doc",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "executed_document_id"],
+            ["documents.organization_id", "documents.id"],
+            name="fk_amd_org_exec_doc",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "submitted_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_amd_org_submitter",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "reviewed_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_amd_org_reviewer",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "approved_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_amd_org_approver",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "executed_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_amd_org_executor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "amendment_kind IN ('AMENDMENT', 'RENEWAL', 'TERMINATION', 'CORRECTION')",
+            name="ck_amd_kind",
+        ),
+        CheckConstraint(
+            "amendment_state IN ('DRAFT', 'RECEIVED', 'UNDER_REVIEW', 'APPROVED', 'EXECUTED', "
+            "'SCHEDULED', 'EFFECTIVE', 'SUPERSEDED', 'REJECTED', 'WITHDRAWN')",
+            name="ck_amd_state",
+        ),
+        CheckConstraint(
+            "origin_type IN ('INTEGRATION', 'AI_EXTRACTED', 'MANUAL_FALLBACK')",
+            name="ck_amd_origin_type",
+        ),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_to >= effective_from",
+            name="ck_amd_dates",
+        ),
+        CheckConstraint(iso_4217_check_sql("currency"), name="ck_amd_currency_iso4217"),
+        CheckConstraint(
+            "executed_by_id IS NULL OR submitted_by_id IS NULL "
+            "OR origin_type <> 'MANUAL_FALLBACK' OR executed_by_id <> submitted_by_id",
+            name="ck_amd_sod_exec_submitter",
+        ),
+        Index(
+            "uq_contract_amendments_org_src_ext",
+            "organization_id",
+            "source_system_id",
+            "external_record_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL AND external_record_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_contract_amendments_org_ctr_state",
+            "organization_id",
+            "contract_id",
+            "amendment_state",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    contract_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    target_base_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    resulting_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    amendment_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    proposed_version_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    amendment_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="AMENDMENT")
+    amendment_state: Mapped[str] = mapped_column(String(32), nullable=False, default="RECEIVED")
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    change_summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    effective_from: Mapped[date] = mapped_column(Date, nullable=False)
+    effective_to: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    commercial_delta: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4), nullable=False, default=Decimal("0.0000")
+    )
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    modified_clauses: Mapped[list[Any]] = mapped_column(JSONVariant, nullable=False, default=list)
+    proposed_terms_delta: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    origin_type: Mapped[str] = mapped_column(String(24), nullable=False, default="INTEGRATION")
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    source_payload_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ingested_event_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    source_document_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    executed_document_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    submitted_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    reviewed_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    approved_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    executed_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    legal_approver: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    executed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    decision_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    contract: Mapped[Contract] = relationship(
+        back_populates="amendments",
+        foreign_keys=[organization_id, contract_id],
+        overlaps="supplier,contracts,versions,obligations",
+    )
 
 
 class ContractVersion(Base):
     __tablename__ = "contract_versions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id", name="uq_contract_versions_org_id"),
+        UniqueConstraint("organization_id", "contract_id", "id", name="uq_contract_versions_org_ctr_id"),
         UniqueConstraint("organization_id", "contract_id", "version_number", name="uq_contract_versions_ver"),
+        UniqueConstraint("organization_id", "contract_id", "sequence_number", name="uq_contract_versions_seq"),
         ForeignKeyConstraint(
             ["organization_id", "contract_id"],
             ["contracts.organization_id", "contracts.id"],
             name="fk_contract_versions_org_contract",
-            ondelete="CASCADE",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "supersedes_version_id"],
+            ["contract_versions.organization_id", "contract_versions.id"],
+            name="fk_cv_org_supersedes",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "originating_amendment_id"],
+            ["contract_amendments.organization_id", "contract_amendments.id"],
+            name="fk_cv_org_amendment",
+            ondelete="RESTRICT",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "executed_document_id"],
+            ["documents.organization_id", "documents.id"],
+            name="fk_cv_org_exec_doc",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_cv_org_src_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "ingested_event_id"],
+            ["ingestion_events.organization_id", "ingestion_events.id"],
+            name="fk_cv_org_ing_evt",
+            ondelete="SET NULL (ingested_event_id)",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "created_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_cv_org_creator",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("sequence_number >= 1", name="ck_cv_sequence_pos"),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_to >= effective_from",
+            name="ck_cv_dates",
+        ),
+        CheckConstraint(
+            "version_kind IN ('BASE', 'AMENDMENT', 'RENEWAL', 'TERMINATION', 'CORRECTION')",
+            name="ck_cv_version_kind",
+        ),
+        CheckConstraint(
+            "version_status IN ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED', 'TERMINATED')",
+            name="ck_cv_version_status",
+        ),
+        CheckConstraint(
+            "snapshot_provenance IN ('SOURCE_VERIFIED', 'BASELINE_CAPTURED', 'INFERRED_UNVERIFIED')",
+            name="ck_cv_snapshot_provenance",
+        ),
+        CheckConstraint(
+            "record_origin IN ('MANUAL', 'INTEGRATED', 'SEED')",
+            name="ck_cv_record_origin",
+        ),
+        CheckConstraint("total_contract_value_snapshot >= 0", name="ck_cv_tcv_nonneg"),
+        CheckConstraint(iso_4217_check_sql("currency"), name="ck_cv_currency_iso4217"),
+        CheckConstraint(
+            "NOT is_current OR version_status = 'EFFECTIVE'",
+            name="ck_cv_current_must_be_effective",
+        ),
+        Index(
+            "uq_contract_versions_org_ctr_current",
+            "organization_id",
+            "contract_id",
+            unique=True,
+            postgresql_where=text("is_current = TRUE"),
+        ),
+        Index(
+            "uq_contract_versions_org_src_ext",
+            "organization_id",
+            "source_system_id",
+            "external_record_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL AND external_record_id IS NOT NULL"),
         ),
     )
 
@@ -349,8 +809,14 @@ class ContractVersion(Base):
         Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     contract_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    sequence_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     version_number: Mapped[str] = mapped_column(String(32), nullable=False)
     amendment_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    version_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="BASE")
+    version_status: Mapped[str] = mapped_column(String(24), nullable=False, default="EFFECTIVE")
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    supersedes_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    originating_amendment_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="Executed Active")
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
@@ -360,11 +826,46 @@ class ContractVersion(Base):
         Numeric(18, 4), nullable=False, default=Decimal("0.0000")
     )
     clause_summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    executed_document_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    executed_document_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    legal_approver: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    executed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    modified_clauses: Mapped[list[Any]] = mapped_column(JSONVariant, nullable=False, default=list)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    total_contract_value_snapshot: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4), nullable=False, default=Decimal("0.0000")
+    )
+    payment_terms_snapshot: Mapped[str] = mapped_column(String(64), nullable=False, default="Net 45")
+    covered_plants_snapshot: Mapped[list[Any]] = mapped_column(JSONVariant, nullable=False, default=list)
+    price_schedule_snapshot: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONVariant, nullable=False, default=list
+    )
+    sla_terms_snapshot: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONVariant, nullable=False, default=list
+    )
+    header_terms_snapshot: Mapped[dict[str, Any]] = mapped_column(
+        JSONVariant, nullable=False, default=dict
+    )
+    obligations_snapshot: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONVariant, nullable=False, default=list
+    )
+    snapshot_provenance: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="BASELINE_CAPTURED"
+    )
+    record_origin: Mapped[str] = mapped_column(String(16), nullable=False, default="MANUAL")
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    source_payload_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ingested_event_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    created_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     contract: Mapped[Contract] = relationship(
         back_populates="versions",
         foreign_keys=[organization_id, contract_id],
+        overlaps="current_version,supplier,contracts,amendments,obligations",
     )
 
 
@@ -449,6 +950,116 @@ class Document(Base):
             name="fk_documents_org_superseded",
             ondelete="RESTRICT",
         ),
+        # Task 2B additive native composite FKs (zero polymorphic columns)
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_documents_org_source_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "purchase_order_id"],
+            ["purchase_orders.organization_id", "purchase_orders.id"],
+            name="fk_documents_org_po",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "goods_receipt_id"],
+            ["goods_receipts.organization_id", "goods_receipts.id"],
+            name="fk_documents_org_grn",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "quality_inspection_id"],
+            ["quality_inspections.organization_id", "quality_inspections.id"],
+            name="fk_documents_org_qms_insp",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "invoice_id"],
+            ["supplier_invoices.organization_id", "supplier_invoices.id"],
+            name="fk_documents_org_invoice",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "email_message_id"],
+            ["supplier_email_messages.organization_id", "supplier_email_messages.id"],
+            name="fk_documents_org_email",
+            ondelete="RESTRICT",
+        ),
+        # Task 2D.2a additive native composite FKs for Services canonical evidence
+        ForeignKeyConstraint(
+            ["organization_id", "work_order_id"],
+            ["service_work_orders.organization_id", "service_work_orders.id"],
+            name="fk_documents_org_wo",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "service_entry_sheet_id"],
+            ["service_entry_sheets.organization_id", "service_entry_sheets.id"],
+            name="fk_documents_org_ses",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "milestone_id"],
+            ["service_milestones.organization_id", "service_milestones.id"],
+            name="fk_documents_org_milestone",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "sla_measurement_id"],
+            ["service_sla_measurements.organization_id", "service_sla_measurements.id"],
+            name="fk_documents_org_sla_meas",
+            ondelete="RESTRICT",
+        ),
+        # Task 2D.4.5C-R1 contract versioning & amendment evidence FKs
+        ForeignKeyConstraint(
+            ["organization_id", "contract_version_id"],
+            ["contract_versions.organization_id", "contract_versions.id"],
+            name="fk_documents_org_contract_ver",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "contract_amendment_id"],
+            ["contract_amendments.organization_id", "contract_amendments.id"],
+            name="fk_documents_org_contract_amd",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "document_role IN ('EXECUTED_CONTRACT', 'EXECUTED_AMENDMENT', 'PROPOSED_AMENDMENT', "
+            "'COMMERCIAL_SCHEDULE', 'SIGNATURE_CERTIFICATE', 'SUPPORTING_EVIDENCE')",
+            name="ck_documents_role",
+        ),
+        CheckConstraint(
+            "extraction_provenance IN ('UNEXTRACTED', 'AI_EXTRACTED_UNVERIFIED', 'HUMAN_VERIFIED', 'SOURCE_STRUCTURED')",
+            name="ck_documents_extraction_provenance",
+        ),
+        Index(
+            "uq_documents_org_src_ext",
+            "organization_id",
+            "source_system_id",
+            "external_record_id",
+            unique=True,
+            postgresql_where=text("source_system_id IS NOT NULL AND external_record_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_documents_org_po",
+            "organization_id",
+            "purchase_order_id",
+            postgresql_where=text("purchase_order_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_documents_org_grn",
+            "organization_id",
+            "goods_receipt_id",
+            postgresql_where=text("goods_receipt_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_documents_org_invoice",
+            "organization_id",
+            "invoice_id",
+            postgresql_where=text("invoice_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -472,6 +1083,30 @@ class Document(Base):
     storage_key: Mapped[str] = mapped_column(String(512), nullable=False)
     superseded_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    # Task 2B additive provenance, object-storage & native canonical transaction FKs
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    external_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    mime_type: Mapped[str] = mapped_column(String(120), nullable=False, default="application/pdf")
+    storage_provider: Mapped[str] = mapped_column(String(32), nullable=False, default="s3_compatible")
+    storage_bucket: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    source_uri: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    source_updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_synced_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    raw_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    purchase_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    goods_receipt_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    quality_inspection_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    invoice_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    email_message_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    work_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    service_entry_sheet_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    milestone_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    sla_measurement_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    contract_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    contract_amendment_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    document_role: Mapped[str] = mapped_column(String(32), nullable=False, default="SUPPORTING_EVIDENCE")
+    extraction_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="UNEXTRACTED")
 
 
 class Transaction(Base):
@@ -543,6 +1178,49 @@ class AssuranceRun(Base):
             name="fk_assurance_runs_org_contract",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "contract_version_id"],
+            ["contract_versions.organization_id", "contract_versions.id"],
+            name="fk_assurance_runs_org_contract_version",
+            ondelete="RESTRICT",
+        ),
+        # Task 2C.3 additive composite FKs for PO/Invoice financial assurance evaluations
+        ForeignKeyConstraint(
+            ["organization_id", "purchase_order_id"],
+            ["purchase_orders.organization_id", "purchase_orders.id"],
+            name="fk_assurance_runs_org_po",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "invoice_id"],
+            ["supplier_invoices.organization_id", "supplier_invoices.id"],
+            name="fk_assurance_runs_org_invoice",
+            ondelete="RESTRICT",
+        ),
+        # Task 2D.2a additive composite FKs for Services Assurance evaluation targets
+        ForeignKeyConstraint(
+            ["organization_id", "work_order_id"],
+            ["service_work_orders.organization_id", "service_work_orders.id"],
+            name="fk_assurance_runs_org_wo",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "service_entry_sheet_id"],
+            ["service_entry_sheets.organization_id", "service_entry_sheets.id"],
+            name="fk_assurance_runs_org_ses",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "evaluation_scope IN ('CONTRACT', 'PURCHASE_ORDER', 'INVOICE', 'PO_INVOICES', "
+            "'SERVICE_WORK_ORDER', 'SERVICE_ENTRY_SHEET', 'SERVICE_PERIOD', 'SERVICE_INVOICE')",
+            name="ck_assurance_runs_scope",
+        ),
+        Index("ix_assurance_runs_org_po", "organization_id", "purchase_order_id"),
+        Index("ix_assurance_runs_org_invoice", "organization_id", "invoice_id"),
+        Index("ix_assurance_runs_org_wo", "organization_id", "work_order_id"),
+        Index("ix_assurance_runs_org_ses", "organization_id", "service_entry_sheet_id"),
+        Index("ix_assurance_runs_org_fingerprint", "organization_id", "evidence_fingerprint"),
+        Index("ix_assurance_runs_org_ctr_ver", "organization_id", "contract_version_id"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -550,7 +1228,9 @@ class AssuranceRun(Base):
         Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     supplier_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    contract_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    # Nullable as of Migration 0004 so POs/invoices missing a governing contract can be evaluated & persisted
+    contract_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True, index=True)
+    contract_version_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     run_code: Mapped[str] = mapped_column(String(64), nullable=False)
     entry_point: Mapped[str] = mapped_column(String(64), nullable=False)
     business_module: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -564,6 +1244,26 @@ class AssuranceRun(Base):
     summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
     dedupe_key: Mapped[str] = mapped_column(String(128), nullable=False)
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    # Task 2C.3 additive columns for deterministic financial assurance persistence & traceability
+    purchase_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    invoice_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    # Task 2D.2a additive Services Assurance evaluation anchors
+    work_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    service_entry_sheet_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    evaluation_scope: Mapped[str] = mapped_column(String(32), nullable=False, default="CONTRACT")
+    rule_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2c3.v1")
+    evidence_fingerprint: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    recommended_payable: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4), nullable=False, default=Decimal("0.0000")
+    )
+    recommended_hold: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4), nullable=False, default=Decimal("0.0000")
+    )
+    evidence_completeness_pct: Mapped[Decimal] = mapped_column(
+        Numeric(6, 2), nullable=False, default=Decimal("0.00")
+    )
+    result_payload: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
 
     checks: Mapped[list[AssuranceCheck]] = relationship(back_populates="run")
 
@@ -585,6 +1285,10 @@ class AssuranceCheck(Base):
             name="fk_assurance_checks_org_obligation",
             ondelete="RESTRICT",
         ),
+        CheckConstraint(
+            "severity IN ('INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL')",
+            name="ck_assurance_checks_severity",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -601,6 +1305,11 @@ class AssuranceCheck(Base):
     missing_evidence: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     dedupe_key: Mapped[str] = mapped_column(String(128), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    # Task 2C.3 additive columns for versioned rule traceability & evidence provenance
+    rule_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2c3.v1")
+    severity: Mapped[str] = mapped_column(String(16), nullable=False, default="MEDIUM")
+    explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    evidence_refs: Mapped[list[dict[str, Any]]] = mapped_column(JSONVariant, nullable=False, default=list)
 
     run: Mapped[AssuranceRun] = relationship(
         back_populates="checks",
@@ -716,6 +1425,123 @@ class EvidenceItem(Base):
             name="fk_evidence_org_verifier",
             ondelete="RESTRICT",
         ),
+        # Task 2B additive native composite FKs + single-target arc check (zero polymorphic columns)
+        ForeignKeyConstraint(
+            ["organization_id", "source_system_id"],
+            ["source_systems.organization_id", "source_systems.id"],
+            name="fk_evidence_org_source_sys",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "purchase_order_id"],
+            ["purchase_orders.organization_id", "purchase_orders.id"],
+            name="fk_evidence_org_po",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "purchase_order_line_id"],
+            ["purchase_order_lines.organization_id", "purchase_order_lines.id"],
+            name="fk_evidence_org_po_line",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "goods_receipt_id"],
+            ["goods_receipts.organization_id", "goods_receipts.id"],
+            name="fk_evidence_org_grn",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "goods_receipt_line_id"],
+            ["goods_receipt_lines.organization_id", "goods_receipt_lines.id"],
+            name="fk_evidence_org_grn_line",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "quality_inspection_id"],
+            ["quality_inspections.organization_id", "quality_inspections.id"],
+            name="fk_evidence_org_qms_insp",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "ncr_id"],
+            ["non_conformance_reports.organization_id", "non_conformance_reports.id"],
+            name="fk_evidence_org_ncr",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "invoice_id"],
+            ["supplier_invoices.organization_id", "supplier_invoices.id"],
+            name="fk_evidence_org_invoice",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "invoice_line_id"],
+            ["supplier_invoice_lines.organization_id", "supplier_invoice_lines.id"],
+            name="fk_evidence_org_invoice_line",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "email_message_id"],
+            ["supplier_email_messages.organization_id", "supplier_email_messages.id"],
+            name="fk_evidence_org_email",
+            ondelete="RESTRICT",
+        ),
+        # Task 2D.2a additive native composite FKs for Services canonical evidence
+        ForeignKeyConstraint(
+            ["organization_id", "work_order_id"],
+            ["service_work_orders.organization_id", "service_work_orders.id"],
+            name="fk_evidence_org_wo",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "service_entry_sheet_id"],
+            ["service_entry_sheets.organization_id", "service_entry_sheets.id"],
+            name="fk_evidence_org_ses",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "service_entry_line_id"],
+            ["service_entry_lines.organization_id", "service_entry_lines.id"],
+            name="fk_evidence_org_ses_line",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "milestone_id"],
+            ["service_milestones.organization_id", "service_milestones.id"],
+            name="fk_evidence_org_milestone",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "timesheet_id"],
+            ["service_timesheets.organization_id", "service_timesheets.id"],
+            name="fk_evidence_org_timesheet",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "incident_id"],
+            ["service_incidents.organization_id", "service_incidents.id"],
+            name="fk_evidence_org_incident",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "sla_measurement_id"],
+            ["service_sla_measurements.organization_id", "service_sla_measurements.id"],
+            name="fk_evidence_org_sla_meas",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "evidence_role IN ('SUPPORTING', 'CONTRADICTING', 'CONTEXTUAL')",
+            name="ck_evidence_role_valid",
+        ),
+        CheckConstraint(
+            "num_nonnulls("
+            "purchase_order_id, purchase_order_line_id, goods_receipt_id, goods_receipt_line_id, "
+            "quality_inspection_id, ncr_id, invoice_id, invoice_line_id, email_message_id, "
+            "work_order_id, service_entry_sheet_id, service_entry_line_id, milestone_id, "
+            "timesheet_id, incident_id, sla_measurement_id"
+            ") <= 1",
+            name="ck_evidence_single_canonical_target",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -735,6 +1561,27 @@ class EvidenceItem(Base):
     verified_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    # Task 2B additive provenance & native canonical target FKs
+    source_system_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    evidence_role: Mapped[str] = mapped_column(String(32), nullable=False, default="SUPPORTING")
+    external_record_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    source_snapshot: Mapped[Optional[dict[str, Any]]] = mapped_column(JSONVariant, nullable=True)
+    purchase_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    purchase_order_line_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    goods_receipt_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    goods_receipt_line_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    quality_inspection_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    ncr_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    invoice_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    invoice_line_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    email_message_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    work_order_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    service_entry_sheet_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    service_entry_line_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    milestone_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    timesheet_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    incident_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    sla_measurement_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
 
     assurance_case: Mapped[AssuranceCase] = relationship(
         back_populates="evidence_items",

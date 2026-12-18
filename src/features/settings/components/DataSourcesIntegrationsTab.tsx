@@ -40,12 +40,14 @@ import {
 } from '@/components/ui/select'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { rulesAndIntegrationsService } from '@/services/rulesAndIntegrationsService'
-import { assuranceEngineService } from '@/services/assuranceEngineService'
+import { integrationsApi, normalizeIntegrationsError } from '@/services/integrationsApi'
+import type { IntegrationMode, SourceDomainType } from '@/types/integrations'
+import { assuranceEngineService, formatRunExposure } from '@/services/assuranceEngineService'
 import { enterpriseService } from '@/services/enterpriseService'
 import { supplierService } from '@/services/supplierService'
 import { EnterpriseIntegrationCatalogue } from './EnterpriseIntegrationCatalogue'
 import { MANUFACTURING_PLANTS } from '@/mocks/manufacturingData'
-import { formatCurrency, formatDateTime, formatNumber } from '@/domain/formatters'
+import { formatDateTime, formatNumber } from '@/domain/formatters'
 import type { IntegrationExecutionLog } from '@/types/extensions'
 import type { AssuranceEngineRun, ExternalEntityMapping } from '@/types/engine'
 
@@ -73,15 +75,24 @@ export function DataSourcesIntegrationsTab() {
   const { can, requiredRolesFor } = useAuthRole()
   const [togglingMapId, setTogglingMapId] = React.useState<string | null>(null)
   const [mapDialogOpen, setMapDialogOpen] = React.useState(false)
+  const [sourceDialogOpen, setSourceDialogOpen] = React.useState(false)
+  const [creatingSource, setCreatingSource] = React.useState(false)
+  const [processingQueue, setProcessingQueue] = React.useState(false)
+  const [srcCode, setSrcCode] = React.useState('')
+  const [srcName, setSrcName] = React.useState('')
+  const [srcDomain, setSrcDomain] = React.useState<SourceDomainType>('ERP')
+  const [srcVendor, setSrcVendor] = React.useState('SAP S/4HANA')
+  const [srcMode, setSrcMode] = React.useState<IntegrationMode>('SIMULATED')
 
   const { data, isLoading, error, refetch } = useAsyncData(
     async (signal) => {
-      const [intRes, catRes, mapRes, runsRes, supRes] = await Promise.all([
+      const [intRes, catRes, mapRes, runsRes, supRes, healthRes] = await Promise.all([
         rulesAndIntegrationsService.getIntegrationsOverview(signal),
         enterpriseService.listEnterpriseConnectors(signal),
         assuranceEngineService.listExternalMappings(undefined, signal),
         assuranceEngineService.listRuns(signal),
         supplierService.list({}, signal),
+        integrationsApi.getHealth({ signal }),
       ])
       return {
         integrations: intRes.data,
@@ -89,10 +100,60 @@ export function DataSourcesIntegrationsTab() {
         mappings: mapRes.data,
         runs: runsRes.data,
         suppliers: supRes.data,
+        health: healthRes.data,
       }
     },
     []
   )
+
+  const handleRegisterSource = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!srcCode.trim() || !srcName.trim() || !srcVendor.trim()) return
+    setCreatingSource(true)
+    try {
+      const res = await integrationsApi.createSource({
+        systemCode: srcCode.trim().toUpperCase(),
+        name: srcName.trim(),
+        domainType: srcDomain,
+        vendorType: srcVendor.trim(),
+        integrationMode: srcMode,
+        isSimulated: srcMode === 'SIMULATED',
+      })
+      notify({
+        tone: 'success',
+        title: `Source System Registered (${res.data.systemCode})`,
+        description: `${res.data.name} persisted in PostgreSQL source_systems.`,
+      })
+      setSourceDialogOpen(false)
+      setSrcCode('')
+      setSrcName('')
+      refetch()
+    } catch (err) {
+      const norm = normalizeIntegrationsError(err)
+      notify({ tone: 'error', title: 'Registration Failed', description: `${norm.userMessage} (${norm.code})` })
+    } finally {
+      setCreatingSource(false)
+    }
+  }
+
+  const handleProcessWorkerQueue = async () => {
+    setProcessingQueue(true)
+    try {
+      const res = await integrationsApi.processWorkerQueue({ maxEvents: 25 })
+      const d = res.data
+      notify({
+        tone: 'success',
+        title: 'Worker Queue Processed',
+        description: `Claimed ${d.claimedCount}: processed ${d.processedCount}, quarantined ${d.quarantinedCount}, failed ${d.failedCount}.`,
+      })
+      refetch()
+    } catch (err) {
+      const norm = normalizeIntegrationsError(err)
+      notify({ tone: 'error', title: 'Worker Queue Failed', description: `${norm.userMessage} (${norm.code})` })
+    } finally {
+      setProcessingQueue(false)
+    }
+  }
 
   const {
     register,
@@ -260,17 +321,20 @@ export function DataSourcesIntegrationsTab() {
         cell: ({ row }) => <StatusBadge status={row.original.outcome} />,
       },
       {
-        accessorKey: 'calculatedExposureUsd',
+        accessorKey: 'calculatedExposure',
         header: 'Exposure',
-        cell: ({ row }) => (
-          <span
-            className={`font-semibold tabular-nums whitespace-nowrap ${
-              row.original.calculatedExposureUsd > 0 ? 'text-red-700' : 'text-slate-500'
-            }`}
-          >
-            {formatCurrency(row.original.calculatedExposureUsd)}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const exp = formatRunExposure(row.original)
+          return (
+            <span
+              className={`font-mono font-semibold tabular-nums whitespace-nowrap ${
+                exp.isPositive ? 'text-red-700' : 'text-slate-500'
+              }`}
+            >
+              {exp.text}
+            </span>
+          )
+        },
       },
       {
         id: 'link',
@@ -371,17 +435,22 @@ export function DataSourcesIntegrationsTab() {
 
   return (
     <div className="space-y-6">
-      {/* Transparent Simulation Notice */}
-      <div className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-950">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
-        <div className="space-y-0.5">
-          <div className="font-semibold">
-            Entry Point A — Enterprise Integration Center & Continuous Monitoring (Simulated Connectors)
+      {/* Transparent Runtime Notice */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-950">
+        <div className="flex items-start gap-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+          <div className="space-y-0.5">
+            <div className="font-semibold">
+              PostgreSQL Integration Gateway — Source Systems &amp; Dev Fixture Sync
+            </div>
+            <p className="text-blue-900/85">
+              Source records, batches, and checkpoints persist in PostgreSQL. Sources marked <code>DEV_FIXTURE_BACKEND</code> execute deterministic server-side fixture bundles, not live external customer ERP/CLM instances.
+            </p>
           </div>
-          <p className="text-blue-900/85">
-            ERP, Procurement/CLM, WMS, QMS, Finance/AP, CMMS, Email (Outlook/Gmail), Cloud Storage (SharePoint/OneDrive), and SFTP/Webhook feeds use synthetic manufacturing snapshots. Connector failures never mark a supplier non-compliant — delayed records stay in <code>INCOMPLETE_PENDING</code>.
-          </p>
         </div>
+        <Button size="sm" variant="outline" asChild>
+          <Link to="/integrations">Open Unified Integrations Hub</Link>
+        </Button>
       </div>
 
       {!canSync && (
@@ -420,6 +489,34 @@ export function DataSourcesIntegrationsTab() {
           tone={runsSummary.exceptionCount > 0 ? 'red' : 'emerald'}
           icon={<RefreshCw className="h-4 w-4" />}
         />
+      </div>
+
+      {/* Gateway Actions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs">
+        <span className="text-slate-600">
+          Runtime: <strong className="font-mono text-slate-900">{data.health.runtimeMode ?? 'POSTGRESQL_DURABLE_WORKER'}</strong> •
+          Sources: <strong>{data.health.sourceCount}</strong> •
+          Open Quarantine: <strong>{data.health.openQuarantineCount}</strong>
+        </span>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!can('integrations:sync') || processingQueue}
+            onClick={() => void handleProcessWorkerQueue()}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            {processingQueue ? 'Processing...' : 'Process Worker Queue'}
+          </Button>
+          <Button
+            size="sm"
+            disabled={!canConfigure}
+            onClick={() => setSourceDialogOpen(true)}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Register Source System
+          </Button>
+        </div>
       </div>
 
       {/* Full 15-Connector Enterprise Integration Catalogue + Email Attachment Feed */}
@@ -604,6 +701,73 @@ export function DataSourcesIntegrationsTab() {
               </Button>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Saving...' : 'Save Mapping'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {/* Register Source System Dialog (POST /api/v1/integrations/sources) */}
+      <Dialog open={sourceDialogOpen} onOpenChange={(o) => !creatingSource && setSourceDialogOpen(o)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Register Enterprise Source System</DialogTitle>
+            <DialogDescription>
+              Register a simulated or external ERP, CMMS, QMS, DMS, CLM, or Email source system.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleRegisterSource} className="space-y-3">
+            <FormField label="System Code" htmlFor="srcCode" required>
+              <Input
+                id="srcCode"
+                value={srcCode}
+                onChange={(e) => setSrcCode(e.target.value)}
+                placeholder="SAP-S4-PROD"
+                required
+              />
+            </FormField>
+            <FormField label="Display Name" htmlFor="srcName" required>
+              <Input
+                id="srcName"
+                value={srcName}
+                onChange={(e) => setSrcName(e.target.value)}
+                placeholder="SAP S/4HANA Production"
+                required
+              />
+            </FormField>
+            <FormField label="Domain" htmlFor="srcDomain" required>
+              <Select value={srcDomain} onValueChange={(v) => setSrcDomain(v as SourceDomainType)}>
+                <SelectTrigger id="srcDomain"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(['ERP', 'CMMS', 'QMS', 'DMS', 'CLM', 'EMAIL', 'WMS', 'ITSM'] as SourceDomainType[]).map((d) => (
+                    <SelectItem key={d} value={d}>{d}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <FormField label="Vendor / Platform" htmlFor="srcVendor" required>
+              <Input
+                id="srcVendor"
+                value={srcVendor}
+                onChange={(e) => setSrcVendor(e.target.value)}
+                required
+              />
+            </FormField>
+            <FormField label="Integration Mode" htmlFor="srcMode" required>
+              <Select value={srcMode} onValueChange={(v) => setSrcMode(v as IntegrationMode)}>
+                <SelectTrigger id="srcMode"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(['SIMULATED', 'REST_API', 'WEBHOOK', 'POLLING', 'SFTP', 'MANUAL_IMPORT'] as IntegrationMode[]).map((m) => (
+                    <SelectItem key={m} value={m}>{m}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setSourceDialogOpen(false)} disabled={creatingSource}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={creatingSource}>
+                {creatingSource ? 'Registering...' : 'Register Source'}
               </Button>
             </DialogFooter>
           </form>

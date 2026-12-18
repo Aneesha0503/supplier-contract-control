@@ -224,7 +224,7 @@ export interface DataSourceConnector {
   systemName: string
   vendorPlatform: string
   domain: IntegrationDomain
-  isSimulated: true
+  isSimulated: boolean
   connectionStatus: ConnectorStatus
   lastSyncAt: string
   syncCadence: string

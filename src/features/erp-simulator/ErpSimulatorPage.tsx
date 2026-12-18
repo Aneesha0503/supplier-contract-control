@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { INITIAL_CONTRACTS, INITIAL_SUPPLIERS, MANUFACTURING_PLANTS } from '@/mocks/manufacturingData'
-import { ERP_MATERIAL_MASTER, workspaceDemoStore } from '@/mocks/workspaceDemoStore'
+import { ERP_MATERIAL_MASTER, erpSimulatorStore } from '@/simulators/erp/erpStore'
 import { formatCurrency, formatDate } from '@/domain/formatters'
 import type { ErpInvoice, ErpPoStatus, ErpPurchaseOrder } from '@/types/platformWorkspaces'
 
@@ -72,7 +72,7 @@ export function ErpSimulatorPage() {
   const navigate = useNavigate()
   const { notify } = useToast()
   const [activeModule, setActiveModule] = React.useState<ErpModuleKey>('dashboard')
-  const [snapshot, setSnapshot] = React.useState(() => workspaceDemoStore.getSnapshot())
+  const [snapshot, setSnapshot] = React.useState(() => erpSimulatorStore.getSnapshot())
   const [search, setSearch] = React.useState('')
 
   // Modals
@@ -103,11 +103,13 @@ export function ErpSimulatorPage() {
   const [qmsNotes, setQmsNotes] = React.useState('Ultrasonic inspection detected surface micro-porosity above tolerance')
 
   const [invPoNumber, setInvPoNumber] = React.useState(() => snapshot.erpPurchaseOrders[0]?.poNumber ?? '')
+  const [invBilledQty, setInvBilledQty] = React.useState('')
+  const [invUnitPrice, setInvUnitPrice] = React.useState('')
   const [invAmount, setInvAmount] = React.useState('648000')
 
   React.useEffect(() => {
-    return workspaceDemoStore.subscribe(() => {
-      setSnapshot(workspaceDemoStore.getSnapshot())
+    return erpSimulatorStore.subscribe(() => {
+      setSnapshot(erpSimulatorStore.getSnapshot())
     })
   }, [])
 
@@ -128,7 +130,7 @@ export function ErpSimulatorPage() {
     e.preventDefault()
     const mat = ERP_MATERIAL_MASTER.find((m) => m.skuCode === poSku) ?? ERP_MATERIAL_MASTER[0]
     const ctr = INITIAL_CONTRACTS.find((c) => c.supplierId === poSupplierId) ?? INITIAL_CONTRACTS[0]
-    const created = workspaceDemoStore.createPurchaseOrder({
+    const created = erpSimulatorStore.createPurchaseOrder({
       supplierId: poSupplierId,
       plant: poPlant,
       contractId: ctr.id,
@@ -139,17 +141,19 @@ export function ErpSimulatorPage() {
       unitPriceUsd: Math.max(1, Number(poUnitPrice) || mat.standardCostUsd),
       expectedDeliveryDate: poDeliveryDate,
     })
+    setGrnPoNumber(created.poNumber)
+    setInvPoNumber(created.poNumber)
     setCreatePoOpen(false)
     notify({
       tone: 'success',
-      title: `Created ${created.poNumber}`,
-      description: 'Persisted in ERP Simulator and emitted PO Created event to SCC Event Monitoring.',
+      title: `Created ${created.poNumber} (Browser Simulator)`,
+      description: 'Saved in local browser ApexERP store (sim_erp_state_v1). Not transmitted to FastAPI PostgreSQL.',
     })
   }
 
   const handleRecordGrn = (e: React.FormEvent) => {
     e.preventDefault()
-    const created = workspaceDemoStore.recordGoodsReceipt({
+    const created = erpSimulatorStore.recordGoodsReceipt({
       poNumber: grnPoNumber,
       receivedQty: Math.max(1, Number(grnRecQty) || 0),
       acceptedQty: Math.max(0, Number(grnAccQty) || 0),
@@ -157,18 +161,19 @@ export function ErpSimulatorPage() {
       warehouseDock: grnDock,
     })
     if (created) {
+      setQmsGrnNumber(created.grnNumber)
       setRecordGrnOpen(false)
       notify({
         tone: 'success',
-        title: `Recorded ${created.grnNumber}`,
-        description: `Goods receipt linked to ${created.poNumber} and emitted to SCC Event Monitoring.`,
+        title: `Recorded ${created.grnNumber} (Browser Simulator)`,
+        description: `Goods receipt linked to ${created.poNumber} in browser localStorage (not pushed to FastAPI PostgreSQL).`,
       })
     }
   }
 
   const handleRecordQms = (e: React.FormEvent) => {
     e.preventDefault()
-    const created = workspaceDemoStore.recordQualityInspection({
+    const created = erpSimulatorStore.recordQualityInspection({
       grnNumber: qmsGrnNumber,
       acceptedQty: Math.max(0, Number(qmsAccQty) || 0),
       rejectedQty: Math.max(0, Number(qmsRejQty) || 0),
@@ -179,27 +184,31 @@ export function ErpSimulatorPage() {
       setRecordQmsOpen(false)
       notify({
         tone: created.rejectedQty > 0 ? 'error' : 'success',
-        title: `Logged ${created.inspectionNumber}`,
-        description: `Quality inspection (${created.result}) persisted and emitted to SCC.`,
+        title: `Logged ${created.inspectionNumber} (Browser Simulator)`,
+        description: `Quality inspection (${created.result}) saved in browser localStorage only.`,
       })
     }
   }
 
   const handleCreateInvoice = (e: React.FormEvent) => {
     e.preventDefault()
-    const created = workspaceDemoStore.createInvoice({
+    const parsedQty = Number(invBilledQty)
+    const parsedRate = Number(invUnitPrice)
+    const created = erpSimulatorStore.createInvoice({
       poNumber: invPoNumber,
       invoiceAmountUsd: Math.max(1, Number(invAmount) || 0),
+      invoicedQty: parsedQty > 0 ? parsedQty : undefined,
+      invoicedUnitPriceUsd: parsedRate > 0 ? parsedRate : undefined,
     })
     if (created) {
       setCreateInvOpen(false)
       notify({
         tone: created.varianceUsd > 0 ? 'error' : 'success',
-        title: `Posted ${created.invoiceNumber}`,
+        title: `Posted ${created.invoiceNumber} (Browser Simulator)`,
         description:
           created.varianceUsd > 0
-            ? `Detected +${formatCurrency(created.varianceUsd)} variance — AP hold triggered and emitted to SCC.`
-            : 'Invoice matched cleanly against contracted PO value.',
+            ? `Detected +${formatCurrency(created.varianceUsd)} variance in browser ApexERP localStorage (not pushed to FastAPI).`
+            : 'Invoice saved in local browser ApexERP store.',
       })
     }
   }
@@ -234,7 +243,7 @@ export function ErpSimulatorPage() {
             size="sm"
             variant="outline"
             onClick={() => {
-              workspaceDemoStore.resetDemoState()
+              erpSimulatorStore.reset()
               notify({ tone: 'info', title: 'ERP Demo Reset', description: 'Restored initial synthetic ERP records.' })
             }}
             className="hidden md:inline-flex border-emerald-700/60 bg-transparent text-emerald-100 hover:bg-emerald-900/60 hover:text-white"
@@ -525,7 +534,7 @@ export function ErpSimulatorPage() {
                           <Select
                             value={po.status}
                             onValueChange={(next) => {
-                              workspaceDemoStore.updatePoStatus(po.id, next as ErpPoStatus)
+                              erpSimulatorStore.updatePoStatus(po.id, next as ErpPoStatus)
                               notify({ tone: 'info', title: `${po.poNumber} Updated`, description: `Status changed to ${next}.` })
                             }}
                           >
@@ -620,7 +629,7 @@ export function ErpSimulatorPage() {
                           <Select
                             value={inv.paymentStatus}
                             onValueChange={(next) => {
-                              workspaceDemoStore.updatePaymentStatus(inv.id, next as ErpInvoice['paymentStatus'])
+                              erpSimulatorStore.updatePaymentStatus(inv.id, next as ErpInvoice['paymentStatus'])
                               notify({ tone: 'info', title: `${inv.invoiceNumber} Payment Updated`, description: `Set to ${next}.` })
                             }}
                           >
@@ -1040,12 +1049,51 @@ export function ErpSimulatorPage() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Billed Qty (Optional)</label>
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="e.g. 560 or 1000"
+                  value={invBilledQty}
+                  onChange={(e) => {
+                    const nextQty = e.target.value
+                    setInvBilledQty(nextQty)
+                    const qNum = Number(nextQty)
+                    const rNum = Number(invUnitPrice)
+                    if (qNum > 0 && rNum > 0) {
+                      setInvAmount(String(Math.round(qNum * rNum)))
+                    }
+                  }}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Billed Unit Price USD (Optional)</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min={0.01}
+                  placeholder="e.g. 450.00"
+                  value={invUnitPrice}
+                  onChange={(e) => {
+                    const nextRate = e.target.value
+                    setInvUnitPrice(nextRate)
+                    const qNum = Number(invBilledQty)
+                    const rNum = Number(nextRate)
+                    if (qNum > 0 && rNum > 0) {
+                      setInvAmount(String(Math.round(qNum * rNum)))
+                    }
+                  }}
+                />
+              </div>
+            </div>
             <div className="space-y-1">
               <label className="font-medium text-slate-700">Submitted Invoice Subtotal (USD, pre-tax)</label>
               <Input type="number" step="0.01" min={1} value={invAmount} onChange={(e) => setInvAmount(e.target.value)} />
               <div className="flex items-center gap-1.5 text-[11px] text-amber-700 pt-1">
                 <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                Enter an amount exceeding the PO contracted value to trigger an automatic variance alert in SCC.
+                Enter an amount or unit price exceeding contracted terms to trigger an automatic SCC price variance hold.
               </div>
             </div>
             <DialogFooter>

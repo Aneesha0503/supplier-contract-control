@@ -46,6 +46,30 @@ export interface Supplier {
   accountOwner: string
   isoCertifications: string[]
   notes: string
+  // Integration-first provenance & identity lifecycle fields returned by FastAPI
+  monitoringEnabled?: boolean
+  legalEntityId?: string | null
+  normalizedName?: string | null
+  recordOrigin?: 'MANUAL' | 'INTEGRATED' | 'SEED' | string
+  sourceSystemId?: string | null
+  externalRecordId?: string | null
+  externalVersion?: string | null
+  sourceUpdatedAt?: string | null
+  lastSyncedAt?: string | null
+  syncStatus?: string | null
+  identityVerificationStatus?: string | null
+  candidateReviewStatus?: string | null
+}
+
+export interface SupplierGovernancePatchPayload {
+  tier?: SupplierTier | string
+  riskLevel?: RiskLevel | string
+  category?: string
+  accountOwner?: string
+  notes?: string
+  monitoringEnabled?: boolean
+  plantsServed?: string[]
+  isoCertifications?: string[]
 }
 
 export interface CreateSupplierPayload {

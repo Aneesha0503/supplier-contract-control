@@ -1,8 +1,7 @@
-import {
+import type {
   computePartialDeliverySummary,
   computeReconciliationSummary,
 } from '@/domain/assuranceMetrics'
-import { mockRepository } from '@/mocks/mockRepository'
 import { apiRequest } from './apiClient'
 import type { ApiResponse } from '@/types/api'
 import type { PartialGrnDelivery } from '@/types/completeness'
@@ -39,27 +38,6 @@ export const reconciliationService = {
     return apiRequest<GoodsReconciliationDto>('/reconciliation/goods', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const rows: EnrichedGoodsReconciliationRow[] = mockRepository
-          .getGoodsReconciliations()
-          .map((row) => {
-            const split = mockRepository.getPartialGrnBreakdown(row.id)
-            if (!split) return row
-            return {
-              ...row,
-              partialDelivery: {
-                poNumber: split.poNumber,
-                uom: split.uom,
-                deliveries: split.deliveries,
-                summary: computePartialDeliverySummary(split.orderedQty, split.deliveries),
-              },
-            }
-          })
-        return {
-          rows,
-          summary: computeReconciliationSummary(rows),
-        }
-      },
     })
   },
 
@@ -69,13 +47,6 @@ export const reconciliationService = {
     return apiRequest<ServiceReconciliationDto>('/reconciliation/services', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const rows = mockRepository.getServiceReconciliations()
-        return {
-          rows,
-          summary: computeReconciliationSummary(rows),
-        }
-      },
     })
   },
 }

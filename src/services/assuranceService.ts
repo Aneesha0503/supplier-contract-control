@@ -1,14 +1,14 @@
 import {
   computeCaseTimelineProgress,
   computeClosureReadiness,
-  computeExceptionTriageSummary,
-  computeGoodsAssuranceSummary,
+  type computeExceptionTriageSummary,
+  type computeGoodsAssuranceSummary,
   computeRecoveryCalculationBreakdown,
   computeRecoverySummary,
-  computeServicesAssuranceSummary,
+  type computeServicesAssuranceSummary,
 } from '@/domain/assuranceMetrics'
-import { mockRepository } from '@/mocks/mockRepository'
 import { apiRequest } from './apiClient'
+import { contractService } from './contractService'
 import type { ApiResponse } from '@/types/api'
 import type {
   AssuranceCase,
@@ -60,13 +60,6 @@ export const assuranceService = {
     return apiRequest<GoodsAssuranceDto>('/assurance/goods', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const records = mockRepository.getGoodsReceipts()
-        return {
-          records,
-          summary: computeGoodsAssuranceSummary(records),
-        }
-      },
     })
   },
 
@@ -74,46 +67,39 @@ export const assuranceService = {
     return apiRequest<ServicesAssuranceDto>('/assurance/services', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const records = mockRepository.getWorkOrders()
-        return {
-          records,
-          summary: computeServicesAssuranceSummary(records),
-        }
-      },
     })
   },
 
   async getObligationsAndRecovery(signal?: AbortSignal): Promise<ApiResponse<ObligationsRecoveryDto>> {
-    return apiRequest<ObligationsRecoveryDto>('/assurance/obligations-recovery', {
-      method: 'GET',
-      signal,
-      mockHandler: () => {
-        const obligations: ObligationWithContext[] = mockRepository.getContracts().flatMap((c) =>
-          c.obligations.map((obl) => ({
-            ...obl,
-            contractId: c.id,
-            contractNumber: c.contractNumber,
-            supplierId: c.supplierId,
-            supplierName: c.supplierName,
-          }))
-        )
-        const claims = mockRepository.getRecoveryClaims()
-        const cases = mockRepository.getAssuranceCases()
-        return {
-          obligations,
-          claims,
-          summary: computeRecoverySummary(claims, cases),
-        }
+    // Compose live obligations from PostgreSQL contracts + live assurance cases
+    const [contractsRes, casesRes] = await Promise.all([
+      contractService.list({}, signal),
+      this.listCases(signal),
+    ])
+    const obligations: ObligationWithContext[] = contractsRes.data.flatMap((c) =>
+      c.obligations.map((obl) => ({
+        ...obl,
+        contractId: c.id,
+        contractNumber: c.contractNumber,
+        supplierId: c.supplierId,
+        supplierName: c.supplierName,
+      }))
+    )
+    const claims: RecoveryClaim[] = []
+    return {
+      data: {
+        obligations,
+        claims,
+        summary: computeRecoverySummary(claims, casesRes.data),
       },
-    })
+      meta: contractsRes.meta,
+    }
   },
 
   async listExceptions(signal?: AbortSignal): Promise<ApiResponse<ComplianceException[]>> {
     return apiRequest<ComplianceException[]>('/assurance/exceptions', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getExceptions(),
     })
   },
 
@@ -121,7 +107,6 @@ export const assuranceService = {
     return apiRequest<AssuranceCase[]>('/assurance/cases', {
       method: 'GET',
       signal,
-      mockHandler: () => mockRepository.getAssuranceCases(),
     })
   },
 
@@ -129,7 +114,6 @@ export const assuranceService = {
     return apiRequest<AssuranceCase>('/assurance/cases', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.createAssuranceCase(payload),
     })
   },
 
@@ -151,49 +135,42 @@ export const assuranceService = {
       linkedDocuments: RepositoryDocument[]
     }>
   > {
-    return apiRequest(`/assurance/cases/${caseId}`, {
+    const res = await apiRequest<{
+      assuranceCase: AssuranceCase
+      timeline?: CaseTimelineStage[]
+      progress?: ReturnType<typeof computeCaseTimelineProgress>
+      evidenceComparisons?: EvidenceComparisonItem[]
+      recoveryBreakdown?: ReturnType<typeof computeRecoveryCalculationBreakdown>
+      clarifications?: SupplierClarificationMessage[]
+      capas?: CorrectiveActionItem[]
+      closureGates?: CaseClosureGateItem[]
+      closureReadiness?: ReturnType<typeof computeClosureReadiness>
+      linkedExceptions?: ComplianceException[]
+      linkedDocuments?: RepositoryDocument[]
+    }>(`/assurance/cases/${caseId}`, {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const assuranceCase = mockRepository.getAssuranceCaseById(caseId)
-        if (!assuranceCase) {
-          throw new Error(`Assurance case "${caseId}" was not found.`)
-        }
-        const timeline = mockRepository.getCaseTimeline(caseId)
-        const evidenceComparisons = mockRepository.getCaseEvidenceComparisons(caseId)
-        const recoveryLines = mockRepository.getCaseRecoveryLines(caseId)
-        const clarifications = mockRepository.getCaseClarifications(caseId)
-        const capas = mockRepository.getCaseCapas(caseId)
-        const closureGates = mockRepository.getCaseClosureGates(caseId)
-        const linkedExceptions = mockRepository
-          .getExceptions()
-          .filter(
-            (e) =>
-              assuranceCase.linkedExceptionIds.includes(e.id) ||
-              e.linkedCaseId === assuranceCase.id
-          )
-        const linkedDocuments = mockRepository
-          .getDocuments()
-          .filter(
-            (d) =>
-              d.contractId === assuranceCase.contractId ||
-              d.supplierId === assuranceCase.supplierId
-          )
-        return {
-          assuranceCase,
-          timeline,
-          progress: computeCaseTimelineProgress(timeline),
-          evidenceComparisons,
-          recoveryBreakdown: computeRecoveryCalculationBreakdown(recoveryLines),
-          clarifications,
-          capas,
-          closureGates,
-          closureReadiness: computeClosureReadiness(closureGates),
-          linkedExceptions,
-          linkedDocuments,
-        }
-      },
     })
+
+    const timeline = res.data.timeline ?? []
+    const closureGates = res.data.closureGates ?? []
+    return {
+      ...res,
+      data: {
+        assuranceCase: res.data.assuranceCase,
+        timeline,
+        progress: res.data.progress ?? computeCaseTimelineProgress(timeline),
+        evidenceComparisons: res.data.evidenceComparisons ?? [],
+        recoveryBreakdown:
+          res.data.recoveryBreakdown ?? computeRecoveryCalculationBreakdown([]),
+        clarifications: res.data.clarifications ?? [],
+        capas: res.data.capas ?? [],
+        closureGates,
+        closureReadiness: res.data.closureReadiness ?? computeClosureReadiness(closureGates),
+        linkedExceptions: res.data.linkedExceptions ?? [],
+        linkedDocuments: res.data.linkedDocuments ?? [],
+      },
+    }
   },
 
   async completeTimelineStage(
@@ -204,7 +181,6 @@ export const assuranceService = {
     return apiRequest<CaseTimelineStage[]>(`/assurance/cases/${caseId}/timeline/${stageId}`, {
       method: 'PATCH',
       body: { reviewNote },
-      mockHandler: () => mockRepository.completeCaseTimelineStage(caseId, stageId, reviewNote),
     })
   },
 
@@ -218,7 +194,6 @@ export const assuranceService = {
       {
         method: 'PATCH',
         body: { verified },
-        mockHandler: () => mockRepository.toggleEvidenceVerification(caseId, comparisonId, verified),
       }
     )
   },
@@ -230,7 +205,6 @@ export const assuranceService = {
     return apiRequest<SupplierClarificationMessage>(`/assurance/cases/${caseId}/clarifications`, {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.addCaseClarification(caseId, payload),
     })
   },
 
@@ -241,7 +215,6 @@ export const assuranceService = {
     return apiRequest<CorrectiveActionItem>(`/assurance/cases/${caseId}/capas`, {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.addCaseCapa(caseId, payload),
     })
   },
 
@@ -253,7 +226,16 @@ export const assuranceService = {
     return apiRequest<CorrectiveActionItem>(`/assurance/cases/${caseId}/capas/${capaId}`, {
       method: 'PATCH',
       body: { status },
-      mockHandler: () => mockRepository.updateCapaStatus(caseId, capaId, status),
+    })
+  },
+
+  async setCaseCapaCompleted(
+    caseId: string,
+    capaCompleted: boolean
+  ): Promise<ApiResponse<{ id: string; capaCompleted: boolean }>> {
+    return apiRequest<{ id: string; capaCompleted: boolean }>(`/assurance/cases/${caseId}/capa`, {
+      method: 'PATCH',
+      body: { capaCompleted },
     })
   },
 
@@ -263,16 +245,12 @@ export const assuranceService = {
       summary: ReturnType<typeof computeExceptionTriageSummary>
     }>
   > {
-    return apiRequest('/assurance/exceptions/triage', {
+    return apiRequest<{
+      exceptions: ComplianceException[]
+      summary: ReturnType<typeof computeExceptionTriageSummary>
+    }>('/assurance/exceptions/triage', {
       method: 'GET',
       signal,
-      mockHandler: () => {
-        const exceptions = mockRepository.getExceptions()
-        return {
-          exceptions,
-          summary: computeExceptionTriageSummary(exceptions),
-        }
-      },
     })
   },
 
@@ -282,14 +260,12 @@ export const assuranceService = {
     return apiRequest<ComplianceException>(`/assurance/exceptions/${payload.exceptionId}/triage`, {
       method: 'PATCH',
       body: payload,
-      mockHandler: () => mockRepository.updateExceptionTriage(payload),
     })
   },
 
   async convertExceptionToCase(exceptionId: string): Promise<ApiResponse<AssuranceCase>> {
     return apiRequest<AssuranceCase>(`/assurance/exceptions/${exceptionId}/convert-to-case`, {
       method: 'POST',
-      mockHandler: () => mockRepository.convertExceptionToCase(exceptionId),
     })
   },
 }

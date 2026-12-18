@@ -1,6 +1,6 @@
 import { computeAssuranceRunsSummary } from '@/domain/assuranceMetrics'
-import { mockRepository } from '@/mocks/mockRepository'
 import { apiRequest } from './apiClient'
+import { goodsAssuranceApi } from './goodsAssuranceApi'
 import type { ApiResponse } from '@/types/api'
 import type { AssuranceCase } from '@/types/assurance'
 import type { ContractObligation } from '@/types/contract'
@@ -12,6 +12,38 @@ import type {
   ExternalEntityMapping,
 } from '@/types/engine'
 
+const DECIMAL_PATTERN = /^(-?)(\d+)(?:\.(\d+))?$/
+
+/**
+ * Formats an `AssuranceEngineRun`'s exposure using strictly string-based decimal formatting
+ * (zero floating-point parsing). Returns `—` when exposure is unavailable.
+ */
+export function formatRunExposure(
+  run: Pick<AssuranceEngineRun, 'calculatedExposure' | 'calculatedExposureUsd' | 'currency'>
+): { text: string; isPositive: boolean } {
+  const raw =
+    typeof run.calculatedExposure === 'string' && run.calculatedExposure.trim() !== ''
+      ? run.calculatedExposure.trim()
+      : typeof run.calculatedExposureUsd === 'number'
+        ? String(run.calculatedExposureUsd)
+        : null
+
+  if (raw === null) {
+    return { text: '—', isPositive: false }
+  }
+
+  const currency = run.currency ?? 'USD'
+  const match = DECIMAL_PATTERN.exec(raw)
+  if (!match) {
+    return { text: `${raw} ${currency}`, isPositive: false }
+  }
+  const [, sign, intPart, fracPart] = match
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const formatted = fracPart !== undefined ? `${sign}${grouped}.${fracPart}` : `${sign}${grouped}`
+  const isPositive = sign !== '-' && /[1-9]/.test(raw)
+  return { text: `${formatted} ${currency}`, isPositive }
+}
+
 export const assuranceEngineService = {
   async listRuns(signal?: AbortSignal): Promise<
     ApiResponse<{
@@ -19,17 +51,47 @@ export const assuranceEngineService = {
       summary: ReturnType<typeof computeAssuranceRunsSummary>
     }>
   > {
-    return apiRequest('/assurance/runs', {
-      method: 'GET',
-      signal,
-      mockHandler: () => {
-        const runs = mockRepository.getAssuranceRuns()
-        return {
-          runs,
-          summary: computeAssuranceRunsSummary(runs),
-        }
+    const evalsRes = await goodsAssuranceApi.listEvaluations({ limit: 50 }, { signal })
+    const runs: AssuranceEngineRun[] = evalsRes.data.map((ev) => ({
+      id: ev.evaluationId,
+      runCode: ev.runCode,
+      entryPoint: 'On-Demand Investigation',
+      businessModule: 'Goods Assurance',
+      supplierId: ev.supplierId,
+      supplierName: ev.supplierId.slice(0, 8),
+      contractId: ev.contractId ?? '',
+      contractNumber: ev.contractId ? ev.contractId.slice(0, 8) : '—',
+      periodStart: ev.executedAt,
+      periodEnd: ev.executedAt,
+      initiatedBy: ev.initiatedBy,
+      executedAt: ev.executedAt,
+      transactionsEvaluated: 1,
+      uploadedDocsCount: 0,
+      rulesExecuted: [ev.ruleVersion],
+      outcome:
+        ev.overallOutcome === 'COMPLIANT'
+          ? 'PASS'
+          : ev.overallOutcome === 'POTENTIAL_DISCREPANCY'
+            ? 'POTENTIAL_EXCEPTION'
+            : 'INCOMPLETE_PENDING',
+      // Preserve authoritative backend DecimalString verbatim; never fabricate 0 when missing.
+      calculatedExposure:
+        typeof ev.calculatedExposure === 'string' && ev.calculatedExposure.trim() !== ''
+          ? ev.calculatedExposure.trim()
+          : null,
+      currency: ev.currency ?? null,
+      calculatedExposureUsd: null,
+      summary: ev.summary,
+      missingEvidenceNotes: [],
+      dedupeKey: ev.evidenceFingerprint,
+    }))
+    return {
+      data: {
+        runs,
+        summary: computeAssuranceRunsSummary(runs),
       },
-    })
+      meta: evalsRes.meta,
+    }
   },
 
   async executeOnDemandInvestigation(
@@ -38,7 +100,6 @@ export const assuranceEngineService = {
     return apiRequest<AssuranceEngineRun>('/assurance/investigations/run', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.executeOnDemandInvestigation(payload),
     })
   },
 
@@ -46,7 +107,6 @@ export const assuranceEngineService = {
     return apiRequest<AssuranceCase>(`/assurance/runs/${runId}/open-case`, {
       method: 'POST',
       body: { actorName },
-      mockHandler: () => mockRepository.openCaseFromRun(runId, actorName),
     })
   },
 
@@ -54,12 +114,16 @@ export const assuranceEngineService = {
     supplierId?: string,
     signal?: AbortSignal
   ): Promise<ApiResponse<ExternalEntityMapping[]>> {
-    return apiRequest<ExternalEntityMapping[]>('/integrations/mappings', {
+    const res = await apiRequest<ExternalEntityMapping[]>('/integrations/mappings', {
       method: 'GET',
       query: { supplier_id: supplierId },
       signal,
-      mockHandler: () => mockRepository.getExternalMappings(supplierId),
     })
+    const rows = Array.isArray(res.data) ? res.data : []
+    return {
+      ...res,
+      data: supplierId ? rows.filter((m) => m.supplierId === supplierId) : rows,
+    }
   },
 
   async createExternalMapping(
@@ -68,7 +132,6 @@ export const assuranceEngineService = {
     return apiRequest<ExternalEntityMapping>('/integrations/mappings', {
       method: 'POST',
       body: payload,
-      mockHandler: () => mockRepository.createExternalMapping(payload),
     })
   },
 
@@ -79,7 +142,6 @@ export const assuranceEngineService = {
     return apiRequest<ExternalEntityMapping>(`/integrations/mappings/${mappingId}`, {
       method: 'PATCH',
       body: { monitoringEnabled },
-      mockHandler: () => mockRepository.toggleExternalMapping(mappingId, monitoringEnabled),
     })
   },
 
@@ -93,8 +155,6 @@ export const assuranceEngineService = {
       {
         method: 'POST',
         body: { actorName },
-        mockHandler: () =>
-          mockRepository.verifyContractObligation(contractId, obligationId, actorName),
       }
     )
   },
@@ -103,14 +163,10 @@ export const assuranceEngineService = {
     caseId: string,
     signal?: AbortSignal
   ): Promise<ApiResponse<AiInvestigationReport | null>> {
-    return apiRequest<AiInvestigationReport | null>(
-      `/assurance/cases/${caseId}/ai-investigation`,
-      {
-        method: 'GET',
-        signal,
-        mockHandler: () => mockRepository.getAiInvestigation(caseId),
-      }
-    )
+    return apiRequest<AiInvestigationReport | null>(`/assurance/cases/${caseId}/ai-investigation`, {
+      method: 'GET',
+      signal,
+    })
   },
 
   async runAiInvestigation(
@@ -120,7 +176,6 @@ export const assuranceEngineService = {
     return apiRequest<AiInvestigationReport>(`/assurance/cases/${caseId}/ai-investigate`, {
       method: 'POST',
       body: { actorName },
-      mockHandler: () => mockRepository.runAiInvestigation(caseId, actorName),
     })
   },
 
@@ -132,8 +187,6 @@ export const assuranceEngineService = {
     return apiRequest<AssuranceCase>(`/assurance/cases/${caseId}/settlement`, {
       method: 'POST',
       body: { settlementRef, actorName },
-      mockHandler: () =>
-        mockRepository.recordSimulatedSettlement(caseId, settlementRef, actorName),
     })
   },
 
@@ -141,10 +194,12 @@ export const assuranceEngineService = {
     caseId: string,
     actorName: string
   ): Promise<ApiResponse<AssuranceCase>> {
-    return apiRequest<AssuranceCase>(`/assurance/cases/${caseId}/close`, {
+    return apiRequest<AssuranceCase>(`/assurance/cases/${caseId}/transition`, {
       method: 'POST',
-      body: { actorName },
-      mockHandler: () => mockRepository.executeVerifiedCaseClosure(caseId, actorName),
+      body: {
+        targetState: 'CLOSED',
+        reason: `Verified closure executed by ${actorName || 'authorized reviewer'}.`,
+      },
     })
   },
 }

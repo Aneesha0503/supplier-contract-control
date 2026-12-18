@@ -74,19 +74,24 @@ export interface CreateCapaPayload {
 }
 
 // 7. Contract Amendment & Version History
-export type AmendmentStatus = 'Executed' | 'Superseded' | 'In Legal Review'
+export type AmendmentStatus = 'Executed' | 'Executed Active' | 'Superseded' | 'In Legal Review'
 
 export interface ContractAmendmentVersion {
   id: string
-  versionNumber: string
+  contractId?: string
+  versionNumber?: string
+  /** Backend serializer emits `version`; normalized in `contractService.ts`. */
+  version?: string
   amendmentCode: string
   title: string
   effectiveDate: string
-  status: AmendmentStatus
-  commercialDeltaUsd: number
-  modifiedClauses: string[]
-  legalApprover: string
-  changeSummary: string
+  status: AmendmentStatus | string
+  commercialDeltaUsd: number | null
+  modifiedClauses?: string[]
+  legalApprover?: string | null
+  changeSummary?: string
+  /** Backend serializer emits `summary`; normalized in `contractService.ts`. */
+  summary?: string
 }
 
 // 8. Partial Delivery & Multiple GRN Reconciliation

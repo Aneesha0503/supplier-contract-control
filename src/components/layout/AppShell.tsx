@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  LogOut,
   Menu,
   Play,
   Search,
@@ -12,9 +13,8 @@ import {
 } from 'lucide-react'
 import { APP_NAVIGATION, NAV_GROUPS } from './navigation'
 import { cn } from '@/lib/utils'
-import { MANUFACTURING_PLANTS } from '@/mocks/manufacturingData'
-import { DEMO_USER_PROFILES, type UserRole } from '@/domain/permissions'
 import { useAuthRole } from '@/components/shared/AuthRoleProvider'
+import { supplierService } from '@/services/supplierService'
 import { Button } from '@/components/ui/button'
 import { OnDemandInvestigationDialog } from '@/features/assurance-cases/components/OnDemandInvestigationDialog'
 import {
@@ -43,22 +43,25 @@ export function usePlantScope() {
 
 function getRouteMeta(pathname: string, search: string): { section: string; detailLabel?: string } {
   if (pathname.startsWith('/suppliers/')) {
-    return { section: 'Suppliers', detailLabel: 'Supplier Profile' }
+    return { section: 'Supplier Intelligence', detailLabel: 'Supplier Provenance & Governance' }
   }
   if (pathname.startsWith('/contracts/')) {
-    return { section: 'Contracts', detailLabel: 'Contract Control Record' }
+    return { section: 'Contract Intelligence', detailLabel: 'Contract Control Record' }
   }
   if (pathname.startsWith('/assurance-cases/')) {
     return { section: 'Assurance Cases', detailLabel: 'Case Investigation Workbench' }
   }
+  if (pathname === '/integrations') {
+    return { section: 'Integrations Hub' }
+  }
   if (pathname === '/ai-assistant') {
-    return { section: 'Intelligence', detailLabel: 'Conversational AI' }
+    return { section: 'Overview & AI', detailLabel: 'Conversational AI' }
   }
   if (pathname === '/event-monitoring') {
-    return { section: 'Automation', detailLabel: 'Event Monitoring' }
+    return { section: 'Integrations & Governance', detailLabel: 'Event Monitoring' }
   }
   if (pathname === '/evidence-correlation') {
-    return { section: 'Evidence', detailLabel: 'Evidence Correlation' }
+    return { section: 'Assurance Engines', detailLabel: 'Evidence Correlation' }
   }
   const fullTarget = `${pathname}${search}`
   const exactQueryMatch = APP_NAVIGATION.find((item) => item.path === fullTarget)
@@ -86,16 +89,32 @@ function isNavItemActive(itemPath: string, pathname: string, search: string): bo
 export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, setRole } = useAuthRole()
+  const { user, logout } = useAuthRole()
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const [selectedPlant, setSelectedPlant] = React.useState<string>('ALL')
+  const [availablePlants, setAvailablePlants] = React.useState<string[]>([])
   const [quickSearch, setQuickSearch] = React.useState('')
   const [onDemandOpen, setOnDemandOpen] = React.useState(false)
   const [onDemandPreset, setOnDemandPreset] = React.useState<{
     supplierId?: string
     contractId?: string
   }>({})
+
+  React.useEffect(() => {
+    const controller = new AbortController()
+    supplierService
+      .list({}, controller.signal)
+      .then((res) => {
+        const plantSet = new Set<string>()
+        res.data.forEach((s) => s.plantsServed.forEach((p) => plantSet.add(p)))
+        setAvailablePlants(Array.from(plantSet).sort())
+      })
+      .catch(() => {
+        setAvailablePlants([])
+      })
+    return () => controller.abort()
+  }, [])
 
   const openOnDemandInvestigation = React.useCallback(
     (opts?: { supplierId?: string; contractId?: string }) => {
@@ -299,9 +318,9 @@ export function AppShell() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2 shrink-0">
               {/* Global Quick Search */}
-              <form onSubmit={handleQuickSearchSubmit} className="relative hidden lg:block w-44 xl:w-52">
+              <form onSubmit={handleQuickSearchSubmit} className="relative hidden xl:block w-40 2xl:w-52">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
@@ -313,14 +332,14 @@ export function AppShell() {
               </form>
 
               {/* Plant Scope Selector */}
-              <div className="hidden sm:block w-40 xl:w-44">
+              <div className="hidden sm:block w-36 xl:w-40">
                 <Select value={selectedPlant} onValueChange={setSelectedPlant}>
                   <SelectTrigger className="h-8.5 text-xs border-slate-200 bg-slate-50">
                     <SelectValue placeholder="All Manufacturing Plants" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ALL">All Manufacturing Plants</SelectItem>
-                    {MANUFACTURING_PLANTS.map((plant) => (
+                    {availablePlants.map((plant) => (
                       <SelectItem key={plant} value={plant}>
                         {plant}
                       </SelectItem>
@@ -329,8 +348,8 @@ export function AppShell() {
                 </Select>
               </div>
 
-              {/* Independent External Source Simulators (Separate Standalone Apps) */}
-              <div className="hidden xl:block w-[166px] shrink-0">
+              {/* Independent External Source Simulators (Browser-Local Standalone Apps) */}
+              <div className="hidden lg:block w-[166px] shrink-0">
                 <Select
                   value=""
                   onValueChange={(targetRoute) => {
@@ -339,18 +358,18 @@ export function AppShell() {
                 >
                   <SelectTrigger
                     className="h-8.5 text-xs border-slate-200 bg-slate-50 text-slate-700"
-                    title="Launch independent simulated external source systems"
+                    title="Launch browser-only external source system simulators (localStorage)"
                   >
                     <span className="inline-flex items-center gap-1.5 truncate">
-                      <ExternalLink className="h-3 w-3 shrink-0 text-slate-500" />
-                      <span className="truncate font-medium">External Simulators</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 text-amber-600" />
+                      <span className="truncate font-medium">Simulators (Local)</span>
                     </span>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="/erp-simulator">ApexERP — ERP Simulator</SelectItem>
-                    <SelectItem value="/email-simulator">ApexMail — Email Simulator</SelectItem>
-                    <SelectItem value="/qms-simulator">ApexQMS — QMS Simulator</SelectItem>
-                    <SelectItem value="/document-simulator">ApexDMS — Document Simulator</SelectItem>
+                    <SelectItem value="/erp-simulator">ApexERP — Browser Simulator</SelectItem>
+                    <SelectItem value="/email-simulator">ApexMail — Browser Simulator</SelectItem>
+                    <SelectItem value="/qms-simulator">ApexQMS — Browser Simulator</SelectItem>
+                    <SelectItem value="/document-simulator">ApexDMS — Browser Simulator</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -366,25 +385,36 @@ export function AppShell() {
                 On-Demand Check
               </Button>
 
-              {/* Active Role Switcher (RBAC UX Preview) */}
-              <div className="w-[148px] xl:w-[190px]">
-                <Select value={user.role} onValueChange={(v) => setRole(v as UserRole)}>
-                  <SelectTrigger className="h-8.5 text-xs border-slate-200 bg-white" title="Switch active RBAC role">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
-                        {user.initials}
-                      </span>
-                      <span className="truncate font-medium text-slate-800">{user.name}</span>
+              {/* Authenticated Live User & Sign Out */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div
+                  className="hidden sm:flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 h-8.5"
+                  title={`${user.name} (${user.roleLabel}) — ${user.email}`}
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
+                    {user.initials}
+                  </span>
+                  <div className="leading-tight">
+                    <div className="text-xs font-medium text-slate-800 max-w-[110px] truncate">
+                      {user.name}
                     </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DEMO_USER_PROFILES.map((profile) => (
-                      <SelectItem key={profile.role} value={profile.role}>
-                        {profile.name} — {profile.roleLabel}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    <div className="text-[10px] text-slate-500 max-w-[110px] truncate">
+                      {user.roleLabel}
+                    </div>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    void logout()
+                  }}
+                  title="Sign out"
+                  className="h-8.5 px-2.5 shrink-0 whitespace-nowrap text-slate-600 hover:text-slate-900"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden xl:inline">Sign Out</span>
+                </Button>
               </div>
             </div>
           </header>

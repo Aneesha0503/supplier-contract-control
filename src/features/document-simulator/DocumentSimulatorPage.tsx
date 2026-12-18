@@ -105,8 +105,8 @@ export function DocumentSimulatorPage() {
     setUploadOpen(false)
     notify({
       tone: 'success',
-      title: `Published ${created.dmsDocId}`,
-      description: 'Stored in ApexDMS and routed metadata event via simulated n8n WF-DMS-04 to SCC.',
+      title: `Published ${created.dmsDocId} (Browser Simulator)`,
+      description: 'Saved in browser ApexDMS localStorage only (not synced to FastAPI PostgreSQL).',
     })
   }
 

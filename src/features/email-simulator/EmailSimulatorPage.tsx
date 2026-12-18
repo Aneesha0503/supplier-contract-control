@@ -14,16 +14,34 @@ import {
   MessageSquare,
   Network,
   Paperclip,
+  Plus,
+  RotateCcw,
   Search,
   Send,
   ShieldCheck,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { useToast } from '@/components/shared/ToastProvider'
 import { useAuthRole } from '@/components/shared/AuthRoleProvider'
-import { workspaceDemoStore } from '@/mocks/workspaceDemoStore'
+import { INITIAL_SUPPLIERS } from '@/mocks/manufacturingData'
+import { emailSimulatorStore } from '@/simulators/email/emailStore'
 import type { EmailAttachment, EmailFolder, SimulatedEmail } from '@/types/platformWorkspaces'
 
 const FOLDERS: Array<{
@@ -43,17 +61,33 @@ export function EmailSimulatorPage() {
   const navigate = useNavigate()
   const { notify } = useToast()
   const { user } = useAuthRole()
-  const [snapshot, setSnapshot] = React.useState(() => workspaceDemoStore.getSnapshot())
+  const [snapshot, setSnapshot] = React.useState(() => emailSimulatorStore.getSnapshot())
   const [folder, setFolder] = React.useState<EmailFolder>('inbox')
   const [search, setSearch] = React.useState('')
   const [scenarioFilter, setScenarioFilter] = React.useState<string>('ALL')
   const [selectedId, setSelectedId] = React.useState<string>(() => snapshot.emails[0]?.id ?? '')
   const [replyDraft, setReplyDraft] = React.useState('')
   const [previewAttachment, setPreviewAttachment] = React.useState<EmailAttachment | null>(null)
+  const [composeOpen, setComposeOpen] = React.useState(false)
+
+  // New Inbound Supplier Email form state
+  const [newSupplierId, setNewSupplierId] = React.useState(INITIAL_SUPPLIERS[0].id)
+  const [newPoNumber, setNewPoNumber] = React.useState('PO-2026-45209')
+  const [newSubject, setNewSubject] = React.useState(
+    'Unilateral Q1 Surcharge Notice & Partial Shipment Update'
+  )
+  const [newScenarioTag, setNewScenarioTag] =
+    React.useState<SimulatedEmail['scenarioTag']>('Price Revision Request')
+  const [newRelation, setNewRelation] =
+    React.useState<SimulatedEmail['evidenceRelation']>('Contradicts Contract')
+  const [newBody, setNewBody] = React.useState(
+    'We are applying a +$38/unit energy surcharge on the current PO shipment and confirming partial dispatch across two deliveries.'
+  )
+  const [newAttachment, setNewAttachment] = React.useState('Supplier_Surcharge_Notice.pdf')
 
   React.useEffect(() => {
-    return workspaceDemoStore.subscribe(() => {
-      setSnapshot(workspaceDemoStore.getSnapshot())
+    return emailSimulatorStore.subscribe(() => {
+      setSnapshot(emailSimulatorStore.getSnapshot())
     })
   }, [])
 
@@ -83,19 +117,42 @@ export function EmailSimulatorPage() {
     setSelectedId(email.id)
     setPreviewAttachment(null)
     if (!email.read) {
-      workspaceDemoStore.markEmailRead(email.id)
+      emailSimulatorStore.markEmailRead(email.id)
     }
   }
 
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedEmail || !replyDraft.trim()) return
-    workspaceDemoStore.replyToEmail(selectedEmail.id, replyDraft, user.name, user.email)
+    emailSimulatorStore.replyToEmail(selectedEmail.id, replyDraft, user.name, user.email)
     setReplyDraft('')
     notify({
       tone: 'success',
-      title: 'Reply Sent & Indexed',
-      description: `Added response to ${selectedEmail.emailCode} and emitted communication event to SCC.`,
+      title: 'Reply Saved (Browser Simulator)',
+      description: `Added response to ${selectedEmail.emailCode} in browser localStorage (not synced to FastAPI PostgreSQL).`,
+    })
+  }
+
+  const handleLogSupplierEmail = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newSubject.trim() || !newBody.trim()) return
+    const created = emailSimulatorStore.receiveSupplierEmail({
+      supplierId: newSupplierId,
+      poNumber: newPoNumber,
+      subject: newSubject,
+      scenarioTag: newScenarioTag,
+      body: newBody,
+      evidenceRelation: newRelation,
+      evidenceNote: newBody.trim().slice(0, 160),
+      attachmentName: newAttachment,
+    })
+    setFolder('inbox')
+    setSelectedId(created.id)
+    setComposeOpen(false)
+    notify({
+      tone: created.evidenceRelation === 'Contradicts Contract' ? 'error' : 'success',
+      title: `Received ${created.emailCode} (Browser Simulator)`,
+      description: 'Saved in browser ApexMail localStorage only (not synced to FastAPI PostgreSQL).',
     })
   }
 
@@ -161,6 +218,17 @@ export function EmailSimulatorPage() {
           </Button>
           <Button
             size="sm"
+            variant="outline"
+            onClick={() => {
+              emailSimulatorStore.reset()
+              notify({ tone: 'info', title: 'Email Demo Reset', description: 'Restored initial supplier threads.' })
+            }}
+            className="hidden sm:inline-flex border-indigo-700/60 bg-transparent text-indigo-100 hover:bg-indigo-900/60 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
             onClick={() => navigate('/evidence-correlation')}
             className="bg-indigo-600 hover:bg-indigo-500 text-white"
           >
@@ -174,6 +242,14 @@ export function EmailSimulatorPage() {
       <div className="flex-1 grid lg:grid-cols-12 min-h-0">
         {/* Column 1: Mail Folders */}
         <aside className="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white p-3 space-y-4">
+          <Button
+            size="sm"
+            onClick={() => setComposeOpen(true)}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Log Supplier Email
+          </Button>
           <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2">
             Mailboxes
           </div>
@@ -356,7 +432,7 @@ export function EmailSimulatorPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => workspaceDemoStore.toggleEmailFlag(selectedEmail.id)}
+                      onClick={() => emailSimulatorStore.toggleEmailFlag(selectedEmail.id)}
                     >
                       <Flag
                         className={`h-3.5 w-3.5 ${
@@ -369,7 +445,7 @@ export function EmailSimulatorPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        workspaceDemoStore.archiveEmail(selectedEmail.id)
+                        emailSimulatorStore.archiveEmail(selectedEmail.id)
                         notify({ tone: 'info', title: 'Mailbox Updated', description: `Updated folder for ${selectedEmail.emailCode}.` })
                       }}
                     >
@@ -530,6 +606,99 @@ export function EmailSimulatorPage() {
           )}
         </main>
       </div>
+
+      {/* Log Simulated Inbound Supplier Email Dialog */}
+      <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log Inbound Supplier Email (ApexMail)</DialogTitle>
+            <DialogDescription>
+              Simulates an incoming supplier email in ApexMail referencing a PO and emits a webhook event to SCC via simulated n8n workflow WF-MAIL-02.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleLogSupplierEmail} className="space-y-3 text-xs">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Supplier</label>
+                <Select value={newSupplierId} onValueChange={setNewSupplierId}>
+                  <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {INITIAL_SUPPLIERS.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.legalName}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Referenced PO Number</label>
+                <Input
+                  value={newPoNumber}
+                  onChange={(e) => setNewPoNumber(e.target.value)}
+                  placeholder="e.g. PO-2026-45209"
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Scenario Tag</label>
+                <Select
+                  value={newScenarioTag}
+                  onValueChange={(v) => setNewScenarioTag(v as SimulatedEmail['scenarioTag'])}
+                >
+                  <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Price Revision Request">Price Revision Request</SelectItem>
+                    <SelectItem value="Partial Shipment">Partial Shipment</SelectItem>
+                    <SelectItem value="Quality Rejection Response">Quality Rejection Response</SelectItem>
+                    <SelectItem value="Delivery Delay">Delivery Delay</SelectItem>
+                    <SelectItem value="Updated Invoice">Updated Invoice</SelectItem>
+                    <SelectItem value="Material Shortage">Material Shortage</SelectItem>
+                    <SelectItem value="Replacement Dispatch">Replacement Dispatch</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="font-medium text-slate-700">Contract Evidence Alignment</label>
+                <Select
+                  value={newRelation}
+                  onValueChange={(v) => setNewRelation(v as SimulatedEmail['evidenceRelation'])}
+                >
+                  <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Contradicts Contract">Contradicts Contract</SelectItem>
+                    <SelectItem value="Supports Finding">Supports Finding</SelectItem>
+                    <SelectItem value="Contextual Evidence">Contextual Evidence</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-slate-700">Subject</label>
+              <Input value={newSubject} onChange={(e) => setNewSubject(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-slate-700">Email Body</label>
+              <Textarea rows={3} value={newBody} onChange={(e) => setNewBody(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-slate-700">Optional Attachment Filename</label>
+              <Input
+                value={newAttachment}
+                onChange={(e) => setNewAttachment(e.target.value)}
+                placeholder="e.g. Price_Surcharge_Notice.pdf"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setComposeOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white">
+                Receive Email & Emit WF-MAIL-02
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

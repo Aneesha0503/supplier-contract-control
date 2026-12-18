@@ -1226,6 +1226,11 @@ class MockManufacturingRepository {
       const existing = this.getAssuranceCaseById(run.linkedCaseId)
       if (existing) return existing
     }
+    if (run.calculatedExposureUsd === null) {
+      throw new Error(
+        `Assurance run "${runId}" has unavailable exposure (null); cannot open mock case without a numeric exposure.`
+      )
+    }
     const created = this.createAssuranceCase({
       title: `${run.businessModule} Variance — ${run.contractNumber} (${run.runCode})`,
       supplierId: run.supplierId,
