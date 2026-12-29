@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline Commit:** `main` @ `ad71a97`  
+**Branch / Code Baseline:** `main` — Code baseline `ad71a97` | Latest docs/control commit `36747bf` (updating in this sync)  
 **Last Updated:** 2026-12-29  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -20,7 +20,7 @@
 
 | Component | Current State | Notes |
 |---|---|---|
-| **Git Repository (`origin/main`)** | `ad71a97` | Synced with GitHub; `azure/main` intentionally untouched |
+| **Git Repository (`origin/main`)** | `36747bf` (docs/control) / `ad71a97` (code baseline) | Synced with GitHub via `PO-06`; `azure/main` intentionally untouched |
 | **Alembic Code Head** | `0012_ingestion_orchestration` (single head) | 64 ORM tables unified on `Base.metadata`; 64/64 classified in `db_privileges.py` |
 | **Dev DB (`supplier_contract_control`)** | `0011_scc_app_privilege_parity` | Owner `postgres`; 59 app tables; 57 RLS `ENABLE`+`FORCE`; 0 tables owned by `scc_app`; **1 migration behind code head** |
 | **Shared Test DB (`supplier_contract_control_test`)** | `0009_document_extraction_history` | Untouched; Phase 1 PG tests run on ephemeral disposable DBs |
