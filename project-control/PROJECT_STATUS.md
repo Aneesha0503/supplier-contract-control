@@ -10,9 +10,9 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** Active development planning & coordination setup following **Task 0 — Read-Only Development Baseline, Repository Audit & Schema v4 Alignment**.
-- **Active Vertical-Slice Focus:** **Scenario `C01` — Contract Price Amendment Mismatch** (end-to-end from ApexDMS + ApexERP → SCC Ingestion → Canonical Persistence → Cross-Source Correlation → Contract Authority Price Resolution → Deterministic Assurance Evaluation → Assurance Case → Frontend UI).
-- **Next Gate:** Human Product Owner & ChatGPT review of Task 0 audit reports and approval of the first implementation task (**Task 16: Controlled Application of Migration `0012` to `supplier_contract_control`**).
+- **Current Phase:** **Task 16A (No-Migration C01 Compatibility Assessment) Completed** — awaiting ChatGPT review & Product Owner approval for **Task 16B**.
+- **Active Vertical-Slice Focus:** **Scenario `C01` — Contract Price Amendment Mismatch** (Task 16A confirmed all 10 C01 steps are achievable on the existing `0011` database with zero migrations via application-layer adapters; see `docs/architecture/task_16a/`).
+- **Next Gate:** ChatGPT review & Product Owner approval of **Task 16B (No-Migration Application-Layer C01 Temporal Price & Case-Escalation Bridge on `0011`)**.
 
 ---
 
