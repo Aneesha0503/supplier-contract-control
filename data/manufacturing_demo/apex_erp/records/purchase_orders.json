@@ -1,0 +1,431 @@
+[
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1001",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-17T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1001",
+        "currency": "USD",
+        "description": "CNC Hydraulic Valve Manifold",
+        "line_amount": "206000.00",
+        "line_id": "006d82af-5f50-4577-be06-c9208989b211",
+        "line_number": 1,
+        "ordered_qty": "500.0000",
+        "promised_delivery_date": "2026-01-31",
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-01-17",
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1001",
+    "promised_delivery_date": "2026-01-31",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "source_record_id": "7bdeb02d-32fb-45cc-b91a-3083876a99ab",
+    "source_system_code": "APEX_ERP",
+    "status": "CLOSED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "206000.00",
+    "updated_at": "2026-01-18T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1001",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-20T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1001",
+        "currency": "USD",
+        "description": "CNC Hydraulic Valve Manifold",
+        "line_amount": "412000.00",
+        "line_id": "77cf1dfc-a15e-407b-bb5a-443db45a8da1",
+        "line_number": 1,
+        "ordered_qty": "1000.0000",
+        "promised_delivery_date": "2026-02-09",
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-01-20",
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1002",
+    "promised_delivery_date": "2026-02-09",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "source_record_id": "090144f4-2d73-4783-8f10-9997bcf9aa4b",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "412000.00",
+    "updated_at": "2026-01-21T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1002",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-23T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1002",
+        "currency": "USD",
+        "description": "7075-T6 Aerospace Aluminum Billet",
+        "line_amount": "192000.00",
+        "line_id": "3189d894-8a23-4660-8c50-8ffa59b82373",
+        "line_number": 1,
+        "ordered_qty": "50.0000",
+        "promised_delivery_date": "2026-02-06",
+        "sku_code": "SKU-AL-7075",
+        "unit_price": "3840.00",
+        "uom": "MT"
+      }
+    ],
+    "order_date": "2026-01-23",
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1003",
+    "promised_delivery_date": "2026-02-06",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1002",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-03",
+    "source_record_id": "ab59bec2-08bb-44f3-9a1c-f65e0f74a3f3",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "192000.00",
+    "updated_at": "2026-01-24T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1005",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-25T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1005",
+        "currency": "USD",
+        "description": "Titanium Torque Bolt Kit — Grade 5",
+        "line_amount": "96000.00",
+        "line_id": "260c789a-a62e-4f06-a156-93e1f71822c3",
+        "line_number": 1,
+        "ordered_qty": "2000.0000",
+        "promised_delivery_date": "2026-02-04",
+        "sku_code": "SKU-FST-880",
+        "unit_price": "48.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-01-25",
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1004",
+    "promised_delivery_date": "2026-02-04",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1005",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "71341fa5-97c4-4547-90e4-160f5df9530a",
+    "source_system_code": "APEX_ERP",
+    "status": "CLOSED",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "96000.00",
+    "updated_at": "2026-01-26T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1003",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-27T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1003",
+        "currency": "USD",
+        "description": "Plasma Thermal Barrier Coating Kit",
+        "line_amount": "59600.00",
+        "line_id": "a709384c-a37b-487b-8ef5-419911e4e657",
+        "line_number": 1,
+        "ordered_qty": "800.0000",
+        "promised_delivery_date": "2026-02-10",
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-01-27",
+    "plant_code": "PLT-AUS-02",
+    "po_number": "PO-2026-1005",
+    "promised_delivery_date": "2026-02-10",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1003",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-05",
+    "source_record_id": "0ffb33da-6ee5-4bd8-8796-064eae9fa1b2",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "59600.00",
+    "updated_at": "2026-01-28T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1003",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-01-30T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1003",
+        "currency": "USD",
+        "description": "Plasma Thermal Barrier Coating Kit",
+        "line_amount": "89400.00",
+        "line_id": "6b5ee519-e23b-4364-913c-db9087d18a05",
+        "line_number": 1,
+        "ordered_qty": "1200.0000",
+        "promised_delivery_date": "2026-02-13",
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-01-30",
+    "plant_code": "PLT-AUS-02",
+    "po_number": "PO-2026-1006",
+    "promised_delivery_date": "2026-02-13",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1003",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "source_record_id": "cb8511c0-0759-4c60-8d90-f3ebe1b68dbf",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "89400.00",
+    "updated_at": "2026-01-31T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2023-1004",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-02-15T09:00:00Z",
+    "currency": "EUR",
+    "lines": [
+      {
+        "contract_number": "CTR-2023-1004",
+        "currency": "EUR",
+        "description": "High-Torque Servo Actuator Module",
+        "line_amount": "124000.00",
+        "line_id": "343b0719-6d34-450e-9c7b-1ae7c7b8472f",
+        "line_number": 1,
+        "ordered_qty": "200.0000",
+        "promised_delivery_date": "2026-02-28",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "620.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-02-15",
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1007",
+    "promised_delivery_date": "2026-02-28",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2023-1004",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-07",
+    "source_record_id": "af5a1553-3c9e-4f7a-af73-96ebacb978bd",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "124000.00",
+    "updated_at": "2026-02-16T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1002",
+    "contract_version_ref": "v2.0",
+    "created_at": "2026-03-10T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1002",
+        "currency": "USD",
+        "description": "316L Cold-Rolled Stainless Coil",
+        "line_amount": "112400.00",
+        "line_id": "9b000ea2-67ec-40ac-ace0-bfb8aaacfcab",
+        "line_number": 1,
+        "ordered_qty": "40.0000",
+        "promised_delivery_date": "2026-03-22",
+        "sku_code": "SKU-SS-316L",
+        "unit_price": "2810.00",
+        "uom": "MT"
+      }
+    ],
+    "order_date": "2026-03-10",
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1008",
+    "promised_delivery_date": "2026-03-22",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1002",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-08",
+    "source_record_id": "98aa4c5c-d4a2-4e96-a1a3-181c93db8d79",
+    "source_system_code": "APEX_ERP",
+    "status": "CLOSED",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "112400.00",
+    "updated_at": "2026-03-11T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1005",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-02-09T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1005",
+        "currency": "USD",
+        "description": "Forged Drive Shaft Blank",
+        "line_amount": "78000.00",
+        "line_id": "c44fcfe8-8c2c-4ea5-b9f1-8aed5ee5325d",
+        "line_number": 1,
+        "ordered_qty": "300.0000",
+        "promised_delivery_date": "2026-03-01",
+        "sku_code": "SKU-SHF-310",
+        "unit_price": "260.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-02-09",
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1009",
+    "promised_delivery_date": "2026-03-01",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1005",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-09",
+    "source_record_id": "4aa11693-fef5-49da-8e4d-723213d6cb67",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "78000.00",
+    "updated_at": "2026-02-10T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2026-1004R",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-03-06T09:00:00Z",
+    "currency": "EUR",
+    "lines": [
+      {
+        "contract_number": "CTR-2026-1004R",
+        "currency": "EUR",
+        "description": "High-Torque Servo Actuator Module",
+        "line_amount": "93000.00",
+        "line_id": "e0f3399f-cbd5-4b20-acbf-ea128e04ec46",
+        "line_number": 1,
+        "ordered_qty": "150.0000",
+        "promised_delivery_date": "2026-03-18",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "620.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-03-06",
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1010",
+    "promised_delivery_date": "2026-03-18",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2026-1004R",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-10",
+    "source_record_id": "e6e92878-726f-4ef9-a68d-09afe4b24254",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "93000.00",
+    "updated_at": "2026-03-07T09:00:00Z"
+  },
+  {
+    "buyer_name": "Devon Patel",
+    "contract_number": "CTR-2025-1001",
+    "contract_version_ref": "v1.0",
+    "created_at": "2026-02-19T09:00:00Z",
+    "currency": "USD",
+    "lines": [
+      {
+        "contract_number": "CTR-2025-1001",
+        "currency": "USD",
+        "description": "Precision Bearing Housing",
+        "line_amount": "74000.00",
+        "line_id": "50f851d9-9797-4da5-9d06-11c1fe2e7e6e",
+        "line_number": 1,
+        "ordered_qty": "400.0000",
+        "promised_delivery_date": "2026-03-04",
+        "sku_code": "SKU-BR-1180",
+        "unit_price": "185.00",
+        "uom": "EA"
+      }
+    ],
+    "order_date": "2026-02-19",
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1011",
+    "promised_delivery_date": "2026-03-04",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-11",
+    "source_record_id": "e6a27fa6-a386-40c0-99e0-3aba4476320a",
+    "source_system_code": "APEX_ERP",
+    "status": "RELEASED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "74000.00",
+    "updated_at": "2026-02-20T09:00:00Z"
+  }
+]

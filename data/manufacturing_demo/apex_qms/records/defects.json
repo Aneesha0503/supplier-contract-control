@@ -1,0 +1,80 @@
+[
+  {
+    "created_at": "2026-02-03T15:00:00Z",
+    "defect_category": "Dimensional Drift",
+    "defect_id": "DEF-2026-001",
+    "defective_qty": "40.0000",
+    "grn_number": "GRN-2026-1002A",
+    "inspection_number": "INS-2026-1002",
+    "measurement_detail": "40 manifolds exceeded bore taper tolerance on GRN-2026-1002A.",
+    "ncr_number": "NCR-2026-001",
+    "po_number": "PO-2026-1002",
+    "record_version": "1.0",
+    "related_refs": {
+      "grn_number": "GRN-2026-1002A",
+      "ncr_number": "NCR-2026-001",
+      "po_number": "PO-2026-1002",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "severity": "HIGH",
+    "sku_code": "SKU-HV-4420",
+    "source_record_id": "cf73164a-b4f0-444e-80f6-94814380bb3b",
+    "source_system_code": "APEX_QMS",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-03T15:00:00Z"
+  },
+  {
+    "created_at": "2026-02-13T15:00:00Z",
+    "defect_category": "Coating Delamination",
+    "defect_id": "DEF-2026-002",
+    "defective_qty": "350.0000",
+    "grn_number": "GRN-2026-1006",
+    "inspection_number": "INS-2026-1006",
+    "measurement_detail": "350 units failed ultrasonic adhesion scan (<65 micron thickness).",
+    "ncr_number": "NCR-2026-002",
+    "po_number": "PO-2026-1006",
+    "record_version": "1.0",
+    "related_refs": {
+      "grn_number": "GRN-2026-1006",
+      "ncr_number": "NCR-2026-002",
+      "po_number": "PO-2026-1006",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "severity": "CRITICAL",
+    "sku_code": "SKU-CT-900",
+    "source_record_id": "2c4797fb-22f2-4299-b5e3-1280098ed10b",
+    "source_system_code": "APEX_QMS",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-13T15:00:00Z"
+  },
+  {
+    "created_at": "2026-03-04T15:00:00Z",
+    "defect_category": "Metallurgical Porosity",
+    "defect_id": "DEF-2026-003",
+    "defective_qty": "20.0000",
+    "grn_number": "GRN-2026-1011",
+    "inspection_number": "INS-2026-1011",
+    "measurement_detail": "20 housings showed casting porosity; physical lot size was 360 vs ERP GRN 400.",
+    "ncr_number": "NCR-2026-003",
+    "po_number": "PO-2026-1011",
+    "record_version": "1.0",
+    "related_refs": {
+      "grn_number": "GRN-2026-1011",
+      "ncr_number": "NCR-2026-003",
+      "po_number": "PO-2026-1011",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-11",
+    "severity": "HIGH",
+    "sku_code": "SKU-BR-1180",
+    "source_record_id": "4c787a99-2f99-4a40-ba49-323458eb77ce",
+    "source_system_code": "APEX_QMS",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-04T15:00:00Z"
+  }
+]

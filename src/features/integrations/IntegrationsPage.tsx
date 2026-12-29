@@ -48,6 +48,7 @@ import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { useToast } from '@/components/shared/ToastProvider'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { integrationsApi, normalizeIntegrationsError } from '@/services/integrationsApi'
+import { IntegrationCatalogTab } from './components/IntegrationCatalogTab'
 import { loadUnifiedMappingsWithNotice } from './utils/loadUnifiedMappingsWithNotice'
 import { supplierService } from '@/services/supplierService'
 import { contractService } from '@/services/contractService'
@@ -64,8 +65,8 @@ import type {
   UnifiedMappingRecord,
 } from '@/types/integrations'
 
-type IntegrationsTab = 'sources' | 'mappings' | 'quarantine' | 'events' | 'simulators'
-const VALID_TABS: IntegrationsTab[] = ['sources', 'mappings', 'quarantine', 'events', 'simulators']
+type IntegrationsTab = 'catalog' | 'sources' | 'mappings' | 'quarantine' | 'events' | 'simulators'
+const VALID_TABS: IntegrationsTab[] = ['catalog', 'sources', 'mappings', 'quarantine', 'events', 'simulators']
 
 const FIXTURE_SCENARIOS = [
   'full_happy_path',
@@ -97,15 +98,15 @@ function classifySourceRuntime(src: SourceSystemRecord): RuntimeClassification {
 export function IntegrationsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { can, requiredRolesFor } = useAuthRole()
+  const { can, requiredRolesFor, user } = useAuthRole()
   const { notify } = useToast()
 
   const rawTab = searchParams.get('tab') as IntegrationsTab | null
-  const activeTab: IntegrationsTab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : 'sources'
+  const activeTab: IntegrationsTab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : 'catalog'
 
   const setActiveTab = (next: IntegrationsTab) => {
     const p = new URLSearchParams(searchParams)
-    if (next === 'sources') p.delete('tab')
+    if (next === 'catalog') p.delete('tab')
     else p.set('tab', next)
     setSearchParams(p)
   }
@@ -163,6 +164,7 @@ export function IntegrationsPage() {
   const { data, isLoading, error, refetch } = useAsyncData(
     async (signal) => {
       const [
+        catalogRes,
         healthRes,
         sourcesRes,
         batchesRes,
@@ -171,6 +173,7 @@ export function IntegrationsPage() {
         suppliersRes,
         contractsRes,
       ] = await Promise.all([
+        integrationsApi.listConnectorCatalog({ signal }),
         integrationsApi.getHealth({ signal }),
         integrationsApi.listSources({ signal }),
         integrationsApi.listBatches({ limit: 50 }, { signal }),
@@ -196,6 +199,7 @@ export function IntegrationsPage() {
       sourcesRes.data.forEach((s) => sourceMap.set(s.id, s))
 
       return {
+        catalog: catalogRes.data,
         health: healthRes.data,
         sources: sourcesRes.data,
         sourceMap,
@@ -553,6 +557,7 @@ export function IntegrationsPage() {
       ) : (
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as IntegrationsTab)}>
           <TabsList>
+            <TabsTrigger value="catalog">Connector Catalog ({data.catalog.length})</TabsTrigger>
             <TabsTrigger value="sources">Sources & Sync ({data.sources.length})</TabsTrigger>
             <TabsTrigger value="mappings">
               Unified Mappings ({data.mappings.totalCount})
@@ -563,6 +568,16 @@ export function IntegrationsPage() {
             <TabsTrigger value="events">Events & Batches ({data.events.length})</TabsTrigger>
             <TabsTrigger value="simulators">Browser Simulators (Local Dev)</TabsTrigger>
           </TabsList>
+
+          {/* TAB 0: CUSTOMER-FACING CONNECTOR CATALOG & SETUP WIZARD */}
+          <TabsContent value="catalog" className="space-y-4">
+            <IntegrationCatalogTab
+              catalog={data.catalog}
+              canConfigure={canConfigure}
+              organizationLabel={user.title || 'Authenticated Organization'}
+              onRefresh={refetch}
+            />
+          </TabsContent>
 
           {/* TAB 1: SOURCE SYSTEMS, HEALTH, CHECKPOINTS & FIXTURE SYNC */}
           <TabsContent value="sources" className="space-y-4">

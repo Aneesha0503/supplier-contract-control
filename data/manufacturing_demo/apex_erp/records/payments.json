@@ -1,0 +1,68 @@
+[
+  {
+    "bank_trace_id": "TRACE-PAY-2026-1001",
+    "created_at": "2026-02-16T16:00:00Z",
+    "currency": "USD",
+    "invoice_number": "INV-2026-1001",
+    "paid_amount": "206000.00",
+    "payment_date": "2026-02-16",
+    "payment_method": "ACH_WIRE",
+    "payment_reference": "PAY-2026-1001",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "source_record_id": "55a46724-9d05-4bf9-bb45-bd1e62c4549e",
+    "source_system_code": "APEX_ERP",
+    "status": "SETTLED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-16T16:00:00Z"
+  },
+  {
+    "bank_trace_id": "TRACE-PAY-2026-1004",
+    "created_at": "2026-02-18T16:00:00Z",
+    "currency": "USD",
+    "invoice_number": "INV-2026-1004A",
+    "paid_amount": "96000.00",
+    "payment_date": "2026-02-18",
+    "payment_method": "ACH_WIRE",
+    "payment_reference": "PAY-2026-1004",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1004A",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "180dbe02-67a6-4a3a-9d5e-03c05df5fccc",
+    "source_system_code": "APEX_ERP",
+    "status": "SETTLED",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-18T16:00:00Z"
+  },
+  {
+    "bank_trace_id": "TRACE-PAY-2026-1008",
+    "created_at": "2026-04-05T16:00:00Z",
+    "currency": "USD",
+    "invoice_number": "INV-2026-1008",
+    "paid_amount": "112400.00",
+    "payment_date": "2026-04-05",
+    "payment_method": "ACH_WIRE",
+    "payment_reference": "PAY-2026-1008",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1008",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-08",
+    "source_record_id": "634a2a91-78d2-409a-9a10-4e508a54e6d0",
+    "source_system_code": "APEX_ERP",
+    "status": "SETTLED",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-04-05T16:00:00Z"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "buyer_organization": "Helios Precision Manufacturing Corp.",
+  "source_system_code": "APEX_ERP",
+  "summary": {
+    "credit_debit_notes": 2,
+    "goods_receipts": 11,
+    "invoices": 12,
+    "payments": 3,
+    "purchase_orders": 11,
+    "suppliers": 5
+  },
+  "tenant_id": "org-helios-mfg-001"
+}

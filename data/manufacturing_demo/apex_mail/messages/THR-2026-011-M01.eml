@@ -1,0 +1,89 @@
+Message-ID: <thr-2026-011-m01@apexmail.helios-mfg.example>
+From: Henrik Lindholm <h.lindholm@kestrel-foundry.example>
+To: Devon Patel <d.patel@helios-mfg.example>
+Subject: Shipment Confirmation =?utf-8?b?4oCU?= PO-2026-1011 (Conflicting
+ Claim: 400 EA)
+Date: Thu, 05 Mar 2026 11:00:00 +0000
+X-Thread-ID: THR-2026-011
+X-Scenario-ID: SCN-11
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===SCC_MIX_0a7940fbce9fb67b_0==="
+
+--===SCC_MIX_0a7940fbce9fb67b_0===
+Content-Type: multipart/alternative; boundary="===SCC_ALT_0a7940fbce9fb67b==="
+
+--===SCC_ALT_0a7940fbce9fb67b===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Devon,
+
+All 400 units of SKU-BR-1180 on PO-2026-1011 passed source inspection and wer=
+e delivered in full. INV-2026-1011 ($74,000.00) is attached.
+
+Henrik
+
+--===SCC_ALT_0a7940fbce9fb67b===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Shipment Confirmation=
+ =E2=80=94 PO-2026-1011 (Conflicting Claim: 400 EA)</title><style>body{font-f=
+amily:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;line-he=
+ight:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;=
+border-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body><di=
+v class=3D"hdr"><div><strong>Subject:</strong> Shipment Confirmation =E2=80=
+=94 PO-2026-1011 (Conflicting Claim: 400 EA)</div><div><strong>From:</strong>=
+ Henrik Lindholm &lt;h.lindholm@kestrel-foundry.example&gt;</div><div><strong=
+>To:</strong> Devon Patel &lt;d.patel@helios-mfg.example&gt;</div><div><stron=
+g>Date:</strong> 2026-03-05T11:00:00Z</div><div><strong>Thread ID:</strong> T=
+HR-2026-011 | <strong>Scenario:</strong> SCN-11</div></div><div>Hi Devon,<br/>
+<br/>
+All 400 units of SKU-BR-1180 on PO-2026-1011 passed source inspection and wer=
+e delivered in full. INV-2026-1011 ($74,000.00) is attached.<br/>
+<br/>
+Henrik</div><hr/><div><strong>Attachments:</strong><ul><li>INV-2026-1011_Kest=
+rel.pdf</li></ul></div></body></html>
+
+--===SCC_ALT_0a7940fbce9fb67b===--
+
+--===SCC_MIX_0a7940fbce9fb67b_0===
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-2026-1011_Kestrel.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4K
+ZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs2IDAgUl0gL0NvdW50IDEgPj4K
+ZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAv
+SGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBl
+MSAvQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGgg
+OTYyID4+CnN0cmVhbQpCVAovRjIgMTUgVGYKMSAwIDAgMSA0OCA3NDIgVG0KKEludm9pY2UgSU5W
+LTIwMjYtMTAxMSkgVGoKL0YxIDEwIFRmCjEgMCAwIDEgNDggNzIzIFRtCihFbWFpbCBBdHRhY2ht
+ZW50IGZvciBUSFItMjAyNi0wMTEtTTAxIFwoU0NOLTExXCkpIFRqCi9GMSA5IFRmCjEgMCAwIDEg
+NDggNzA5IFRtCigtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSkgVGoKL0YxIDkg
+VGYKMSAwIDAgMSA0OCA2OTYgVG0KKFRocmVhZCBJRDogVEhSLTIwMjYtMDExKSBUagovRjEgOSBU
+ZgoxIDAgMCAxIDQ4IDY4MyBUbQooTWVzc2FnZSBJRDogVEhSLTIwMjYtMDExLU0wMSkgVGoKL0Yx
+IDkgVGYKMSAwIDAgMSA0OCA2NzAgVG0KKFN1cHBsaWVyIENvZGU6IFNVUC0xMDAxKSBUagovRjEg
+OSBUZgoxIDAgMCAxIDQ4IDY1NyBUbQooUE8gTnVtYmVyOiBQTy0yMDI2LTEwMTEpIFRqCi9GMSA5
+IFRmCjEgMCAwIDEgNDggNjQ0IFRtCihJbnZvaWNlIE51bWJlcjogSU5WLTIwMjYtMTAxMSkgVGoK
+L0YxIDkgVGYKMSAwIDAgMSA0OCA2MzEgVG0KKC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tKSBUagovRjEgNiBUZgoxIDAgMCAxIDQ4IDYxOCBUbQooKSBUagovRjIgMTEgVGYKMSAw
+IDAgMSA0OCA2MDUgVG0KKEF0dGFjaG1lbnQgRGV0YWlscykgVGoKL0YxIDkgVGYKMSAwIDAgMSA0
+OCA1OTAgVG0KKFBPLTIwMjYtMTAxMSB8IDQwMCBFQSBAIFVTRCAxODUuMDAgPSBVU0QgNzQsMDAw
+LjAwKSBUagovRjEgOCBUZgoxIDAgMCAxIDQ4IDMwIFRtCihTeW50aGV0aWMgRW50ZXJwcmlzZSBE
+YXRhIEZhY3RvcnkgLS0gRmljdGlvbmFsIFRlc3QgRG9jdW1lbnQgICB8ICAgUGFnZSAxIG9mIDEp
+IFRqCkVUCmVuZHN0cmVhbQplbmRvYmoKNiAwIG9iago8PCAvVHlwZSAvUGFnZSAvUGFyZW50IDIg
+MCBSIC9NZWRpYUJveCBbMCAwIDYxMiA3OTJdIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMg
+MCBSIC9GMiA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCnhyZWYKMCA3CjAw
+MDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDAwMDY0IDAwMDAwIG4g
+CjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDE5MSAwMDAwMCBuIAowMDAwMDAwMjY2IDAwMDAw
+IG4gCjAwMDAwMDEyNzggMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA3IC9Sb290IDEgMCBSID4+
+CnN0YXJ0eHJlZgoxNDE0CiUlRU9GCg==
+
+--===SCC_MIX_0a7940fbce9fb67b_0===--

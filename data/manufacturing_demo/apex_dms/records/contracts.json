@@ -1,0 +1,239 @@
+[
+  {
+    "annual_ceiling_amount": "2500000.00",
+    "commercial_schedule": [
+      {
+        "description": "CNC Hydraulic Valve Manifold",
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      },
+      {
+        "description": "Precision Bearing Housing",
+        "sku_code": "SKU-BR-1180",
+        "unit_price": "185.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1001",
+    "contract_type": "MSA",
+    "created_at": "2025-11-26T09:00:00Z",
+    "currency": "USD",
+    "current_version": "v1.0",
+    "effective_from": "2025-07-01",
+    "effective_to": "2027-06-30",
+    "owner_name": "Hannah Mercer",
+    "plant_code": "PLT-DET-01",
+    "price_tolerance_pct": "1.50",
+    "record_version": "1.0",
+    "related_refs": {
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "sla_delivery_grace_days": 5,
+    "sla_ld_rate_pct_per_week": "1.00",
+    "source_record_id": "f02e386c-63cd-4113-bfb0-51df1bb86a73",
+    "source_system_code": "APEX_DMS",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1001",
+    "supplier_name": "Kestrel Precision Foundry Ltd.",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Master Supply Agreement — Precision Castings & Valve Manifolds",
+    "updated_at": "2025-11-26T09:00:00Z"
+  },
+  {
+    "annual_ceiling_amount": "3200000.00",
+    "commercial_schedule": [
+      {
+        "description": "7075-T6 Aerospace Aluminum Billet",
+        "sku_code": "SKU-AL-7075",
+        "unit_price": "3840.00",
+        "uom": "MT"
+      },
+      {
+        "description": "316L Cold-Rolled Stainless Coil",
+        "sku_code": "SKU-SS-316L",
+        "unit_price": "2810.00",
+        "uom": "MT"
+      }
+    ],
+    "contract_number": "CTR-2025-1002",
+    "contract_type": "MSA",
+    "created_at": "2025-11-28T09:00:00Z",
+    "currency": "USD",
+    "current_version": "v2.0",
+    "effective_from": "2025-09-01",
+    "effective_to": "2027-08-31",
+    "owner_name": "Hannah Mercer",
+    "plant_code": "PLT-MUC-03",
+    "price_tolerance_pct": "1.50",
+    "record_version": "2.0",
+    "related_refs": {
+      "latest_amendment": "AMD-2026-001",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-03",
+    "sla_delivery_grace_days": 7,
+    "sla_ld_rate_pct_per_week": "0.75",
+    "source_record_id": "84660f30-bf45-4c0e-95c0-e6ef634849ea",
+    "source_system_code": "APEX_DMS",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1002",
+    "supplier_name": "Nordvik Specialty Alloys AG",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Global Alloy & Stainless Coil Supply Agreement",
+    "updated_at": "2026-03-01T09:00:00Z"
+  },
+  {
+    "annual_ceiling_amount": "950000.00",
+    "commercial_schedule": [
+      {
+        "description": "Plasma Thermal Barrier Coating Kit",
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1003",
+    "contract_type": "MSA",
+    "created_at": "2025-11-30T09:00:00Z",
+    "currency": "USD",
+    "current_version": "v1.0",
+    "effective_from": "2025-06-01",
+    "effective_to": "2027-05-31",
+    "owner_name": "Devon Patel",
+    "plant_code": "PLT-AUS-02",
+    "price_tolerance_pct": "1.00",
+    "record_version": "1.0",
+    "related_refs": {
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "sla_delivery_grace_days": 4,
+    "sla_ld_rate_pct_per_week": "1.25",
+    "source_record_id": "485883fd-ecae-4dff-b9c8-6553a2fd5f57",
+    "source_system_code": "APEX_DMS",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1003",
+    "supplier_name": "Valen Industrial Coatings Inc.",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Thermal Barrier Coating & Surface Treatment Agreement",
+    "updated_at": "2025-11-30T09:00:00Z"
+  },
+  {
+    "annual_ceiling_amount": "1400000.00",
+    "commercial_schedule": [
+      {
+        "description": "High-Torque Servo Actuator Module",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "590.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2023-1004",
+    "contract_type": "MSA",
+    "created_at": "2025-10-17T09:00:00Z",
+    "currency": "EUR",
+    "current_version": "v1.0",
+    "effective_from": "2023-01-01",
+    "effective_to": "2025-12-31",
+    "owner_name": "Hannah Mercer",
+    "plant_code": "PLT-MUC-03",
+    "price_tolerance_pct": "1.00",
+    "record_version": "1.0",
+    "related_refs": {
+      "conflicting_draft_amendment": "AMD-2026-DRAFT-004",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-07",
+    "sla_delivery_grace_days": 5,
+    "sla_ld_rate_pct_per_week": "1.00",
+    "source_record_id": "d8b14b9e-f8a3-43f8-802e-710b001ea14b",
+    "source_system_code": "APEX_DMS",
+    "status": "EXPIRED",
+    "supplier_code": "SUP-1004",
+    "supplier_name": "Solarix Motion Systems GmbH",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Legacy Servo Actuator Framework Agreement (EXPIRED)",
+    "updated_at": "2025-12-31T09:00:00Z"
+  },
+  {
+    "annual_ceiling_amount": "1800000.00",
+    "commercial_schedule": [
+      {
+        "description": "High-Torque Servo Actuator Module",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "620.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2026-1004R",
+    "contract_type": "RENEWAL_MSA",
+    "created_at": "2026-02-24T09:00:00Z",
+    "currency": "EUR",
+    "current_version": "v1.0",
+    "effective_from": "2026-03-01",
+    "effective_to": "2028-02-29",
+    "owner_name": "Hannah Mercer",
+    "plant_code": "PLT-MUC-03",
+    "price_tolerance_pct": "1.00",
+    "record_version": "1.0",
+    "related_refs": {
+      "supersedes_contract": "CTR-2023-1004",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-10",
+    "sla_delivery_grace_days": 5,
+    "sla_ld_rate_pct_per_week": "1.00",
+    "source_record_id": "2559215a-dad6-4d41-a88c-d5d2ed1ef3ae",
+    "source_system_code": "APEX_DMS",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1004",
+    "supplier_name": "Solarix Motion Systems GmbH",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Renewed Servo Actuator Supply Agreement (2026-2028)",
+    "updated_at": "2026-03-01T09:00:00Z"
+  },
+  {
+    "annual_ceiling_amount": "1650000.00",
+    "commercial_schedule": [
+      {
+        "description": "Titanium Torque Bolt Kit — Grade 5",
+        "sku_code": "SKU-FST-880",
+        "unit_price": "48.00",
+        "uom": "EA"
+      },
+      {
+        "description": "Forged Drive Shaft Blank",
+        "sku_code": "SKU-SHF-310",
+        "unit_price": "260.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1005",
+    "contract_type": "MSA",
+    "created_at": "2025-12-02T09:00:00Z",
+    "currency": "USD",
+    "current_version": "v1.0",
+    "effective_from": "2025-08-01",
+    "effective_to": "2027-07-31",
+    "owner_name": "Devon Patel",
+    "plant_code": "PLT-DET-01",
+    "price_tolerance_pct": "1.00",
+    "record_version": "1.0",
+    "related_refs": {
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "sla_delivery_grace_days": 5,
+    "sla_ld_rate_pct_per_week": "1.00",
+    "source_record_id": "13bbe2cd-3bcd-4a1a-ae54-0143e353f0a8",
+    "source_system_code": "APEX_DMS",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1005",
+    "supplier_name": "Meridian Fasteners & Forgings Co.",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Master Fasteners & Forgings Supply Agreement",
+    "updated_at": "2025-12-02T09:00:00Z"
+  }
+]

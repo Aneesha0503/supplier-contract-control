@@ -1,0 +1,564 @@
+[
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-02-01T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-03-18",
+    "grn_numbers": [
+      "GRN-2026-1001"
+    ],
+    "invoice_date": "2026-02-01",
+    "invoice_number": "INV-2026-1001",
+    "lines": [
+      {
+        "invoice_line_id": "07402678-1127-424a-b096-d97fe032508c",
+        "invoiced_qty": "500.0000",
+        "line_amount": "206000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Compliant invoice matching PO, GRN, QMS acceptance, and MSA rate.",
+    "po_number": "PO-2026-1001",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "grn_numbers": [
+        "GRN-2026-1001"
+      ],
+      "po_number": "PO-2026-1001",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "source_record_id": "fc55ef58-8b9c-49c6-b893-e895a17aa059",
+    "source_system_code": "APEX_ERP",
+    "status": "PAID",
+    "subtotal_amount": "206000.00",
+    "supplier_code": "SUP-1001",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "206000.00",
+    "updated_at": "2026-02-01T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-02-08T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-03-25",
+    "grn_numbers": [
+      "GRN-2026-1002A",
+      "GRN-2026-1002B"
+    ],
+    "invoice_date": "2026-02-08",
+    "invoice_number": "INV-2026-1002",
+    "lines": [
+      {
+        "invoice_line_id": "188d006e-ae61-4b64-b722-e425d2bbb4f7",
+        "invoiced_qty": "900.0000",
+        "line_amount": "370800.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Billed 900 EA ($370,800.00) while only 560 EA are QMS-accepted ($230,720.00); 40 rejected, 300 quality-pending.",
+    "po_number": "PO-2026-1002",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "grn_numbers": [
+        "GRN-2026-1002A",
+        "GRN-2026-1002B"
+      ],
+      "po_number": "PO-2026-1002",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "source_record_id": "a8ae44c7-f1d0-4d12-878f-7eff65237454",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "370800.00",
+    "supplier_code": "SUP-1001",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "370800.00",
+    "updated_at": "2026-02-08T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-02-08T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-03-25",
+    "grn_numbers": [
+      "GRN-2026-1003"
+    ],
+    "invoice_date": "2026-02-08",
+    "invoice_number": "INV-2026-1003",
+    "lines": [
+      {
+        "invoice_line_id": "1565af61-5e37-4ce4-ad8a-5c0182804cfb",
+        "invoiced_qty": "50.0000",
+        "line_amount": "201600.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-AL-7075",
+        "unit_price": "4032.00",
+        "uom": "MT"
+      }
+    ],
+    "notes": "Billed at $4,032.00/MT (+5.0% unauthorized energy surcharge) vs contracted $3,840.00/MT (+$9,600.00 overbill).",
+    "po_number": "PO-2026-1003",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1002",
+      "grn_numbers": [
+        "GRN-2026-1003"
+      ],
+      "po_number": "PO-2026-1003",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-03",
+    "source_record_id": "9ccfbabe-b2f9-44f6-87d6-bebf44453143",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "201600.00",
+    "supplier_code": "SUP-1002",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "201600.00",
+    "updated_at": "2026-02-08T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2026-02-05T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-03-22",
+    "grn_numbers": [
+      "GRN-2026-1004"
+    ],
+    "invoice_date": "2026-02-05",
+    "invoice_number": "INV-2026-1004A",
+    "lines": [
+      {
+        "invoice_line_id": "523dfee5-1e95-4c3f-9e8f-e854d485ae84",
+        "invoiced_qty": "2000.0000",
+        "line_amount": "96000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-FST-880",
+        "unit_price": "48.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Original valid invoice settled via PAY-2026-1004.",
+    "po_number": "PO-2026-1004",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1005",
+      "grn_numbers": [
+        "GRN-2026-1004"
+      ],
+      "po_number": "PO-2026-1004",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "44ab7f17-e550-403c-abe1-de2157634872",
+    "source_system_code": "APEX_ERP",
+    "status": "PAID",
+    "subtotal_amount": "96000.00",
+    "supplier_code": "SUP-1005",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "96000.00",
+    "updated_at": "2026-02-05T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2026-02-20T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-04-06",
+    "grn_numbers": [
+      "GRN-2026-1004"
+    ],
+    "invoice_date": "2026-02-20",
+    "invoice_number": "INV-2026-1004B",
+    "lines": [
+      {
+        "invoice_line_id": "6ea31b79-cb87-4e35-af81-12cdd410694a",
+        "invoiced_qty": "2000.0000",
+        "line_amount": "96000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-FST-880",
+        "unit_price": "48.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Duplicate billing submission referencing same PO-2026-1004 / GRN-2026-1004 and identical $96,000.00 amount.",
+    "po_number": "PO-2026-1004",
+    "record_version": "1.0",
+    "related_invoice_number": "INV-2026-1004A",
+    "related_refs": {
+      "contract_number": "CTR-2025-1005",
+      "grn_numbers": [
+        "GRN-2026-1004"
+      ],
+      "po_number": "PO-2026-1004",
+      "related_invoice_number": "INV-2026-1004A",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "4cc8f87d-d2d6-4227-b118-fc476cd4dd86",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "96000.00",
+    "supplier_code": "SUP-1005",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "96000.00",
+    "updated_at": "2026-02-20T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1003",
+    "created_at": "2026-02-12T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-03-29",
+    "grn_numbers": [],
+    "invoice_date": "2026-02-12",
+    "invoice_number": "INV-2026-1005",
+    "lines": [
+      {
+        "invoice_line_id": "e614b5c4-5876-422c-827b-ce372b1289ab",
+        "invoiced_qty": "800.0000",
+        "line_amount": "59600.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Invoice submitted with zero Goods Receipt or QMS inspection evidence.",
+    "po_number": "PO-2026-1005",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1003",
+      "grn_numbers": [],
+      "po_number": "PO-2026-1005",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-05",
+    "source_record_id": "d82e28f6-ab29-49ed-9b5f-b62bfa2fb8b7",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "59600.00",
+    "supplier_code": "SUP-1003",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "59600.00",
+    "updated_at": "2026-02-12T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1003",
+    "created_at": "2026-02-15T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-04-01",
+    "grn_numbers": [
+      "GRN-2026-1006"
+    ],
+    "invoice_date": "2026-02-15",
+    "invoice_number": "INV-2026-1006",
+    "lines": [
+      {
+        "invoice_line_id": "4b3b12b8-e3f6-4876-9130-8b742224ed6e",
+        "invoiced_qty": "1200.0000",
+        "line_amount": "89400.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Billed full 1,200 EA ($89,400.00) despite 350 EA quality rejection ($26,075.00).",
+    "po_number": "PO-2026-1006",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1003",
+      "grn_numbers": [
+        "GRN-2026-1006"
+      ],
+      "po_number": "PO-2026-1006",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "source_record_id": "187a05d5-abed-4226-8b15-9595801a8fdf",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "89400.00",
+    "supplier_code": "SUP-1003",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "89400.00",
+    "updated_at": "2026-02-15T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2023-1004",
+    "created_at": "2026-03-01T14:00:00Z",
+    "currency": "EUR",
+    "document_type": "INVOICE",
+    "due_date": "2026-04-15",
+    "grn_numbers": [
+      "GRN-2026-1007"
+    ],
+    "invoice_date": "2026-03-01",
+    "invoice_number": "INV-2026-1007",
+    "lines": [
+      {
+        "invoice_line_id": "562ddbee-191a-4382-88da-f3805e247367",
+        "invoiced_qty": "200.0000",
+        "line_amount": "130000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "650.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Billed EUR 650.00/EA citing unsigned draft AMD-2026-DRAFT-004 on expired contract CTR-2023-1004 (expired 2025-12-31).",
+    "po_number": "PO-2026-1007",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2023-1004",
+      "grn_numbers": [
+        "GRN-2026-1007"
+      ],
+      "po_number": "PO-2026-1007",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-07",
+    "source_record_id": "3dd89aa2-958f-4ca7-b29f-c09e10d9627d",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "130000.00",
+    "supplier_code": "SUP-1004",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "130000.00",
+    "updated_at": "2026-03-01T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-03-22T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-05-06",
+    "grn_numbers": [
+      "GRN-2026-1008"
+    ],
+    "invoice_date": "2026-03-22",
+    "invoice_number": "INV-2026-1008",
+    "lines": [
+      {
+        "invoice_line_id": "ca189e0c-1aa4-49e2-9386-f58c0987c946",
+        "invoiced_qty": "40.0000",
+        "line_amount": "112400.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-SS-316L",
+        "unit_price": "2810.00",
+        "uom": "MT"
+      }
+    ],
+    "notes": "Compliant post-amendment invoice applying AMD-2026-001 v2.0 rate ($2,810.00/MT).",
+    "po_number": "PO-2026-1008",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1002",
+      "grn_numbers": [
+        "GRN-2026-1008"
+      ],
+      "po_number": "PO-2026-1008",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-08",
+    "source_record_id": "caf2a403-7fcb-4032-bd23-25ae214a4676",
+    "source_system_code": "APEX_ERP",
+    "status": "PAID",
+    "subtotal_amount": "112400.00",
+    "supplier_code": "SUP-1002",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "112400.00",
+    "updated_at": "2026-03-22T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2026-03-24T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-05-08",
+    "grn_numbers": [
+      "GRN-2026-1009"
+    ],
+    "invoice_date": "2026-03-24",
+    "invoice_number": "INV-2026-1009",
+    "lines": [
+      {
+        "invoice_line_id": "a88ed300-81ae-44c6-b749-ca3dffe2ddb1",
+        "invoiced_qty": "300.0000",
+        "line_amount": "78000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-SHF-310",
+        "unit_price": "260.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Delivered 21 days late (exceeding 5-day SLA grace); invoiced full $78,000.00 without liquidated damages credit.",
+    "po_number": "PO-2026-1009",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1005",
+      "grn_numbers": [
+        "GRN-2026-1009"
+      ],
+      "po_number": "PO-2026-1009",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-09",
+    "source_record_id": "e530aed3-70b4-4823-8664-dc6eb648ea12",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "78000.00",
+    "supplier_code": "SUP-1005",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "78000.00",
+    "updated_at": "2026-03-24T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2026-1004R",
+    "created_at": "2026-03-19T14:00:00Z",
+    "currency": "EUR",
+    "document_type": "INVOICE",
+    "due_date": "2026-05-03",
+    "grn_numbers": [
+      "GRN-2026-1010"
+    ],
+    "invoice_date": "2026-03-19",
+    "invoice_number": "INV-2026-1010",
+    "lines": [
+      {
+        "invoice_line_id": "d34ef162-dbb7-4fcb-9779-95d61c71c9b8",
+        "invoiced_qty": "150.0000",
+        "line_amount": "93000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "620.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Billed 150 EA (EUR 93,000.00) vs 140 EA received/accepted; supplier has not replied to two clarification notices.",
+    "po_number": "PO-2026-1010",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2026-1004R",
+      "grn_numbers": [
+        "GRN-2026-1010"
+      ],
+      "po_number": "PO-2026-1010",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-10",
+    "source_record_id": "d8b5b12a-8d09-4682-aa24-b9105ed9cc4b",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "93000.00",
+    "supplier_code": "SUP-1004",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "93000.00",
+    "updated_at": "2026-03-19T14:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-03-05T14:00:00Z",
+    "currency": "USD",
+    "document_type": "INVOICE",
+    "due_date": "2026-04-19",
+    "grn_numbers": [
+      "GRN-2026-1011"
+    ],
+    "invoice_date": "2026-03-05",
+    "invoice_number": "INV-2026-1011",
+    "lines": [
+      {
+        "invoice_line_id": "6bc897ce-ce9e-41ff-b840-2d58132a87e4",
+        "invoiced_qty": "400.0000",
+        "line_amount": "74000.00",
+        "line_number": 1,
+        "po_line_number": 1,
+        "sku_code": "SKU-BR-1180",
+        "unit_price": "185.00",
+        "uom": "EA"
+      }
+    ],
+    "notes": "Billed 400 EA ($74,000.00) amid cross-system contradiction (ERP GRN=400, DMS DN=360, QMS=340 accepted/20 rejected, Mail claims 400 passed).",
+    "po_number": "PO-2026-1011",
+    "record_version": "1.0",
+    "related_invoice_number": null,
+    "related_refs": {
+      "contract_number": "CTR-2025-1001",
+      "grn_numbers": [
+        "GRN-2026-1011"
+      ],
+      "po_number": "PO-2026-1011",
+      "related_invoice_number": null,
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-11",
+    "source_record_id": "8bbc60e5-326e-4b26-9c44-c09baf97741c",
+    "source_system_code": "APEX_ERP",
+    "status": "HOLD",
+    "subtotal_amount": "74000.00",
+    "supplier_code": "SUP-1001",
+    "tax_amount": "0.00",
+    "tenant_id": "org-helios-mfg-001",
+    "total_amount": "74000.00",
+    "updated_at": "2026-03-05T14:00:00Z"
+  }
+]

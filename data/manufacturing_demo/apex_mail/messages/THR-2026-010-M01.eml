@@ -1,0 +1,50 @@
+Message-ID: <thr-2026-010-m01@apexmail.helios-mfg.example>
+From: Marcus Chen <m.chen@helios-mfg.example>
+To: Lukas Weber <l.weber@solarix-motion.example>
+Subject: ACTION REQUIRED: Short-Shipment Clarification =?utf-8?b?4oCU?=
+ PO-2026-1010 / INV-2026-1010
+Date: Fri, 20 Mar 2026 11:00:00 +0000
+X-Thread-ID: THR-2026-010
+X-Scenario-ID: SCN-10
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="===SCC_ALT_08c36d45daf6b771==="
+
+--===SCC_ALT_08c36d45daf6b771===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Lukas,
+
+GRN-2026-1010 recorded 140 EA while INV-2026-1010 bills 150 EA (EUR 6,200.00 =
+variance). Please confirm shipment status of the remaining 10 actuators or is=
+sue a credit note.
+
+Marcus Chen
+
+--===SCC_ALT_08c36d45daf6b771===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>ACTION REQUIRED: Shor=
+t-Shipment Clarification =E2=80=94 PO-2026-1010 / INV-2026-1010</title><style=
+>body{font-family:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px =
+auto;line-height:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;paddin=
+g:12px 16px;border-radius:6px;margin-bottom:16px;font-size:13px;}</style></he=
+ad><body><div class=3D"hdr"><div><strong>Subject:</strong> ACTION REQUIRED: S=
+hort-Shipment Clarification =E2=80=94 PO-2026-1010 / INV-2026-1010</div><div>=
+<strong>From:</strong> Marcus Chen &lt;m.chen@helios-mfg.example&gt;</div><di=
+v><strong>To:</strong> Lukas Weber &lt;l.weber@solarix-motion.example&gt;</di=
+v><div><strong>Date:</strong> 2026-03-20T11:00:00Z</div><div><strong>Thread I=
+D:</strong> THR-2026-010 | <strong>Scenario:</strong> SCN-10</div></div><div>=
+Hi Lukas,<br/>
+<br/>
+GRN-2026-1010 recorded 140 EA while INV-2026-1010 bills 150 EA (EUR 6,200.00 =
+variance). Please confirm shipment status of the remaining 10 actuators or is=
+sue a credit note.<br/>
+<br/>
+Marcus Chen</div></body></html>
+
+--===SCC_ALT_08c36d45daf6b771===--

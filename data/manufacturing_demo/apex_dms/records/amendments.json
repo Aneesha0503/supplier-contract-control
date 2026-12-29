@@ -1,0 +1,60 @@
+[
+  {
+    "amendment_number": "AMD-2026-001",
+    "amendment_type": "PRICE_REVISION",
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-02-24T09:00:00Z",
+    "currency": "USD",
+    "effective_from": "2026-03-01",
+    "new_unit_price": "2810.00",
+    "prior_unit_price": "2950.00",
+    "prior_version": "v1.0",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1002",
+      "executed_document_id": "DMS-AMD-2026-001"
+    },
+    "resulting_version": "v2.0",
+    "scenario_id": "SCN-08",
+    "signed_by_buyer": "Hannah Mercer",
+    "signed_by_supplier": "Astrid Solberg",
+    "sku_code": "SKU-SS-316L",
+    "source_record_id": "9194bbeb-e8ca-4030-a54b-1419a5a53d95",
+    "source_system_code": "APEX_DMS",
+    "status": "EXECUTED",
+    "summary": "Bilateral executed price reduction from $2,950.00/MT to $2,810.00/MT effective 2026-03-01.",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Amendment #1 — Q1 Volume Tier Discount on 316L Stainless Coil",
+    "updated_at": "2026-03-01T09:00:00Z"
+  },
+  {
+    "amendment_number": "AMD-2026-DRAFT-004",
+    "amendment_type": "PRICE_REVISION",
+    "contract_number": "CTR-2023-1004",
+    "created_at": "2026-01-20T09:00:00Z",
+    "currency": "EUR",
+    "effective_from": "2026-01-01",
+    "new_unit_price": "650.00",
+    "prior_unit_price": "590.00",
+    "prior_version": "v1.0",
+    "record_version": "0.9",
+    "related_refs": {
+      "contract_number": "CTR-2023-1004",
+      "draft_document_id": "DMS-AMD-DRAFT-004"
+    },
+    "resulting_version": "v2.0-DRAFT",
+    "scenario_id": "SCN-07",
+    "signed_by_buyer": null,
+    "signed_by_supplier": "Lukas Weber",
+    "sku_code": "SKU-ACT-520",
+    "source_record_id": "261bdca5-4027-4719-a6a8-51d0fd66a427",
+    "source_system_code": "APEX_DMS",
+    "status": "UNSIGNED_DRAFT",
+    "summary": "Unilateral supplier draft proposing EUR 650.00/EA on expired CTR-2023-1004; NOT signed by buyer.",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "title": "Unsigned Supplier Draft — Actuator Price Uplift to EUR 650.00",
+    "updated_at": "2026-01-20T09:00:00Z"
+  }
+]

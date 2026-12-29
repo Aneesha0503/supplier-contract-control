@@ -1,0 +1,6 @@
+supplier_code,legal_name,tax_id,duns_number,country,payment_terms,default_currency,assigned_plant_code,status
+SUP-1001,Kestrel Precision Foundry Ltd.,US-38-9041120,08-412-9001,US,NET-45,USD,PLT-DET-01,ACTIVE
+SUP-1002,Nordvik Specialty Alloys AG,DE-298441092,31-502-7741,DE,NET-60,USD,PLT-MUC-03,ACTIVE
+SUP-1003,Valen Industrial Coatings Inc.,US-74-5518204,07-884-3312,US,NET-30,USD,PLT-AUS-02,ACTIVE
+SUP-1004,Solarix Motion Systems GmbH,DE-411908234,34-219-6605,DE,NET-45,EUR,PLT-MUC-03,ACTIVE
+SUP-1005,Meridian Fasteners & Forgings Co.,US-52-3309481,05-611-2980,US,NET-30,USD,PLT-DET-01,ACTIVE

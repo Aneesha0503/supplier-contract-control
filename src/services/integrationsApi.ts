@@ -45,6 +45,12 @@ import type {
   VerifyCorrelationLinkRequest,
   WorkerProcessRequest,
   WorkerProcessResponse,
+  ConnectionTestResult,
+  ConnectorCatalogItem,
+  CreateSourceConnectionRequest,
+  DraftConnectionTestRequest,
+  SourceConnectionRecord,
+  UpdateSourceConnectionRequest,
 } from '@/types/integrations'
 import { apiRequest } from './apiClient'
 
@@ -87,6 +93,15 @@ export const INTEGRATIONS_ENDPOINTS = {
     `${INTEGRATIONS_BASE_PATH}/correlation-links/${encodeURIComponent(linkId)}/verify`,
   disputeCorrelationLink: (linkId: string) =>
     `${INTEGRATIONS_BASE_PATH}/correlation-links/${encodeURIComponent(linkId)}/dispute`,
+  connectionsCatalog: `${INTEGRATIONS_BASE_PATH}/connections/catalog`,
+  connections: `${INTEGRATIONS_BASE_PATH}/connections`,
+  connectionDetail: (connectionId: string) =>
+    `${INTEGRATIONS_BASE_PATH}/connections/${encodeURIComponent(connectionId)}`,
+  connectionDeactivate: (connectionId: string) =>
+    `${INTEGRATIONS_BASE_PATH}/connections/${encodeURIComponent(connectionId)}/deactivate`,
+  connectionTest: (connectionId: string) =>
+    `${INTEGRATIONS_BASE_PATH}/connections/${encodeURIComponent(connectionId)}/test`,
+  connectionTestDraft: `${INTEGRATIONS_BASE_PATH}/connections/test-draft`,
 } as const
 
 export interface IntegrationRequestOptions {
@@ -534,6 +549,94 @@ export const integrationsApi = {
       body: payload,
       signal: options?.signal,
       idempotencyKey: options?.idempotencyKey,
+    })
+  },
+
+  // ── Phase 1, Task 3: UI-Driven Connection Management (No Ingestion) ────────
+  listConnectorCatalog(
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<ConnectorCatalogItem[]>> {
+    return apiRequest<ConnectorCatalogItem[]>(INTEGRATIONS_ENDPOINTS.connectionsCatalog, {
+      method: 'GET',
+      signal: options?.signal,
+    })
+  },
+
+  listConnections(
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<SourceConnectionRecord[]>> {
+    return apiRequest<SourceConnectionRecord[]>(INTEGRATIONS_ENDPOINTS.connections, {
+      method: 'GET',
+      signal: options?.signal,
+    })
+  },
+
+  getConnection(
+    connectionId: string,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<SourceConnectionRecord>> {
+    return apiRequest<SourceConnectionRecord>(INTEGRATIONS_ENDPOINTS.connectionDetail(connectionId), {
+      method: 'GET',
+      signal: options?.signal,
+    })
+  },
+
+  createConnection(
+    payload: CreateSourceConnectionRequest,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<SourceConnectionRecord>> {
+    return apiRequest<SourceConnectionRecord>(INTEGRATIONS_ENDPOINTS.connections, {
+      method: 'POST',
+      body: payload,
+      signal: options?.signal,
+    })
+  },
+
+  updateConnection(
+    connectionId: string,
+    payload: UpdateSourceConnectionRequest,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<SourceConnectionRecord>> {
+    return apiRequest<SourceConnectionRecord>(INTEGRATIONS_ENDPOINTS.connectionDetail(connectionId), {
+      method: 'PATCH',
+      body: payload,
+      signal: options?.signal,
+    })
+  },
+
+  deactivateConnection(
+    connectionId: string,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<SourceConnectionRecord>> {
+    return apiRequest<SourceConnectionRecord>(
+      INTEGRATIONS_ENDPOINTS.connectionDeactivate(connectionId),
+      {
+        method: 'POST',
+        signal: options?.signal,
+      }
+    )
+  },
+
+  testConnection(
+    connectionId: string,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<ConnectionTestResult>> {
+    return coalescePost<ConnectionTestResult>(
+      `test-connection:${connectionId}`,
+      INTEGRATIONS_ENDPOINTS.connectionTest(connectionId),
+      undefined,
+      options
+    )
+  },
+
+  testDraftConnection(
+    payload: DraftConnectionTestRequest,
+    options?: IntegrationRequestOptions
+  ): Promise<ApiResponse<ConnectionTestResult>> {
+    return apiRequest<ConnectionTestResult>(INTEGRATIONS_ENDPOINTS.connectionTestDraft, {
+      method: 'POST',
+      body: payload,
+      signal: options?.signal,
     })
   },
 } as const

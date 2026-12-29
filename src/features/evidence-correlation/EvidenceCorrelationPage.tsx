@@ -8,6 +8,8 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/shared/AsyncS
 import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { useToast } from '@/components/shared/ToastProvider'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CrossSourceCorrelationWorkspace } from './components/CrossSourceCorrelationWorkspace'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { integrationsApi, normalizeIntegrationsError } from '@/services/integrationsApi'
 import { goodsAssuranceApi } from '@/services/goodsAssuranceApi'
@@ -77,6 +79,17 @@ export function EvidenceCorrelationPage() {
         }
       />
 
+      <Tabs defaultValue="persisted">
+        <TabsList>
+          <TabsTrigger value="persisted">Persisted Correlation Links &amp; Evaluations ({links.length})</TabsTrigger>
+          <TabsTrigger value="cross-source">Cross-Source Evidence Correlation (26 Families)</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="cross-source" className="mt-4">
+          <CrossSourceCorrelationWorkspace />
+        </TabsContent>
+
+        <TabsContent value="persisted" className="mt-4 space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard label="Correlation Links" value={String(links.length)} tone="blue" />
         <KpiCard label="Verified Links" value={String(verifiedLinks)} tone="emerald" />
@@ -227,6 +240,8 @@ export function EvidenceCorrelationPage() {
           </div>
         </div>
       )}
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

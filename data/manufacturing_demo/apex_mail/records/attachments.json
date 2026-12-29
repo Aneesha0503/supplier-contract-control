@@ -1,0 +1,52 @@
+[
+  {
+    "attachment_id": "8ee0f9bc-5462-48d1-a397-605345b0e7b2",
+    "description": "Invoice INV-2026-1001",
+    "file_name": "INV-2026-1001_Kestrel.pdf",
+    "message_id": "THR-2026-001-M01",
+    "mime_type": "application/pdf",
+    "relative_path": "apex_mail/attachments/INV-2026-1001_Kestrel.pdf",
+    "sha256": "0a09c08e9d2cb2979021cb97d0dea9c4664a1a8676013718c19bf1313e03adb3",
+    "size_bytes": 1635
+  },
+  {
+    "attachment_id": "d9486ea2-6514-4b03-a488-293864c360f2",
+    "description": "Credit Note CRN-2026-001",
+    "file_name": "CRN-2026-001_Kestrel.pdf",
+    "message_id": "THR-2026-002-M02",
+    "mime_type": "application/pdf",
+    "relative_path": "apex_mail/attachments/CRN-2026-001_Kestrel.pdf",
+    "sha256": "6e4a0c478185b0f179eba11c5bd2851e78bfb4305eca8d3ef3643ad070850377",
+    "size_bytes": 1637
+  },
+  {
+    "attachment_id": "23fa1ae4-1280-4beb-b756-de2ed458deb9",
+    "description": "Invoice INV-2026-1003",
+    "file_name": "INV-2026-1003_Nordvik.pdf",
+    "message_id": "THR-2026-003-M01",
+    "mime_type": "application/pdf",
+    "relative_path": "apex_mail/attachments/INV-2026-1003_Nordvik.pdf",
+    "sha256": "bfde6f2d4dee0611c05188fee5a62c3332009e0d0de8eca5e8570ba248112fe6",
+    "size_bytes": 1659
+  },
+  {
+    "attachment_id": "85504ad1-8cb5-43b8-a9bb-8876072b9550",
+    "description": "Non-Conformance Report NCR-2026-002",
+    "file_name": "NCR-2026-002_Valen.pdf",
+    "message_id": "THR-2026-006-M01",
+    "mime_type": "application/pdf",
+    "relative_path": "apex_mail/attachments/NCR-2026-002_Valen.pdf",
+    "sha256": "7490e250c62bdb2f50ee16d6395df73a76250ad688cf7973298e19fc3485ef59",
+    "size_bytes": 1661
+  },
+  {
+    "attachment_id": "70349f56-96ce-4877-a2c9-9aeeb9bfb210",
+    "description": "Invoice INV-2026-1011",
+    "file_name": "INV-2026-1011_Kestrel.pdf",
+    "message_id": "THR-2026-011-M01",
+    "mime_type": "application/pdf",
+    "relative_path": "apex_mail/attachments/INV-2026-1011_Kestrel.pdf",
+    "sha256": "99aa6b4d5757b1a7b705b0f8638b8cf9be552113b916249860973d43a48f85bd",
+    "size_bytes": 1618
+  }
+]

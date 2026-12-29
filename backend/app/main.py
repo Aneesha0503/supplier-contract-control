@@ -9,13 +9,18 @@ from app.api.v1 import (
     assurance,
     auth,
     cases,
+    contract_knowledge,
     contract_versioning,
     contracts,
+    correlation,
     documents,
+    extraction_review,
     governance,
     health,
+    ingestion_orchestration,
     integrations,
     services_assurance,
+    supplier_assurance_eval,
     suppliers,
     workflows,
 )
@@ -98,12 +103,17 @@ def create_app() -> FastAPI:
     app.include_router(suppliers.router, prefix=prefix)
     app.include_router(contracts.router, prefix=prefix)
     app.include_router(contract_versioning.router, prefix=prefix)
+    app.include_router(contract_knowledge.router, prefix=prefix)
+    app.include_router(correlation.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
+    app.include_router(extraction_review.router, prefix=prefix)
     app.include_router(cases.router, prefix=prefix)
     app.include_router(workflows.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)
     app.include_router(integrations.router, prefix=prefix)
+    app.include_router(ingestion_orchestration.router, prefix=prefix)
     app.include_router(assurance.router, prefix=prefix)
+    app.include_router(supplier_assurance_eval.router, prefix=prefix)
     app.include_router(services_assurance.router, prefix=prefix)
 
     return app

@@ -1,0 +1,51 @@
+Message-ID: <thr-2026-004-m01@apexmail.helios-mfg.example>
+From: Marcus Chen <m.chen@helios-mfg.example>
+To: Priya Nair <p.nair@meridian-fasteners.example>
+Subject: Duplicate Invoice Alert =?utf-8?b?4oCU?= INV-2026-1004B vs Paid
+ INV-2026-1004A
+Date: Sat, 21 Feb 2026 11:00:00 +0000
+X-Thread-ID: THR-2026-004
+X-Scenario-ID: SCN-04
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="===SCC_ALT_167ae6b447fbce37==="
+
+--===SCC_ALT_167ae6b447fbce37===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Priya,
+
+INV-2026-1004B ($96,000.00) duplicates INV-2026-1004A for PO-2026-1004 / GRN-=
+2026-1004, which was already paid on PAY-2026-1004. Please void INV-2026-1004=
+B.
+
+Thanks,
+Marcus Chen
+
+--===SCC_ALT_167ae6b447fbce37===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Duplicate Invoice Ale=
+rt =E2=80=94 INV-2026-1004B vs Paid INV-2026-1004A</title><style>body{font-fa=
+mily:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;line-hei=
+ght:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;b=
+order-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body><div=
+ class=3D"hdr"><div><strong>Subject:</strong> Duplicate Invoice Alert =E2=80=
+=94 INV-2026-1004B vs Paid INV-2026-1004A</div><div><strong>From:</strong> Ma=
+rcus Chen &lt;m.chen@helios-mfg.example&gt;</div><div><strong>To:</strong> Pr=
+iya Nair &lt;p.nair@meridian-fasteners.example&gt;</div><div><strong>Date:</s=
+trong> 2026-02-21T11:00:00Z</div><div><strong>Thread ID:</strong> THR-2026-00=
+4 | <strong>Scenario:</strong> SCN-04</div></div><div>Hi Priya,<br/>
+<br/>
+INV-2026-1004B ($96,000.00) duplicates INV-2026-1004A for PO-2026-1004 / GRN-=
+2026-1004, which was already paid on PAY-2026-1004. Please void INV-2026-1004=
+B.<br/>
+<br/>
+Thanks,<br/>
+Marcus Chen</div></body></html>
+
+--===SCC_ALT_167ae6b447fbce37===--

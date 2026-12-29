@@ -1,0 +1,54 @@
+Message-ID: <thr-2026-011-m02@apexmail.helios-mfg.example>
+In-Reply-To: <thr-2026-011-m01@apexmail.helios-mfg.example>
+References: <thr-2026-011-m01@apexmail.helios-mfg.example>
+From: Nadia Kowalski <n.kowalski@helios-mfg.example>
+To: Henrik Lindholm <h.lindholm@kestrel-foundry.example>
+Subject: Re: Shipment Confirmation =?utf-8?b?4oCU?= PO-2026-1011 (Conflicting
+ Claim: 400 EA)
+Date: Fri, 06 Mar 2026 12:00:00 +0000
+X-Thread-ID: THR-2026-011
+X-Scenario-ID: SCN-11
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="===SCC_ALT_eabd5d3f32e271be==="
+
+--===SCC_ALT_eabd5d3f32e271be===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Henrik,
+
+Our signed Delivery Note (DMS-DN-2026-1011) and QMS physical count confirm on=
+ly 360 units arrived (340 accepted, 20 rejected under NCR-2026-003), contradi=
+cting both your email and an apparent ERP dock key-entry of 400. Holding paym=
+ent pending audit reconciliation.
+
+Nadia Kowalski
+
+--===SCC_ALT_eabd5d3f32e271be===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Re: Shipment Confirma=
+tion =E2=80=94 PO-2026-1011 (Conflicting Claim: 400 EA)</title><style>body{fo=
+nt-family:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;lin=
+e-height:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 1=
+6px;border-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body=
+><div class=3D"hdr"><div><strong>Subject:</strong> Re: Shipment Confirmation =
+=E2=80=94 PO-2026-1011 (Conflicting Claim: 400 EA)</div><div><strong>From:</s=
+trong> Nadia Kowalski &lt;n.kowalski@helios-mfg.example&gt;</div><div><strong=
+>To:</strong> Henrik Lindholm &lt;h.lindholm@kestrel-foundry.example&gt;</div=
+><div><strong>Date:</strong> 2026-03-06T12:00:00Z</div><div><strong>Thread ID=
+:</strong> THR-2026-011 | <strong>Scenario:</strong> SCN-11</div></div><div>H=
+i Henrik,<br/>
+<br/>
+Our signed Delivery Note (DMS-DN-2026-1011) and QMS physical count confirm on=
+ly 360 units arrived (340 accepted, 20 rejected under NCR-2026-003), contradi=
+cting both your email and an apparent ERP dock key-entry of 400. Holding paym=
+ent pending audit reconciliation.<br/>
+<br/>
+Nadia Kowalski</div></body></html>
+
+--===SCC_ALT_eabd5d3f32e271be===--

@@ -1,0 +1,4 @@
+capa_number,scenario_id,ncr_number,supplier_code,po_number,owner_name,due_date,status,root_cause_summary
+CAPA-2026-001,SCN-02,NCR-2026-001,SUP-1001,PO-2026-1002,Nadia Kowalski,2026-02-24,IN_PROGRESS,Worn CNC boring bar insert on shift 2.
+CAPA-2026-002,SCN-06,NCR-2026-002,SUP-1003,PO-2026-1006,Nadia Kowalski,2026-03-06,IN_PROGRESS,Plasma spray nozzle drift during continuous run.
+CAPA-2026-003,SCN-11,NCR-2026-003,SUP-1001,PO-2026-1011,Nadia Kowalski,2026-03-25,IN_PROGRESS,Degassing cycle skipped on furnace batch F-19.

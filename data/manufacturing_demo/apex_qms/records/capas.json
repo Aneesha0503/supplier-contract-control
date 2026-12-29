@@ -1,0 +1,71 @@
+[
+  {
+    "capa_number": "CAPA-2026-001",
+    "corrective_action_plan": "Replace toolholder, implement 100% SPC bore gauge check before dispatch.",
+    "created_at": "2026-02-04T10:00:00Z",
+    "due_date": "2026-02-24",
+    "ncr_number": "NCR-2026-001",
+    "owner_name": "Nadia Kowalski",
+    "po_number": "PO-2026-1002",
+    "record_version": "1.0",
+    "related_refs": {
+      "ncr_number": "NCR-2026-001",
+      "po_number": "PO-2026-1002",
+      "supplier_code": "SUP-1001"
+    },
+    "root_cause_summary": "Worn CNC boring bar insert on shift 2.",
+    "scenario_id": "SCN-02",
+    "source_record_id": "745de724-adab-4591-b7f6-6ac35ea4aaf3",
+    "source_system_code": "APEX_QMS",
+    "status": "IN_PROGRESS",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-05T10:00:00Z"
+  },
+  {
+    "capa_number": "CAPA-2026-002",
+    "corrective_action_plan": "Recalibrate spray gun every 200 units and attach coupon test sheet to each lot.",
+    "created_at": "2026-02-14T10:00:00Z",
+    "due_date": "2026-03-06",
+    "ncr_number": "NCR-2026-002",
+    "owner_name": "Nadia Kowalski",
+    "po_number": "PO-2026-1006",
+    "record_version": "1.0",
+    "related_refs": {
+      "ncr_number": "NCR-2026-002",
+      "po_number": "PO-2026-1006",
+      "supplier_code": "SUP-1003"
+    },
+    "root_cause_summary": "Plasma spray nozzle drift during continuous run.",
+    "scenario_id": "SCN-06",
+    "source_record_id": "cbb0c7c4-4110-47e2-bb79-df47e5579668",
+    "source_system_code": "APEX_QMS",
+    "status": "IN_PROGRESS",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-15T10:00:00Z"
+  },
+  {
+    "capa_number": "CAPA-2026-003",
+    "corrective_action_plan": "Enforce automated degassing interlock and dock-to-QMS pallet reconciliation.",
+    "created_at": "2026-03-05T10:00:00Z",
+    "due_date": "2026-03-25",
+    "ncr_number": "NCR-2026-003",
+    "owner_name": "Nadia Kowalski",
+    "po_number": "PO-2026-1011",
+    "record_version": "1.0",
+    "related_refs": {
+      "ncr_number": "NCR-2026-003",
+      "po_number": "PO-2026-1011",
+      "supplier_code": "SUP-1001"
+    },
+    "root_cause_summary": "Degassing cycle skipped on furnace batch F-19.",
+    "scenario_id": "SCN-11",
+    "source_record_id": "ddb8055d-ebc7-4ee0-b984-ea23055b9692",
+    "source_system_code": "APEX_QMS",
+    "status": "IN_PROGRESS",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-06T10:00:00Z"
+  }
+]

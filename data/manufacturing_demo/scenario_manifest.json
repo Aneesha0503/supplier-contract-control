@@ -1,0 +1,2955 @@
+{
+  "buyer_organization": {
+    "contacts": {
+      "ap_controller": [
+        "Marcus Chen",
+        "m.chen@helios-mfg.example"
+      ],
+      "procurement_lead": [
+        "Devon Patel",
+        "d.patel@helios-mfg.example"
+      ],
+      "qa_manager": [
+        "Nadia Kowalski",
+        "n.kowalski@helios-mfg.example"
+      ],
+      "vp_sourcing": [
+        "Hannah Mercer",
+        "h.mercer@helios-mfg.example"
+      ]
+    },
+    "domain": "helios-mfg.example",
+    "headquarters": "1400 Meridian Industrial Pkwy, Detroit, MI 48201, USA",
+    "legal_name": "Helios Precision Manufacturing Corp.",
+    "plants": [
+      {
+        "country": "US",
+        "name": "Detroit Powertrain Assembly",
+        "plant_code": "PLT-DET-01"
+      },
+      {
+        "country": "US",
+        "name": "Austin Robotics & Actuators Plant",
+        "plant_code": "PLT-AUS-02"
+      },
+      {
+        "country": "DE",
+        "name": "Bavaria Precision Machining Plant",
+        "plant_code": "PLT-MUC-03"
+      }
+    ],
+    "tenant_id": "org-helios-mfg-001"
+  },
+  "deterministic_seed": 20260101,
+  "factory_name": "SCC Synthetic Enterprise Data Factory",
+  "file_counts_by_format": {
+    "CSV": 8,
+    "DOCX": 2,
+    "EML": 21,
+    "HTML": 21,
+    "JSON": 20,
+    "PDF": 54,
+    "XLSX": 3
+  },
+  "file_counts_by_source": {
+    "APEX_DMS": 18,
+    "APEX_ERP": 38,
+    "APEX_MAIL": 50,
+    "APEX_QMS": 23
+  },
+  "files": [
+    {
+      "created_at": "2026-01-30T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "d72b6e78-84cd-44ba-a643-f46a49b381dc",
+      "file_name": "CERT-2026-1001_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-QC-2026-1001",
+        "grn_number": "GRN-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/CERT-2026-1001_Kestrel.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "1f0976dd0df03aa098c89201d91dc47d76ad495fd2e4a5a57226bcf8da68c93f",
+      "size_bytes": 2064,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-20T09:00:00Z",
+      "file_format": "DOCX",
+      "file_id": "4cac0834-5bbd-44e0-bd05-06170d730a42",
+      "file_name": "CTR-2023-1004_AMD-2026-DRAFT-004_Unsigned.docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "record_version": "v2.0-DRAFT",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "document_id": "DMS-AMD-DRAFT-004",
+        "grn_number": null,
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_dms/documents/CTR-2023-1004_AMD-2026-DRAFT-004_Unsigned.docx",
+      "scenario_id": "SCN-07",
+      "sha256": "269d3402666fb723f2b6cc85d3c46bca6a7b66637670bdade55b90487c00ffc1",
+      "size_bytes": 1391,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "12a17c45-e4ad-42c0-b827-e3675b5d0fa5",
+      "file_name": "CTR-2023-1004_v1.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "document_id": "DMS-CTR-2023-1004",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_dms/documents/CTR-2023-1004_v1.0_Executed.pdf",
+      "scenario_id": "SCN-07",
+      "sha256": "a3dd009fc26eed929effc7692a5fa6b52d78658767a960fb9d4803934ab65336",
+      "size_bytes": 2624,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "b98bd9fe-40df-4c60-8486-51520d9c360e",
+      "file_name": "CTR-2025-1001_v1.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-CTR-2025-1001",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1001_v1.0_Executed.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "32f2d8af75f66303662666a124eb171be6a8bf578938bc06c52c1d573b8aa662",
+      "size_bytes": 2734,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-01T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "c50907cb-ae9a-4fcd-89e4-db295070054b",
+      "file_name": "CTR-2025-1002_AMD-2026-001_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v2.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "document_id": "DMS-AMD-2026-001",
+        "grn_number": null,
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1002_AMD-2026-001_Executed.pdf",
+      "scenario_id": "SCN-08",
+      "sha256": "42a8c871c0b8815f498b195cd605815f68ec6542bd3faec36776725d78416e7a",
+      "size_bytes": 2345,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-01T09:00:00Z",
+      "file_format": "DOCX",
+      "file_id": "a39fbe09-52f3-455c-9e1a-050ebbe368fc",
+      "file_name": "CTR-2025-1002_AMD-2026-001_ExecutionCopy.docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "record_version": "v2.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "document_id": "DMS-AMD-2026-001-DOCX",
+        "grn_number": null,
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1002_AMD-2026-001_ExecutionCopy.docx",
+      "scenario_id": "SCN-08",
+      "sha256": "1c4482d6a18fbb61a237d8e57870ade936390f018792e44a3182b61eee70fffe",
+      "size_bytes": 1425,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "b7307022-54e0-4dab-85f0-01d9cc50265b",
+      "file_name": "CTR-2025-1002_v2.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v2.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "document_id": "DMS-CTR-2025-1002",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1002_v2.0_Executed.pdf",
+      "scenario_id": "SCN-03",
+      "sha256": "7c992e57dee953465cdcfaf15ae97c6037973029dc6f8eaa4f1da9a3002fe026",
+      "size_bytes": 2727,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "8b340279-a162-40a9-9c48-f3c9b25cacbc",
+      "file_name": "CTR-2025-1003_v1.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "document_id": "DMS-CTR-2025-1003",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1003_v1.0_Executed.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "d73d283a21e6a8d9673e43382c4ed26110423971740578b95f3f84fcb2b7eb84",
+      "size_bytes": 2629,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "e5b53399-eb9e-4368-af05-a75764b25898",
+      "file_name": "CTR-2025-1005_v1.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "document_id": "DMS-CTR-2025-1005",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_dms/documents/CTR-2025-1005_v1.0_Executed.pdf",
+      "scenario_id": "SCN-04",
+      "sha256": "f7039b4690c0b44b936147e3cdc57874ea5f19002ce5cea4ee3e1d2021b8f889",
+      "size_bytes": 2721,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2025-12-06T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "68442ae3-e348-46e4-95c3-16b2dc568a44",
+      "file_name": "CTR-2026-1004R_v1.0_Executed.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "v1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "document_id": "DMS-CTR-2026-1004R",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_dms/documents/CTR-2026-1004R_v1.0_Executed.pdf",
+      "scenario_id": "SCN-10",
+      "sha256": "767a9e26e7a304e99c8404864483662880bc680bb67ed03c789c82dfd66082e4",
+      "size_bytes": 2633,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-29T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "4f049736-04bb-48d5-8090-955a3cb2e1a2",
+      "file_name": "DN-2026-1001_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-DN-2026-1001",
+        "grn_number": "GRN-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/DN-2026-1001_Kestrel.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "6022534101e436318c8b215e20d23222ab78e04816d8ea2fdd81c297c92d0260",
+      "size_bytes": 2056,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-02T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "0b183080-522f-47a0-a4ec-fc2785a5e60d",
+      "file_name": "DN-2026-1002A_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-DN-2026-1002A",
+        "grn_number": "GRN-2026-1002A",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/DN-2026-1002A_Kestrel.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "f93b0b148f453841f058b8c173ad26fb830abde01598c4f0ec1b9be582942325",
+      "size_bytes": 1990,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-03T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "5a11aa9e-42d8-4a4e-b88d-f36b898ec909",
+      "file_name": "DN-2026-1011_Kestrel_360EA.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-DN-2026-1011",
+        "grn_number": "GRN-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/DN-2026-1011_Kestrel_360EA.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "d6eb01f5b72dd1dc24f8d96dd515f62dc81f2eaa10fa6146a394476dc9f4e94b",
+      "size_bytes": 2216,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "XLSX",
+      "file_id": "fde710c9-5571-4eac-ac09-c4437f1cac9b",
+      "file_name": "Helios_2026_Approved_Contract_Price_Schedule.xlsx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "record_version": "v2.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "document_id": "DMS-SCHED-2026-ALL",
+        "grn_number": null,
+        "po_number": null,
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_dms/documents/Helios_2026_Approved_Contract_Price_Schedule.xlsx",
+      "scenario_id": "SCN-01",
+      "sha256": "c4b1752f692cdd25ee343171374e6f7fd008b07f78e4bc1c7671be328481f191",
+      "size_bytes": 2465,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "0d2cc308-71e2-4486-b225-c7b26175e4ae",
+      "file_name": "amendments.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_dms/records/amendments.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "09cb0f06780f73114c98e70135705d15bac57f1526c9f03ba4d38d2279c2172d",
+      "size_bytes": 2175,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "40a4bb69-63ec-4aa3-ace1-7fe999fba53a",
+      "file_name": "contract_versions.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_dms/records/contract_versions.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "16e5f7aacd7f74dc182f45686bb243f7628a03616d62e75771462704adc10c51",
+      "size_bytes": 6807,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "cf5d6f0a-debb-4eaa-a88c-97297f9e7161",
+      "file_name": "contracts.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_dms/records/contracts.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "c593fd5b4fc75cd208ad9db87856f4d10d77eefdde733058e423c435c5f9b442",
+      "size_bytes": 7487,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "a393908c-061c-4d8d-a578-9ca7a9398662",
+      "file_name": "documents.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_dms/records/documents.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "097cff3245b99012e16b24be926427532161e2857a3a17031159c16888bb3c68",
+      "size_bytes": 16703,
+      "source_system_code": "APEX_DMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "0f9e4645-f67e-4a91-9541-79c9bd40370d",
+      "file_name": "CRN-2026-001.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "CRN-2026-001",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/CRN-2026-001.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "f18b86d32fb210abfa400f895f4788698a3a699a2891678e66e3f7af5b1ef94d",
+      "size_bytes": 2196,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "73489205-50ea-4f53-86cc-3c8f63789cb8",
+      "file_name": "DBN-2026-001.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "DBN-2026-001",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_erp/documents/DBN-2026-001.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "3a223012dc726834f83d8d89ed4ec90556850cdb3f5327bc56a8123bd2ec8ffd",
+      "size_bytes": 2201,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "d12ad626-f635-4564-9422-a45347ca197c",
+      "file_name": "INV-2026-1001.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1001.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "ac2eca19c428fa4641cca05447d012823749d92f659d8c61c1c12a4b05ef7f28",
+      "size_bytes": 2186,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "25e7aff0-2300-4e6e-9c5d-90d9307cfa54",
+      "file_name": "INV-2026-1002.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1002.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "7403a21904185226e3ebe6409025df0b92d76f44c87b8b1cd5ae166772409b93",
+      "size_bytes": 2285,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "f8469a0f-c983-4bc9-a3f0-0a4e51e84f55",
+      "file_name": "INV-2026-1003.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1003.pdf",
+      "scenario_id": "SCN-03",
+      "sha256": "9c470f0c2d12acb95cbc48760e334a2fac4dd83c82529178f96ad3072ae41011",
+      "size_bytes": 2267,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "c47bbfd5-a6c3-44e7-9975-4b4d4ec8a0e9",
+      "file_name": "INV-2026-1004A.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1004A",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1004A.pdf",
+      "scenario_id": "SCN-04",
+      "sha256": "e36dd9a403cd9bff197071840c6ff6ac69f30f2c6728d7b68989edb97bcfece2",
+      "size_bytes": 2170,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "63666b1f-a699-4ec4-a608-23f8504f84bf",
+      "file_name": "INV-2026-1004B.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1004B",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1004B.pdf",
+      "scenario_id": "SCN-04",
+      "sha256": "737436482d8ab3c1f56d9ba00ae7750a4815970c593a8fe1cc50ee9bf523ac36",
+      "size_bytes": 2271,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "16025d73-4f2a-4974-92da-c7bb4388a7f2",
+      "file_name": "INV-2026-1005.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1005",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1005.pdf",
+      "scenario_id": "SCN-05",
+      "sha256": "46a6d2dce2e3f327df2acd109fbdf942262734294193b73f64e29ce934f59b75",
+      "size_bytes": 2177,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "24e22ad4-d16f-49ef-8918-1da0e9d7be0d",
+      "file_name": "INV-2026-1006.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1006.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "13b58595de3b460272459e085bb64d2c79201fd38df30e57b9840a89a1e21132",
+      "size_bytes": 2202,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "9272302f-c46c-4d2f-b749-bdc12497697a",
+      "file_name": "INV-2026-1007.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1007.pdf",
+      "scenario_id": "SCN-07",
+      "sha256": "af74769d6b6b568db80074ea63ab5cb780ef3e9b5726770c67f76c314bc689bd",
+      "size_bytes": 2272,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "09c4302a-59f4-4bf3-9571-9b72096f16c0",
+      "file_name": "INV-2026-1008.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1008",
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1008.pdf",
+      "scenario_id": "SCN-08",
+      "sha256": "8ef69e624b62609add7053f5e50b828626cbd8f4260ac54fe9da5a7896e7ab8f",
+      "size_bytes": 2203,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "58db6552-f906-43d9-a487-ab7ffaf0d63d",
+      "file_name": "INV-2026-1009.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1009.pdf",
+      "scenario_id": "SCN-09",
+      "sha256": "03ee16553b2b2edce292d95fe5ff6f4cc8412018240c1c9f1a4a8a40b2cf1e8c",
+      "size_bytes": 2264,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "621c0cd6-c75f-4b20-b536-e29c582f9bd9",
+      "file_name": "INV-2026-1010.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1010.pdf",
+      "scenario_id": "SCN-10",
+      "sha256": "2c37a5dfcfcf58e5acaa30174ed668beb3a8de2a0fa9b2d8d39b4ae339e16cac",
+      "size_bytes": 2267,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "18bbb4b4-4a57-43be-9509-61e50fb753c3",
+      "file_name": "INV-2026-1011.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/INV-2026-1011.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "82465dc84e4f521beea06c2e8f586e955cd1db4a82e7d293a1cc4f17f6fb45e5",
+      "size_bytes": 2294,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "98a7df05-85a0-4c06-9d5d-c95998c5871e",
+      "file_name": "PO-2026-1001.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1001.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "992e7d8c40953bca8569964641e37ff432700a240d1b2442b9518bbeec2b47eb",
+      "size_bytes": 1888,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "609ddeff-3493-4eb0-ac19-d10df3993e76",
+      "file_name": "PO-2026-1002.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1002.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "32da190d2dd783cede6595be95b264964b7bce6476922f2d5535cd0c1daae410",
+      "size_bytes": 1891,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "936edb8f-216a-4f4e-84a1-f5012cc8377b",
+      "file_name": "PO-2026-1003.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1003.pdf",
+      "scenario_id": "SCN-03",
+      "sha256": "44473f8adeb13334388df34bcbdaa3a8947a2e033be2b1e86a20c023db8f7ac2",
+      "size_bytes": 1895,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "dde71b16-e9ec-45dc-916a-fd23e26e3ee4",
+      "file_name": "PO-2026-1004.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1004.pdf",
+      "scenario_id": "SCN-04",
+      "sha256": "4fa8f64de0776b3e36c719ea15f10cf7571de4f862c05491f6356c6d25f7c812",
+      "size_bytes": 1893,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "32bd11ee-8904-455d-8ecf-f9183f9ba76e",
+      "file_name": "PO-2026-1005.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1005.pdf",
+      "scenario_id": "SCN-05",
+      "sha256": "d85ee6a789f9fd23baebe80c56ff325fd1e9a79ffcc5407468dcc813b6127f17",
+      "size_bytes": 1892,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "56147339-c8fd-42c3-a1f9-86dcbf9af8b3",
+      "file_name": "PO-2026-1006.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1006.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "ab29f5a5e20dfcec8afeac1624edff5e952cec36e3f777870671af6398c08844",
+      "size_bytes": 1893,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "a9299653-5cfa-484f-bc54-54855e8e6590",
+      "file_name": "PO-2026-1007.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1007.pdf",
+      "scenario_id": "SCN-07",
+      "sha256": "faece3d1d7cd039d8e4fb4ffe967626ed63c1aa1472599246093fab91294ed1c",
+      "size_bytes": 1895,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "56db53da-a1d6-4eb7-adcf-f1a5b31283bb",
+      "file_name": "PO-2026-1008.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1008.pdf",
+      "scenario_id": "SCN-08",
+      "sha256": "5026e8858408c6b8fc2a692190b3de0405596b5bcc33b3e6a3d260203548174a",
+      "size_bytes": 1891,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "546cfb3f-3df2-484c-b23d-516e06d2fb41",
+      "file_name": "PO-2026-1009.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1009.pdf",
+      "scenario_id": "SCN-09",
+      "sha256": "a54a1c0dc40a4b2dc06620fe2f7adadbceaf2d4766f6f9f7d5768cc1bec5f8ac",
+      "size_bytes": 1884,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "11ca2bef-6a07-4122-88c3-bdda9204d041",
+      "file_name": "PO-2026-1010.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1010.pdf",
+      "scenario_id": "SCN-10",
+      "sha256": "9293aab9c46851fc3ed36ad7681879b2b1be50e635d084254248e0c78ab37e53",
+      "size_bytes": 1894,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "015ce9bb-d37e-45b7-88d1-7c1c5a36aca4",
+      "file_name": "PO-2026-1011.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_erp/documents/PO-2026-1011.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "269a8190f2acaefd9f5d392419f0e3e7f5801c55ef56d5ef3caa2571816b9628",
+      "size_bytes": 1885,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "XLSX",
+      "file_id": "3c4ef0fe-d0e7-453c-8056-5d3201444974",
+      "file_name": "apex_erp_procurement_and_ap_ledger.xlsx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/apex_erp_procurement_and_ap_ledger.xlsx",
+      "scenario_id": "SCN-ALL",
+      "sha256": "9aa0430075e94ea6d1838c4a2e34316e850e2911324a41a506229b5279b6b3ba",
+      "size_bytes": 7258,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "0d70f5ab-ae94-408d-8802-6ec554d9501b",
+      "file_name": "erp_goods_receipts.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/erp_goods_receipts.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "2b54987d6c368b41f3f0ef80eb80108b66bf5fc013737f85bc1168c8b06496b3",
+      "size_bytes": 1368,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "15ccf3b0-9504-4415-9677-f4b23daa26b6",
+      "file_name": "erp_invoices_and_notes.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/erp_invoices_and_notes.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "806b08d5627a55a7a68b53cffea0cf95c50fbb6084403e85a24ec62dcd28f687",
+      "size_bytes": 1698,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "f7831236-f512-4f72-a8f0-05116e2f0b6a",
+      "file_name": "erp_payments.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/erp_payments.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "9f04fb3e42c4b9585db0e4cbcababbb4c22309b400dab4f50ce886a29a21de37",
+      "size_bytes": 373,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "4184bd7e-d0d8-4d6e-a62e-fa4a82c44797",
+      "file_name": "erp_purchase_orders.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/erp_purchase_orders.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "3f8c452fa985a1ef8aca44a7990656febace6a0395a9d4c39862f4af06c1ab6a",
+      "size_bytes": 1655,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "a9eed168-de26-463f-b2e4-57bf2e806b31",
+      "file_name": "erp_suppliers.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/documents/erp_suppliers.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "435727d57cee8ac39cb2506341338892fbd01d09fccea91fc2d3c149cfbda526",
+      "size_bytes": 595,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "9cf4c4c9-908f-40d2-8d0c-918afc6bfe9d",
+      "file_name": "credit_debit_notes.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/credit_debit_notes.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "8132a215c5815808f4c458c99400fa42dac342f79352e310461120fec78f24f4",
+      "size_bytes": 2834,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "e6af2cc5-3bb6-452f-b965-956cc960487a",
+      "file_name": "goods_receipts.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/goods_receipts.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "5696105e7ce910b962e7fb5653a9fd73bbd9f127f59ae35e18aa9c60d972c5fc",
+      "size_bytes": 10601,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "9effcc61-eb39-49e1-a63d-5c780d0486f3",
+      "file_name": "invoices.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/invoices.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "19bffde99b430368b44dbac841a3bd3172423e8f7100a78c55c3f0d711a5fe2d",
+      "size_bytes": 17088,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "3a992160-f18a-43c1-953d-7f7e2b6b3bad",
+      "file_name": "payments.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/payments.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "549e36fe2a71da3268644e28eb1302ca395bb007d33c718e21508f430a36491d",
+      "size_bytes": 2107,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "b5b6ec40-ed40-4fc2-854a-f7117d09e508",
+      "file_name": "procurement_ledger_export.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/procurement_ledger_export.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "bd49233dbed895dd57f2f4fa151c233817182748a12446f61d140f7d63521b97",
+      "size_bytes": 300,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "0bbac769-5f02-455d-adc9-ee8dc176541f",
+      "file_name": "purchase_orders.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/purchase_orders.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "26582997f0c7ad5505675768bac71c8ef81c2d61c08aee51e0c7de8cad88e783",
+      "size_bytes": 13393,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "a68f3452-5a10-4dba-988f-f05e2c006d8c",
+      "file_name": "suppliers.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_erp/records/suppliers.json",
+      "scenario_id": "SCN-MASTER",
+      "sha256": "f63f6f4ffc159942509f6ce9ce1d5292ff343e5f2636f6b2901609975e34ee26",
+      "size_bytes": 4210,
+      "source_system_code": "APEX_ERP",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-11T12:00:00Z",
+      "file_format": "PDF",
+      "file_id": "d9486ea2-6514-4b03-a488-293864c360f2",
+      "file_name": "CRN-2026-001_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1002",
+        "message_id": "THR-2026-002-M02",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-002"
+      },
+      "relative_path": "apex_mail/attachments/CRN-2026-001_Kestrel.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "6e4a0c478185b0f179eba11c5bd2851e78bfb4305eca8d3ef3643ad070850377",
+      "size_bytes": 1637,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-01T11:00:00Z",
+      "file_format": "PDF",
+      "file_id": "8ee0f9bc-5462-48d1-a397-605345b0e7b2",
+      "file_name": "INV-2026-1001_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1001",
+        "message_id": "THR-2026-001-M01",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-001"
+      },
+      "relative_path": "apex_mail/attachments/INV-2026-1001_Kestrel.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "0a09c08e9d2cb2979021cb97d0dea9c4664a1a8676013718c19bf1313e03adb3",
+      "size_bytes": 1635,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-08T11:00:00Z",
+      "file_format": "PDF",
+      "file_id": "23fa1ae4-1280-4beb-b756-de2ed458deb9",
+      "file_name": "INV-2026-1003_Nordvik.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1003",
+        "message_id": "THR-2026-003-M01",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-003"
+      },
+      "relative_path": "apex_mail/attachments/INV-2026-1003_Nordvik.pdf",
+      "scenario_id": "SCN-03",
+      "sha256": "bfde6f2d4dee0611c05188fee5a62c3332009e0d0de8eca5e8570ba248112fe6",
+      "size_bytes": 1659,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-05T11:00:00Z",
+      "file_format": "PDF",
+      "file_id": "70349f56-96ce-4877-a2c9-9aeeb9bfb210",
+      "file_name": "INV-2026-1011_Kestrel.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1011",
+        "message_id": "THR-2026-011-M01",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-011"
+      },
+      "relative_path": "apex_mail/attachments/INV-2026-1011_Kestrel.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "99aa6b4d5757b1a7b705b0f8638b8cf9be552113b916249860973d43a48f85bd",
+      "size_bytes": 1618,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-14T11:00:00Z",
+      "file_format": "PDF",
+      "file_id": "85504ad1-8cb5-43b8-a9bb-8876072b9550",
+      "file_name": "NCR-2026-002_Valen.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "invoice_number": "INV-2026-1006",
+        "message_id": "THR-2026-006-M01",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-006"
+      },
+      "relative_path": "apex_mail/attachments/NCR-2026-002_Valen.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "7490e250c62bdb2f50ee16d6395df73a76250ad688cf7973298e19fc3485ef59",
+      "size_bytes": 1661,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-01T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "e95aa76e-730a-4b22-8a66-9a013e4e4a69",
+      "file_name": "THR-2026-001-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1001",
+        "invoice_number": "INV-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-001"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-001-M01.eml",
+      "scenario_id": "SCN-01",
+      "sha256": "736b83d1785324886f78766fa8541955daa005f2faf20ca8a6f7ba286b8cf1b1",
+      "size_bytes": 4708,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-01T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "c112ad5e-3930-4ab1-9d11-160393899e6b",
+      "file_name": "THR-2026-001-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1001",
+        "invoice_number": "INV-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-001"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-001-M01.html",
+      "scenario_id": "SCN-01",
+      "sha256": "bc9b3e1ca444d395293ad1cb4cb56c5663618703ea5150f7187e29db0df45139",
+      "size_bytes": 1161,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-03T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "86099a39-4d14-4ca9-9a1a-1a1fb8324c8a",
+      "file_name": "THR-2026-001-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1001",
+        "invoice_number": "INV-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-001"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-001-M02.eml",
+      "scenario_id": "SCN-01",
+      "sha256": "9202be2d4bf3973e35d58a628380df290fad86375a6630aa861a66da955e60ce",
+      "size_bytes": 2140,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-03T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "21e1388f-60b8-4aa7-bbe6-6929de46616b",
+      "file_name": "THR-2026-001-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1001",
+        "invoice_number": "INV-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-001"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-001-M02.html",
+      "scenario_id": "SCN-01",
+      "sha256": "bfcb1033043791877ffc80699692afadb67a9e883dbfeb6bbd38f5ce7842058a",
+      "size_bytes": 1046,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-09T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "ad2faf96-b19b-4fa4-980c-2bfee6362d61",
+      "file_name": "THR-2026-002-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1002A",
+        "invoice_number": "INV-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-002"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-002-M01.eml",
+      "scenario_id": "SCN-02",
+      "sha256": "824f6fae4d5576ccd9ab83e30e6e0d98686f268122b2a5f72cd02542bf6f0d33",
+      "size_bytes": 2216,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-09T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "587a0bdf-367f-4b8f-99bf-d805e6471057",
+      "file_name": "THR-2026-002-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1002A",
+        "invoice_number": "INV-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-002"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-002-M01.html",
+      "scenario_id": "SCN-02",
+      "sha256": "bfcd21a2bf2cbff6762627feaecc05f2d98468468ec94eca780760ae74c10aa7",
+      "size_bytes": 1138,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-11T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "b4ad4f33-1edf-4513-bc35-380e17856294",
+      "file_name": "THR-2026-002-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1002A",
+        "invoice_number": "INV-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-002"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-002-M02.eml",
+      "scenario_id": "SCN-02",
+      "sha256": "1889911a4296dbc6bf1a1687e6169051f617179e2736d06688595050a3de8cc4",
+      "size_bytes": 4736,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-11T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "6e76c694-b79d-4320-8afc-a2bcb7c6e7c2",
+      "file_name": "THR-2026-002-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1002A",
+        "invoice_number": "INV-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-002"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-002-M02.html",
+      "scenario_id": "SCN-02",
+      "sha256": "71e161137933c053cab654feae9e3936e45d2e654c6928f0e0a0fd76a28779bf",
+      "size_bytes": 1112,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-08T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "5a9be20c-3c05-43cd-af4e-de594a667e28",
+      "file_name": "THR-2026-003-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1003",
+        "invoice_number": "INV-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-003"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-003-M01.eml",
+      "scenario_id": "SCN-03",
+      "sha256": "f196ab0b9031d11d03730721752bd0af9599e8baf3323a8455ef9f5de7d24705",
+      "size_bytes": 4740,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-08T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "0d0352f9-441e-4429-a869-66b6dc8b73a0",
+      "file_name": "THR-2026-003-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1003",
+        "invoice_number": "INV-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-003"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-003-M01.html",
+      "scenario_id": "SCN-03",
+      "sha256": "0f42e3245e0db67c2ac80232c83fab060ae1cbacff5de384b28ac6a62bd06ffd",
+      "size_bytes": 1158,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-09T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "42fa6e6f-6db2-4637-a343-e4c74a531429",
+      "file_name": "THR-2026-003-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1003",
+        "invoice_number": "INV-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-003"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-003-M02.eml",
+      "scenario_id": "SCN-03",
+      "sha256": "f952f167905eac8b688a8adf6e4c004c8ee47e8ede2a88c926123d95f24d0525",
+      "size_bytes": 2147,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-09T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "5b5c651a-5255-4f0f-8222-751d298ac03e",
+      "file_name": "THR-2026-003-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1003",
+        "invoice_number": "INV-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-003"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-003-M02.html",
+      "scenario_id": "SCN-03",
+      "sha256": "9875b85eac2cf58c501f96b19e85c66832bef50199c092f7ae5cf797778d2a34",
+      "size_bytes": 1052,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-21T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "dd8530c4-2685-4b3a-b1b0-290bd3308546",
+      "file_name": "THR-2026-004-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1004",
+        "invoice_number": "INV-2026-1004B",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-004"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-004-M01.eml",
+      "scenario_id": "SCN-04",
+      "sha256": "0e90b25a12f868bba68f1cf2505c255f151cafc678c447bbaa1a3586ff2fe0ce",
+      "size_bytes": 2040,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-21T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "485baa65-13d6-439b-837b-d894f24e8692",
+      "file_name": "THR-2026-004-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1004",
+        "invoice_number": "INV-2026-1004B",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-004"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-004-M01.html",
+      "scenario_id": "SCN-04",
+      "sha256": "d2b9140a5bb0077d100246b871cffcf84745308f07678d3cf9057b9660396eb0",
+      "size_bytes": 1055,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-22T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "ce19f17e-7bcb-4304-b7b0-3ef5f7551a53",
+      "file_name": "THR-2026-004-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1004",
+        "invoice_number": "INV-2026-1004B",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-004"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-004-M02.eml",
+      "scenario_id": "SCN-04",
+      "sha256": "92f7d510649b8badb184b9e5935fb5240af1e99fded62bcc35da42ff698d3768",
+      "size_bytes": 2105,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-22T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "c6fed720-251e-4890-9832-8b79986bacb7",
+      "file_name": "THR-2026-004-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1004",
+        "invoice_number": "INV-2026-1004B",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-004"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-004-M02.html",
+      "scenario_id": "SCN-04",
+      "sha256": "9829f7a477812c9ac6aed18a58baa1e064cc94ccfaf04d7438e9afab4ffb3a42",
+      "size_bytes": 1026,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-13T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "b781026e-04d4-4164-a344-f357af7f8af2",
+      "file_name": "THR-2026-005-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": null,
+        "invoice_number": "INV-2026-1005",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-005"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-005-M01.eml",
+      "scenario_id": "SCN-05",
+      "sha256": "4d9f9f85a87d45e14599f84a526d6e64bbdb4ddaa893f89e1846a7e833b1304b",
+      "size_bytes": 2020,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-13T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "0ac71673-e215-4a1b-94be-1465dff7e49c",
+      "file_name": "THR-2026-005-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": null,
+        "invoice_number": "INV-2026-1005",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-005"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-005-M01.html",
+      "scenario_id": "SCN-05",
+      "sha256": "aaea3c4dfac46e8556ac88df7013de1b576cd18f1d6a6ffbfff53f36993cba99",
+      "size_bytes": 1043,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-14T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "58103d9c-61ff-4cd6-af63-079cab13cbc0",
+      "file_name": "THR-2026-005-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": null,
+        "invoice_number": "INV-2026-1005",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-005"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-005-M02.eml",
+      "scenario_id": "SCN-05",
+      "sha256": "23fd675ab47136267335047ce39d664ba01357185a5a929baa53b44fa397bf09",
+      "size_bytes": 2038,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-14T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "f2793548-a9ca-4d7c-a64e-5d828171f459",
+      "file_name": "THR-2026-005-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": null,
+        "invoice_number": "INV-2026-1005",
+        "po_number": "PO-2026-1005",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-005"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-005-M02.html",
+      "scenario_id": "SCN-05",
+      "sha256": "0ff8bd20365a206227e2f3f7ecb90b04a7ab19e7ccc790b73f6ff19d362ea7ad",
+      "size_bytes": 993,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-14T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "a26440cc-0909-4776-a726-44a50f27c72d",
+      "file_name": "THR-2026-006-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": "GRN-2026-1006",
+        "invoice_number": "INV-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-006"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-006-M01.eml",
+      "scenario_id": "SCN-06",
+      "sha256": "44bc811067ea5a7c68de562359f444637fb41438ec2469016a99f02946a948c0",
+      "size_bytes": 4752,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-14T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "a1daefe6-d6fd-4e57-881b-837535d4722d",
+      "file_name": "THR-2026-006-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": "GRN-2026-1006",
+        "invoice_number": "INV-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-006"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-006-M01.html",
+      "scenario_id": "SCN-06",
+      "sha256": "c3b9d5e12d4e191a650eac19e75d82d12d3d0f9e601acc95dfbb624a3daa14bc",
+      "size_bytes": 1162,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-16T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "4fc4ff34-831b-41d8-8994-91f716a5369a",
+      "file_name": "THR-2026-006-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": "GRN-2026-1006",
+        "invoice_number": "INV-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-006"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-006-M02.eml",
+      "scenario_id": "SCN-06",
+      "sha256": "5be05098d85035fb6e886aa6830003e6768455f0e9c3bdc5b5c4ce96de08528a",
+      "size_bytes": 2079,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-16T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "9cb36273-0322-4a21-bd91-a945568fa541",
+      "file_name": "THR-2026-006-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1003",
+        "grn_number": "GRN-2026-1006",
+        "invoice_number": "INV-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003",
+        "thread_id": "THR-2026-006"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-006-M02.html",
+      "scenario_id": "SCN-06",
+      "sha256": "c99255f25faab70942f6c4c7dc1318157a50847cab179732139fd89af88359a7",
+      "size_bytes": 1019,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-01T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "a7679071-c6ea-4c02-9d9a-bf39adb06c18",
+      "file_name": "THR-2026-007-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "grn_number": "GRN-2026-1007",
+        "invoice_number": "INV-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-007"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-007-M01.eml",
+      "scenario_id": "SCN-07",
+      "sha256": "a758ad28476dbef661e5ac5f36e7243723851659725edb9a11fef5de69ab5254",
+      "size_bytes": 2013,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-01T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "edc7aa86-1202-4405-9901-649288d53a3e",
+      "file_name": "THR-2026-007-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "grn_number": "GRN-2026-1007",
+        "invoice_number": "INV-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-007"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-007-M01.html",
+      "scenario_id": "SCN-07",
+      "sha256": "20d8c8af8c07ae522bc6121189e767229b4d09886e608ec45523b2b3855485fa",
+      "size_bytes": 1055,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-02T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "c95ed3a5-2080-42da-9933-a83952c6ec29",
+      "file_name": "THR-2026-007-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "grn_number": "GRN-2026-1007",
+        "invoice_number": "INV-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-007"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-007-M02.eml",
+      "scenario_id": "SCN-07",
+      "sha256": "439c5d07da54eecf460da4fc7c59099ab69af2004b9efdb46ee5d5ac91b3202b",
+      "size_bytes": 2311,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-02T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "d8077fee-0fd8-4ad3-86e0-11ab473fdb37",
+      "file_name": "THR-2026-007-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2023-1004",
+        "grn_number": "GRN-2026-1007",
+        "invoice_number": "INV-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-007"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-007-M02.html",
+      "scenario_id": "SCN-07",
+      "sha256": "6885e2a5d08c777dbae4c58307e28e16d8a8da51e2cb156717bbda445d5f4448",
+      "size_bytes": 1142,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-22T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "fd27bc87-7e15-48e6-94c6-942ae51b863e",
+      "file_name": "THR-2026-008-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1008",
+        "invoice_number": "INV-2026-1008",
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-008"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-008-M01.eml",
+      "scenario_id": "SCN-08",
+      "sha256": "f9cb0baa5303606272681c390d3644e90a62416807137d02b399be067f40415d",
+      "size_bytes": 1912,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-22T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "92d9a4dc-18e2-48f9-9484-a08428e6c429",
+      "file_name": "THR-2026-008-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1002",
+        "grn_number": "GRN-2026-1008",
+        "invoice_number": "INV-2026-1008",
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002",
+        "thread_id": "THR-2026-008"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-008-M01.html",
+      "scenario_id": "SCN-08",
+      "sha256": "27b40ed126729cd97068a955a0939f9a00d044222c97149fddff050137b9a238",
+      "size_bytes": 1001,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-28T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "bfbf74e2-18b1-4582-9713-eaffb88e6ed5",
+      "file_name": "THR-2026-009-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1009",
+        "invoice_number": "INV-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-009"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-009-M01.eml",
+      "scenario_id": "SCN-09",
+      "sha256": "11253fbac76b258c803d594718114ae6ca7b8b2313d65aa1e43a586349c47af8",
+      "size_bytes": 1841,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-02-28T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "64cbc8d6-7024-45aa-affc-6d73705dc559",
+      "file_name": "THR-2026-009-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1009",
+        "invoice_number": "INV-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-009"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-009-M01.html",
+      "scenario_id": "SCN-09",
+      "sha256": "7b2f0505db62a1b7e31eee41a55cfd17f51765c50895ed6f4e5079c76d91418e",
+      "size_bytes": 955,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-25T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "2c9f1d7c-04de-49ce-a9aa-105b4dc886ef",
+      "file_name": "THR-2026-009-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1009",
+        "invoice_number": "INV-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-009"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-009-M02.eml",
+      "scenario_id": "SCN-09",
+      "sha256": "3edf4fcdd17a415e4073bff4d8f58bfb521aac8db7efbae89e10843e87842fb4",
+      "size_bytes": 2191,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-25T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "6d297a43-93bd-43d0-8fed-22c345d19915",
+      "file_name": "THR-2026-009-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1005",
+        "grn_number": "GRN-2026-1009",
+        "invoice_number": "INV-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005",
+        "thread_id": "THR-2026-009"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-009-M02.html",
+      "scenario_id": "SCN-09",
+      "sha256": "7c5f1cc32b8a57472cadf9f2966e8e632267996f683aba261fd0fbd4f6da6bdd",
+      "size_bytes": 1070,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-20T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "73ebee99-0ef2-4433-841e-14462cf524a7",
+      "file_name": "THR-2026-010-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "grn_number": "GRN-2026-1010",
+        "invoice_number": "INV-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-010"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-010-M01.eml",
+      "scenario_id": "SCN-10",
+      "sha256": "538a6f9e133291fea76beea0ef18d87e69bce691a06fc2a7bf3b6e68ae9f9f40",
+      "size_bytes": 2088,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-20T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "b6e33186-3ec9-4ad8-bdf3-ee293d1e8f31",
+      "file_name": "THR-2026-010-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "grn_number": "GRN-2026-1010",
+        "invoice_number": "INV-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-010"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-010-M01.html",
+      "scenario_id": "SCN-10",
+      "sha256": "7fa41fa86e504c9ae98acdbf637bdbc35acd9337bf1ec793e6c94a116d799d71",
+      "size_bytes": 1082,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-27T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "391a56b3-ece5-481f-9b01-da9591aef720",
+      "file_name": "THR-2026-010-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "grn_number": "GRN-2026-1010",
+        "invoice_number": "INV-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-010"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-010-M02.eml",
+      "scenario_id": "SCN-10",
+      "sha256": "55560a220342eb80203d581a7f847c113057e3b2056819e05a6baa5efdce3be6",
+      "size_bytes": 2149,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-27T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "cd53d034-ca84-47b0-97eb-19e9c40aa63a",
+      "file_name": "THR-2026-010-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2026-1004R",
+        "grn_number": "GRN-2026-1010",
+        "invoice_number": "INV-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004",
+        "thread_id": "THR-2026-010"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-010-M02.html",
+      "scenario_id": "SCN-10",
+      "sha256": "a0ede95bb305b269b1000dde3faa1dbd463861ef515a498d3273c700c1600272",
+      "size_bytes": 1057,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-05T11:00:00Z",
+      "file_format": "EML",
+      "file_id": "1042211a-b2c1-41c2-99a2-6818d022fad0",
+      "file_name": "THR-2026-011-M01.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1011",
+        "invoice_number": "INV-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-011"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-011-M01.eml",
+      "scenario_id": "SCN-11",
+      "sha256": "88c94c27c0855a21d2ccec5095b489c3163af9fbd1ed981790ac7589bc17cf15",
+      "size_bytes": 4601,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-05T11:00:00Z",
+      "file_format": "HTML",
+      "file_id": "2e0d9c09-25e5-471c-83b1-6756592a8eab",
+      "file_name": "THR-2026-011-M01.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1011",
+        "invoice_number": "INV-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-011"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-011-M01.html",
+      "scenario_id": "SCN-11",
+      "sha256": "56e33e953f63fb5183fb943071453be7711573a5fbc1ae6bcc8a7017ac9ea9c9",
+      "size_bytes": 1115,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-06T12:00:00Z",
+      "file_format": "EML",
+      "file_id": "4f5c3682-a9f3-41a6-a6cb-8c5feb635251",
+      "file_name": "THR-2026-011-M02.eml",
+      "mime_type": "message/rfc822",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1011",
+        "invoice_number": "INV-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-011"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-011-M02.eml",
+      "scenario_id": "SCN-11",
+      "sha256": "d6d62e0287b99d968b032132fe82116dced955b8ade4f03f013174e4529e6095",
+      "size_bytes": 2409,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-03-06T12:00:00Z",
+      "file_format": "HTML",
+      "file_id": "03686c85-cb42-4cdb-95a3-140321d7ae52",
+      "file_name": "THR-2026-011-M02.html",
+      "mime_type": "text/html",
+      "record_version": "1.0",
+      "related_refs": {
+        "contract_number": "CTR-2025-1001",
+        "grn_number": "GRN-2026-1011",
+        "invoice_number": "INV-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001",
+        "thread_id": "THR-2026-011"
+      },
+      "relative_path": "apex_mail/messages/THR-2026-011-M02.html",
+      "scenario_id": "SCN-11",
+      "sha256": "f0e4d3cea0feadf29cc356396e43f9c672c7b3f9851853cc17a8a48b285e314d",
+      "size_bytes": 1177,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "9fa7dd09-980e-4971-aef7-06f73a36bc10",
+      "file_name": "attachments.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_mail/records/attachments.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "7e4f55182b6745916fc28c1bddb15f6bd8c56e13bd9e34e7b838baf9521b01e7",
+      "size_bytes": 2067,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "11a1eec6-cf1e-42a5-9a16-cd4c911ef921",
+      "file_name": "messages.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_mail/records/messages.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "038303a4b1d157648f1df80ebdb406e5090c4d8120f32b291a1d9b82d4c0b32a",
+      "size_bytes": 40296,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "cc8692a7-e829-4e2c-8fab-94e308389fff",
+      "file_name": "threads.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_mail/records/threads.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "94d76dcc7366762f55d77e8cf39a16381ea396b4db18f0db507782029258c2b3",
+      "size_bytes": 9745,
+      "source_system_code": "APEX_MAIL",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "cf695edf-2b89-4387-b3b5-8c5ea58493ef",
+      "file_name": "INS-2026-1001_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1001",
+        "inspection_number": "INS-2026-1001",
+        "po_number": "PO-2026-1001",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1001_Report.pdf",
+      "scenario_id": "SCN-01",
+      "sha256": "116f3e747ba09cff39af9c6a6e995cf45fb7e97c669d9707895374bc0ac668c1",
+      "size_bytes": 2100,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "95d52544-667a-473e-a120-8b4ab3ac8568",
+      "file_name": "INS-2026-1002_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1002A",
+        "inspection_number": "INS-2026-1002",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1002_Report.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "9bcd8affe744ab29de3a35631a704dd9f5eb9d1c447ab37c85fc9f886d19d79e",
+      "size_bytes": 2145,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "7b4e69ef-4cda-47a9-9f2c-6dd90f9eca23",
+      "file_name": "INS-2026-1003_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1003",
+        "inspection_number": "INS-2026-1003",
+        "po_number": "PO-2026-1003",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1003_Report.pdf",
+      "scenario_id": "SCN-03",
+      "sha256": "42788d6534b247663657ab2b18222b91d348f28f6a0b159aebb4fd11df9e7dce",
+      "size_bytes": 2085,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "93305673-b9e2-479a-8662-ddb7032251a8",
+      "file_name": "INS-2026-1004_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1004",
+        "inspection_number": "INS-2026-1004",
+        "po_number": "PO-2026-1004",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1004_Report.pdf",
+      "scenario_id": "SCN-04",
+      "sha256": "3e85b4ab79fa4a5bc5178554a67689d730318eeef002424bcfc649b91c533b59",
+      "size_bytes": 2102,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "19f3c30a-3603-4e96-b66e-cf97b8128d9d",
+      "file_name": "INS-2026-1006_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1006",
+        "inspection_number": "INS-2026-1006",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1006_Report.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "23a30eb0da6bad493b140c29e64a89606a628e874d4c9eea93668de68b252378",
+      "size_bytes": 2139,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "eecba2df-4934-4bdb-8505-c71c1d1056ab",
+      "file_name": "INS-2026-1007_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1007",
+        "inspection_number": "INS-2026-1007",
+        "po_number": "PO-2026-1007",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1007_Report.pdf",
+      "scenario_id": "SCN-07",
+      "sha256": "acf0607db789ff7f1cdc1c98201a8592cba481fa76b0e699bfc2f3acb001417d",
+      "size_bytes": 2087,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "4c2e942e-0151-435c-92bd-f8254b0958b8",
+      "file_name": "INS-2026-1008_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1008",
+        "inspection_number": "INS-2026-1008",
+        "po_number": "PO-2026-1008",
+        "supplier_code": "SUP-1002"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1008_Report.pdf",
+      "scenario_id": "SCN-08",
+      "sha256": "b25f92ad8e89aba4688a103782476c19ab23da8b05fbf0674b19ce68066a2e3b",
+      "size_bytes": 2098,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "3848dc35-43e2-4892-9ee3-72d734e5eda9",
+      "file_name": "INS-2026-1009_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1009",
+        "inspection_number": "INS-2026-1009",
+        "po_number": "PO-2026-1009",
+        "supplier_code": "SUP-1005"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1009_Report.pdf",
+      "scenario_id": "SCN-09",
+      "sha256": "1eddf6d200603316365f9a32bf972b8e31988c043c3c8cf1bf28c3399bd5f2ac",
+      "size_bytes": 2103,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "2084bd76-2465-4875-ae6d-dc33a2d991a7",
+      "file_name": "INS-2026-1010_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1010",
+        "inspection_number": "INS-2026-1010",
+        "po_number": "PO-2026-1010",
+        "supplier_code": "SUP-1004"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1010_Report.pdf",
+      "scenario_id": "SCN-10",
+      "sha256": "9d3b364875206a39a952ab9bbbebc10cf1008289980b23c209354a7877b41331",
+      "size_bytes": 2099,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "d480592c-e45c-44a2-b56c-6a0960b371e8",
+      "file_name": "INS-2026-1011_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "grn_number": "GRN-2026-1011",
+        "inspection_number": "INS-2026-1011",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_qms/documents/INS-2026-1011_Report.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "1bf2c1a00fb91f6b2780b271498e3e6be0148fddb9b536f0069b35be1502f1b1",
+      "size_bytes": 2258,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "ab0427c2-f6db-41dc-ba9f-f8a0eb6adc06",
+      "file_name": "NCR-2026-001_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "ncr_number": "NCR-2026-001",
+        "po_number": "PO-2026-1002",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_qms/documents/NCR-2026-001_Report.pdf",
+      "scenario_id": "SCN-02",
+      "sha256": "15d710db8e0bb57681365493c91b25bf465fc94e1f4f046d718212b97918bb2a",
+      "size_bytes": 1831,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "9add0313-00b2-4f05-9278-c14030d565e2",
+      "file_name": "NCR-2026-002_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "ncr_number": "NCR-2026-002",
+        "po_number": "PO-2026-1006",
+        "supplier_code": "SUP-1003"
+      },
+      "relative_path": "apex_qms/documents/NCR-2026-002_Report.pdf",
+      "scenario_id": "SCN-06",
+      "sha256": "a60264c90e8d1929c143316ba136c525f0e1394ac22f720895df63ede86cd818",
+      "size_bytes": 1841,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "PDF",
+      "file_id": "b0c82cc3-7f6b-421e-bb1d-9ca66f7da0d0",
+      "file_name": "NCR-2026-003_Report.pdf",
+      "mime_type": "application/pdf",
+      "record_version": "1.0",
+      "related_refs": {
+        "ncr_number": "NCR-2026-003",
+        "po_number": "PO-2026-1011",
+        "supplier_code": "SUP-1001"
+      },
+      "relative_path": "apex_qms/documents/NCR-2026-003_Report.pdf",
+      "scenario_id": "SCN-11",
+      "sha256": "cf6156b99d6c71debe54b5a535bb506db30eef6707227bbb1f2cdfbc3475441a",
+      "size_bytes": 1846,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "XLSX",
+      "file_id": "ae2a0339-de0f-46e2-80f8-fd2ace1fc0c8",
+      "file_name": "apex_qms_inspection_and_ncr_register.xlsx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/documents/apex_qms_inspection_and_ncr_register.xlsx",
+      "scenario_id": "SCN-ALL",
+      "sha256": "340679466541fe59bf2b462049844f7bea919f7715c6226a44988115e054560e",
+      "size_bytes": 4300,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "72a204b6-132c-489f-81bb-78f2a9933848",
+      "file_name": "qms_capas.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/documents/qms_capas.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "042623da14d65bbbea21581bcfd629f3899ee3a57c9f542b49339a8c1e242605",
+      "size_bytes": 522,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "2bb71e83-63a1-4512-918a-32422d793a8f",
+      "file_name": "qms_inspections.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/documents/qms_inspections.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "57ef93451b257e08a11c4afc8d9d9a165f8fa229bbff130fe54b0af4ca7c1f51",
+      "size_bytes": 1458,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "CSV",
+      "file_id": "2b720050-5ec1-4c98-993a-5ddd0d916b41",
+      "file_name": "qms_ncrs.csv",
+      "mime_type": "text/csv",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/documents/qms_ncrs.csv",
+      "scenario_id": "SCN-ALL",
+      "sha256": "77f14a13248ebf670439b305da1a27587f2856f4ab1603cc3a2bf78644659905",
+      "size_bytes": 517,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "2a48e9e0-068f-4ade-b430-24de06b17bf1",
+      "file_name": "capas.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/capas.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "aa16a6b8a1ece9edfce5779dd04e98f487a238479c7edee22356a113b52d996a",
+      "size_bytes": 2522,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "f8ed31f3-2a63-4c05-83bd-057e71da9157",
+      "file_name": "defects.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/defects.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "0f465ffceb732b820e3e38100aca900848fa0d6f723987fb0d5f9f20b1e58bb7",
+      "size_bytes": 2720,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "56fc5119-6f8c-4c30-b727-aaeb9709483a",
+      "file_name": "inspection_history.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/inspection_history.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "53b56c5a0710af194a7bd5d3968ec2a569f6b3d616f9aa59df59a5d70e3d17e6",
+      "size_bytes": 3441,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "021da9c1-5be1-4dd0-b7f9-7d503cc5cf31",
+      "file_name": "inspections.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/inspections.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "24bb153039a0ee1a098699f2f68aab1384f39c63884a406e949c81daa44e0dc4",
+      "size_bytes": 12191,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "bfa8862b-6e80-4a33-81ae-270b4a8febb3",
+      "file_name": "ncrs.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/ncrs.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "4d579fffd63590a18dd5502b8a481b0513149c61ce384334aa1cdf7cf818f10e",
+      "size_bytes": 3431,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    },
+    {
+      "created_at": "2026-01-15T09:00:00Z",
+      "file_format": "JSON",
+      "file_id": "e5d8e196-4189-4316-bc4e-23dd3451479a",
+      "file_name": "quality_certificates.json",
+      "mime_type": "application/json",
+      "record_version": "1.0",
+      "related_refs": {},
+      "relative_path": "apex_qms/records/quality_certificates.json",
+      "scenario_id": "SCN-ALL",
+      "sha256": "a622531b0d28479dab6195206d167f7aca25752fcf7a01ee0752b9c9c11ab64c",
+      "size_bytes": 8681,
+      "source_system_code": "APEX_QMS",
+      "tenant_id": "org-helios-mfg-001"
+    }
+  ],
+  "manifest_version": "1.0",
+  "record_counts_by_source": {
+    "APEX_DMS": {
+      "amendments": 2,
+      "contract_versions": 7,
+      "contracts": 6,
+      "documents": 14
+    },
+    "APEX_ERP": {
+      "credit_debit_notes": 2,
+      "goods_receipts": 11,
+      "invoices": 12,
+      "payments": 3,
+      "purchase_order_lines": 11,
+      "purchase_orders": 11,
+      "suppliers": 5
+    },
+    "APEX_MAIL": {
+      "attachments": 5,
+      "messages": 21,
+      "threads": 11
+    },
+    "APEX_QMS": {
+      "capas": 3,
+      "defects": 3,
+      "inspections": 10,
+      "ncrs": 3,
+      "quality_certificates": 10
+    }
+  },
+  "scale": 1,
+  "scenarios": [
+    {
+      "capa_numbers": [],
+      "category": "COMPLIANT",
+      "contract_number": "CTR-2025-1001",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1001",
+        "DMS-DN-2026-1001",
+        "DMS-QC-2026-1001",
+        "DMS-SCHED-2026-ALL"
+      ],
+      "email_thread_ids": [
+        "THR-2026-001"
+      ],
+      "expected_business_condition": "Invoice, PO, GRN, QMS acceptance (500/500 EA), and MSA rate ($412.00/EA) match cleanly; settled via PAY-2026-1001.",
+      "grn_numbers": [
+        "GRN-2026-1001"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1001"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1001"
+      ],
+      "ncr_numbers": [],
+      "notes": "Baseline positive control scenario.",
+      "payment_numbers": [
+        "PAY-2026-1001"
+      ],
+      "po_number": "PO-2026-1001",
+      "scenario_id": "SCN-01",
+      "supplier_code": "SUP-1001",
+      "title": "Compliant End-to-End Delivery & Settlement"
+    },
+    {
+      "capa_numbers": [
+        "CAPA-2026-001"
+      ],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2025-1001",
+      "credit_debit_note_numbers": [
+        "CRN-2026-001"
+      ],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1001",
+        "DMS-DN-2026-1002A"
+      ],
+      "email_thread_ids": [
+        "THR-2026-002"
+      ],
+      "expected_business_condition": "Billed 900 EA vs 560 QMS-accepted, 40 rejected (CRN-2026-001 issued), 300 quality-pending on GRN-2026-1002B, 100 undelivered.",
+      "grn_numbers": [
+        "GRN-2026-1002A",
+        "GRN-2026-1002B"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1002"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1002"
+      ],
+      "ncr_numbers": [
+        "NCR-2026-001"
+      ],
+      "notes": "Tests quality-aware financial separation: accepted vs rejected vs pending vs undelivered.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1002",
+      "scenario_id": "SCN-02",
+      "supplier_code": "SUP-1001",
+      "title": "Invoice Quantity Exceeding QMS-Accepted Quantity (Multi-GRN)"
+    },
+    {
+      "capa_numbers": [],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2025-1002",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1002"
+      ],
+      "email_thread_ids": [
+        "THR-2026-003"
+      ],
+      "expected_business_condition": "Billed $4,032.00/MT vs contracted $3,840.00/MT (+5.0%, exceeding 1.5% tolerance; +$9,600.00 price overcharge).",
+      "grn_numbers": [
+        "GRN-2026-1003"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1003"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1003"
+      ],
+      "ncr_numbers": [],
+      "notes": "Unilateral surcharge without executed amendment.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1003",
+      "scenario_id": "SCN-03",
+      "supplier_code": "SUP-1002",
+      "title": "Invoice Unit Price Exceeding Contract Rate"
+    },
+    {
+      "capa_numbers": [],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2025-1005",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1005"
+      ],
+      "email_thread_ids": [
+        "THR-2026-004"
+      ],
+      "expected_business_condition": "INV-2026-1004B ($96,000.00) duplicates already-paid INV-2026-1004A against the same PO-2026-1004 and GRN-2026-1004.",
+      "grn_numbers": [
+        "GRN-2026-1004"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1004"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1004A",
+        "INV-2026-1004B"
+      ],
+      "ncr_numbers": [],
+      "notes": "Duplicate billing exposure of $96,000.00.",
+      "payment_numbers": [
+        "PAY-2026-1004"
+      ],
+      "po_number": "PO-2026-1004",
+      "scenario_id": "SCN-04",
+      "supplier_code": "SUP-1005",
+      "title": "Duplicate Invoice Submission"
+    },
+    {
+      "capa_numbers": [],
+      "category": "EVIDENCE_INSUFFICIENT",
+      "contract_number": "CTR-2025-1003",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1003"
+      ],
+      "email_thread_ids": [
+        "THR-2026-005"
+      ],
+      "expected_business_condition": "INV-2026-1005 ($59,600.00) lacks any GRN in ApexERP or inspection in ApexQMS; must remain evidence-insufficient / payment-held.",
+      "grn_numbers": [],
+      "inspection_numbers": [],
+      "invoice_numbers": [
+        "INV-2026-1005"
+      ],
+      "ncr_numbers": [],
+      "notes": "Tests EVIDENCE_INSUFFICIENT guard (missing receipt != confirmed breach without investigation).",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1005",
+      "scenario_id": "SCN-05",
+      "supplier_code": "SUP-1003",
+      "title": "Missing Goods Receipt & Quality Evidence"
+    },
+    {
+      "capa_numbers": [
+        "CAPA-2026-002"
+      ],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2025-1003",
+      "credit_debit_note_numbers": [
+        "DBN-2026-001"
+      ],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1003"
+      ],
+      "email_thread_ids": [
+        "THR-2026-006"
+      ],
+      "expected_business_condition": "350/1,200 EA rejected on INS-2026-1006 (NCR-2026-002, CAPA-2026-002); DBN-2026-001 issued for -$26,075.00.",
+      "grn_numbers": [
+        "GRN-2026-1006"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1006"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1006"
+      ],
+      "ncr_numbers": [
+        "NCR-2026-002"
+      ],
+      "notes": "Exercises QMS rejection, NCR, CAPA, and buyer debit note workflow.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1006",
+      "scenario_id": "SCN-06",
+      "supplier_code": "SUP-1003",
+      "title": "High-Severity Quality Rejection, NCR, CAPA & Debit Note"
+    },
+    {
+      "capa_numbers": [],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2023-1004",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2023-1004",
+        "DMS-AMD-DRAFT-004"
+      ],
+      "email_thread_ids": [
+        "THR-2026-007"
+      ],
+      "expected_business_condition": "PO-2026-1007 references expired CTR-2023-1004 (expired 2025-12-31) and INV-2026-1007 bills EUR 650.00/EA from unsigned draft AMD-2026-DRAFT-004.",
+      "grn_numbers": [
+        "GRN-2026-1007"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1007"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1007"
+      ],
+      "ncr_numbers": [],
+      "notes": "Tests expired-contract detection and unsigned-draft rejection.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1007",
+      "scenario_id": "SCN-07",
+      "supplier_code": "SUP-1004",
+      "title": "Expired Contract & Unsigned Conflicting Amendment"
+    },
+    {
+      "capa_numbers": [],
+      "category": "COMPLIANT",
+      "contract_number": "CTR-2025-1002",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1002",
+        "DMS-AMD-2026-001",
+        "DMS-AMD-2026-001-DOCX"
+      ],
+      "email_thread_ids": [
+        "THR-2026-008"
+      ],
+      "expected_business_condition": "PO-2026-1008 (issued 2026-03-10) properly uses CTR-2025-1002 v2.0 ($2,810.00/MT via executed AMD-2026-001) instead of superseded v1.0 ($2,950.00/MT).",
+      "grn_numbers": [
+        "GRN-2026-1008"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1008"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1008"
+      ],
+      "ncr_numbers": [],
+      "notes": "Tests point-in-time contract version resolution post-amendment.",
+      "payment_numbers": [
+        "PAY-2026-1008"
+      ],
+      "po_number": "PO-2026-1008",
+      "scenario_id": "SCN-08",
+      "supplier_code": "SUP-1002",
+      "title": "Executed Contract Amendment Affecting Order Pricing"
+    },
+    {
+      "capa_numbers": [],
+      "category": "NON_COMPLIANT",
+      "contract_number": "CTR-2025-1005",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1005"
+      ],
+      "email_thread_ids": [
+        "THR-2026-009"
+      ],
+      "expected_business_condition": "GRN-2026-1009 received 21 days after promised_delivery_date (grace: 5 days), triggering SLA liquidated damages under CTR-2025-1005.",
+      "grn_numbers": [
+        "GRN-2026-1009"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1009"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1009"
+      ],
+      "ncr_numbers": [],
+      "notes": "Tests SLA delivery timeliness and LD recovery eligibility.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1009",
+      "scenario_id": "SCN-09",
+      "supplier_code": "SUP-1005",
+      "title": "Supplier Delivery Delay Beyond SLA Grace Window"
+    },
+    {
+      "capa_numbers": [],
+      "category": "EVIDENCE_INSUFFICIENT",
+      "contract_number": "CTR-2026-1004R",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2026-1004R"
+      ],
+      "email_thread_ids": [
+        "THR-2026-010"
+      ],
+      "expected_business_condition": "10 EA short delivery (140 received vs 150 billed); two outbound clarification emails with zero supplier response.",
+      "grn_numbers": [
+        "GRN-2026-1010"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1010"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1010"
+      ],
+      "ncr_numbers": [],
+      "notes": "Tests unresponsive-supplier escalation workflow.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1010",
+      "scenario_id": "SCN-10",
+      "supplier_code": "SUP-1004",
+      "title": "Missing Supplier Clarification Response"
+    },
+    {
+      "capa_numbers": [
+        "CAPA-2026-003"
+      ],
+      "category": "CONFLICTING_EVIDENCE",
+      "contract_number": "CTR-2025-1001",
+      "credit_debit_note_numbers": [],
+      "dms_document_ids": [
+        "DMS-CTR-2025-1001",
+        "DMS-DN-2026-1011"
+      ],
+      "email_thread_ids": [
+        "THR-2026-011"
+      ],
+      "expected_business_condition": "ERP GRN=400 EA, DMS Signed DN=360 EA, QMS=340 accepted / 20 rejected (NCR-2026-003), Email claims 400 passed, Invoice bills 400 EA.",
+      "grn_numbers": [
+        "GRN-2026-1011"
+      ],
+      "inspection_numbers": [
+        "INS-2026-1011"
+      ],
+      "invoice_numbers": [
+        "INV-2026-1011"
+      ],
+      "ncr_numbers": [
+        "NCR-2026-003"
+      ],
+      "notes": "Cross-system contradiction test requiring multi-source evidence correlation.",
+      "payment_numbers": [],
+      "po_number": "PO-2026-1011",
+      "scenario_id": "SCN-11",
+      "supplier_code": "SUP-1001",
+      "title": "Contradictory Evidence Across ERP, DMS, QMS & Email"
+    }
+  ],
+  "source_systems": [
+    "APEX_ERP",
+    "APEX_DMS",
+    "APEX_QMS",
+    "APEX_MAIL"
+  ],
+  "tenant_id": "org-helios-mfg-001",
+  "total_generated_files": 129
+}

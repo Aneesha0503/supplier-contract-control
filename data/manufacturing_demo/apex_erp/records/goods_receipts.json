@@ -1,0 +1,354 @@
+[
+  {
+    "created_at": "2026-01-29T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1001",
+    "grn_number": "GRN-2026-1001",
+    "lines": [
+      {
+        "grn_line_id": "1bfd876d-ab15-4c64-bc64-1019374ca69d",
+        "po_line_number": 1,
+        "received_qty": "500.0000",
+        "sku_code": "SKU-HV-4420",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1001",
+    "receipt_date": "2026-01-29",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1001",
+      "po_number": "PO-2026-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "source_record_id": "155903c8-1f6a-413b-97df-f0b7cd3a23da",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-29T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-02T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1002A",
+    "grn_number": "GRN-2026-1002A",
+    "lines": [
+      {
+        "grn_line_id": "36078e7f-536d-4bc9-89c9-a2e5b7e643db",
+        "po_line_number": 1,
+        "received_qty": "600.0000",
+        "sku_code": "SKU-HV-4420",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1002",
+    "receipt_date": "2026-02-02",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1002A",
+      "po_number": "PO-2026-1002",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "source_record_id": "65d076af-0639-45cc-97bb-2bf7b6b38f7b",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-02T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-07T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1002B",
+    "grn_number": "GRN-2026-1002B",
+    "lines": [
+      {
+        "grn_line_id": "195990ca-5224-41bd-a1ba-fe22fdb6f211",
+        "po_line_number": 1,
+        "received_qty": "300.0000",
+        "sku_code": "SKU-HV-4420",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1002",
+    "receipt_date": "2026-02-07",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1002B",
+      "po_number": "PO-2026-1002",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "source_record_id": "50f0b766-acea-4b33-a298-9f4fcde3a5b3",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-07T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-05T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1003",
+    "grn_number": "GRN-2026-1003",
+    "lines": [
+      {
+        "grn_line_id": "d1757332-8b81-4f46-aeb9-bdaeb5a8cc44",
+        "po_line_number": 1,
+        "received_qty": "50.0000",
+        "sku_code": "SKU-AL-7075",
+        "uom": "MT",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1003",
+    "receipt_date": "2026-02-05",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1003",
+      "po_number": "PO-2026-1003",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-03",
+    "source_record_id": "78fa40ba-ffc9-4506-b2c7-defa53e44a22",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-05T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-03T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1004",
+    "grn_number": "GRN-2026-1004",
+    "lines": [
+      {
+        "grn_line_id": "b1d6f7ae-bc35-4a67-b696-59de208e5d0d",
+        "po_line_number": 1,
+        "received_qty": "2000.0000",
+        "sku_code": "SKU-FST-880",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1004",
+    "receipt_date": "2026-02-03",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1004",
+      "po_number": "PO-2026-1004",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "96961cd3-671d-4c3c-a169-05c369b5d498",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-03T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-12T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1006",
+    "grn_number": "GRN-2026-1006",
+    "lines": [
+      {
+        "grn_line_id": "d85d5b6a-b8a8-4d41-995b-907f3e05dadb",
+        "po_line_number": 1,
+        "received_qty": "1200.0000",
+        "sku_code": "SKU-CT-900",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-AUS-02",
+    "po_number": "PO-2026-1006",
+    "receipt_date": "2026-02-12",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1006",
+      "po_number": "PO-2026-1006",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "source_record_id": "00769b26-fae1-44c1-ad48-e7444229a6e4",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-12T11:00:00Z"
+  },
+  {
+    "created_at": "2026-02-27T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1007",
+    "grn_number": "GRN-2026-1007",
+    "lines": [
+      {
+        "grn_line_id": "a9020b7d-4963-40e6-a9ba-34ebc1a4049e",
+        "po_line_number": 1,
+        "received_qty": "200.0000",
+        "sku_code": "SKU-ACT-520",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1007",
+    "receipt_date": "2026-02-27",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1007",
+      "po_number": "PO-2026-1007",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-07",
+    "source_record_id": "b52d2748-dd1e-4ca4-8d7d-cda00a0e0583",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-02-27T11:00:00Z"
+  },
+  {
+    "created_at": "2026-03-20T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1008",
+    "grn_number": "GRN-2026-1008",
+    "lines": [
+      {
+        "grn_line_id": "75d956cb-5860-4c4d-8901-60ac5ac7e21d",
+        "po_line_number": 1,
+        "received_qty": "40.0000",
+        "sku_code": "SKU-SS-316L",
+        "uom": "MT",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1008",
+    "receipt_date": "2026-03-20",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1008",
+      "po_number": "PO-2026-1008",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-08",
+    "source_record_id": "80aacfe1-5f85-4650-9552-0d2300d654fd",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-20T11:00:00Z"
+  },
+  {
+    "created_at": "2026-03-22T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1009",
+    "grn_number": "GRN-2026-1009",
+    "lines": [
+      {
+        "grn_line_id": "17d1080a-bac9-4e46-85ef-fafe9ffdae50",
+        "po_line_number": 1,
+        "received_qty": "300.0000",
+        "sku_code": "SKU-SHF-310",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1009",
+    "receipt_date": "2026-03-22",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1009",
+      "po_number": "PO-2026-1009",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-09",
+    "source_record_id": "03f70785-8de4-4e20-b7fd-3c63a629ce40",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-22T11:00:00Z"
+  },
+  {
+    "created_at": "2026-03-17T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1010",
+    "grn_number": "GRN-2026-1010",
+    "lines": [
+      {
+        "grn_line_id": "a25a31f3-daa6-440f-8c1c-6009cb0b3902",
+        "po_line_number": 1,
+        "received_qty": "140.0000",
+        "sku_code": "SKU-ACT-520",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-MUC-03",
+    "po_number": "PO-2026-1010",
+    "receipt_date": "2026-03-17",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1010",
+      "po_number": "PO-2026-1010",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-10",
+    "source_record_id": "387a74d7-8fa9-47f0-ae9b-f0901ad6635a",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-17T11:00:00Z"
+  },
+  {
+    "created_at": "2026-03-03T11:00:00Z",
+    "delivery_note_ref": "DMS-DN-2026-1011",
+    "grn_number": "GRN-2026-1011",
+    "lines": [
+      {
+        "grn_line_id": "b31ef2a8-9d59-49d2-b8b8-62b90e4356e4",
+        "po_line_number": 1,
+        "received_qty": "400.0000",
+        "sku_code": "SKU-BR-1180",
+        "uom": "EA",
+        "warehouse_bin": "DOCK-A1"
+      }
+    ],
+    "plant_code": "PLT-DET-01",
+    "po_number": "PO-2026-1011",
+    "receipt_date": "2026-03-03",
+    "received_by": "Owen Brooks",
+    "record_version": "1.0",
+    "related_refs": {
+      "delivery_note_ref": "DMS-DN-2026-1011",
+      "po_number": "PO-2026-1011",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-11",
+    "source_record_id": "b9506f78-c7a5-4a48-b3d5-57fddc675d68",
+    "source_system_code": "APEX_ERP",
+    "status": "POSTED",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-03T11:00:00Z"
+  }
+]

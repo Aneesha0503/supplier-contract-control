@@ -32,6 +32,7 @@ import type {
 } from '@/types/goodsAssurance'
 import { GoodsReconciliationWorkspace } from './components/GoodsReconciliationWorkspace'
 import { RunGoodsEvaluationDialog } from './components/RunGoodsEvaluationDialog'
+import { SupplierAssuranceWorkspace } from './components/SupplierAssuranceWorkspace'
 import {
   formatDecimalAmount,
   formatDecimalPercent,
@@ -53,7 +54,7 @@ export function GoodsAssurancePage() {
   const { can } = useAuthRole()
   const canEvaluate = can('investigation:run_on_demand')
 
-  const [activeTab, setActiveTab] = React.useState<'history' | 'workspace'>('history')
+  const [activeTab, setActiveTab] = React.useState<'history' | 'workspace' | 'supplier-eval'>('history')
   const [scopeFilter, setScopeFilter] = React.useState<GoodsEvaluationScope | 'ALL'>('ALL')
   const [outcomeFilter, setOutcomeFilter] = React.useState<GoodsOverallOutcome | 'ALL'>('ALL')
   const [limit, setLimit] = React.useState<number>(DEFAULT_LIMIT)
@@ -281,7 +282,7 @@ export function GoodsAssurancePage() {
 
       <Tabs
         value={activeTab}
-        onValueChange={(v) => setActiveTab(v as 'history' | 'workspace')}
+        onValueChange={(v) => setActiveTab(v as 'history' | 'workspace' | 'supplier-eval')}
       >
         <TabsList>
           <TabsTrigger value="history">Evaluation History ({filteredHistory.length})</TabsTrigger>
@@ -289,7 +290,12 @@ export function GoodsAssurancePage() {
             Reconciliation Workspace
             {selectedSummary ? ` • ${selectedSummary.runCode}` : ''}
           </TabsTrigger>
+          <TabsTrigger value="supplier-eval">Supplier Assurance Evaluation (Read-Only)</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="supplier-eval" className="mt-4">
+          <SupplierAssuranceWorkspace />
+        </TabsContent>
 
         <TabsContent value="history" className="mt-4 space-y-4">
           <FilterBar

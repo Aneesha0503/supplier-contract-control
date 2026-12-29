@@ -534,3 +534,103 @@ export interface NormalizedIntegrationsError {
   endpoint: string
   details?: ApiErrorDetail[]
 }
+
+// ── Phase 1, Task 3: UI-Driven Connection Management (No Ingestion) ──────────
+
+export type ApexSourceSystemCode = 'APEX_ERP' | 'APEX_DMS' | 'APEX_QMS' | 'APEX_MAIL'
+
+export type ConnectionLifecycleState =
+  | 'NOT_CONFIGURED'
+  | 'CONFIGURED'
+  | 'TESTING'
+  | 'CONNECTED'
+  | 'CONNECTION_FAILED'
+  | 'DISABLED'
+
+export type ConnectionTestOutcome =
+  | 'SUCCESS'
+  | 'AUTHENTICATION_FAILED'
+  | 'TENANT_UNAUTHORIZED'
+  | 'SOURCE_UNAVAILABLE'
+  | 'INVALID_CONFIGURATION'
+  | 'UNSUPPORTED_API_VERSION'
+  | 'TIMEOUT'
+
+export interface SourceConnectionRecord {
+  connectionId: string
+  organizationId: string
+  sourceSystemCode: ApexSourceSystemCode
+  displayName: string
+  category: string
+  connectionName: string
+  description: string
+  apiBaseUrl: string
+  authMethod: string
+  hasCredential: boolean
+  credentialKeyId: string | null
+  credentialRotatedAt: string | null
+  externalTenantRef: string | null
+  configurationStatus: ConnectionLifecycleState
+  dbConnectionStatus: SourceConnectionStatus
+  apiVersion: string | null
+  capabilities: string[]
+  capabilitiesVerified: boolean
+  lastTestAt: string | null
+  lastSuccessfulTestAt: string | null
+  lastTestOutcome: ConnectionTestOutcome | null
+  lastErrorCategory: string | null
+  lastErrorMessage: string | null
+  ownerUserId: string | null
+  ownerName: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ConnectorCatalogItem {
+  sourceSystemCode: ApexSourceSystemCode
+  displayName: string
+  category: string
+  domainType: SourceDomainType
+  description: string
+  defaultInternalUrl: string
+  authMethod: string
+  authHeaderName: string
+  tenantHeaderName: string
+  capabilities: string[]
+  configurationStatus: ConnectionLifecycleState
+  connection: SourceConnectionRecord | null
+}
+
+export interface CreateSourceConnectionRequest {
+  sourceSystemCode: ApexSourceSystemCode
+  connectionName: string
+  description?: string
+  apiBaseUrl: string
+  apiKey: string
+  externalTenantRef: string
+}
+
+export interface UpdateSourceConnectionRequest {
+  connectionName?: string
+  description?: string
+  apiBaseUrl?: string
+  apiKey?: string
+  externalTenantRef?: string
+}
+
+export interface DraftConnectionTestRequest {
+  sourceSystemCode: ApexSourceSystemCode
+  apiBaseUrl: string
+  apiKey: string
+  externalTenantRef: string
+}
+
+export interface ConnectionTestResult {
+  sourceSystemCode?: ApexSourceSystemCode
+  outcome: ConnectionTestOutcome
+  message: string
+  apiVersion: string | null
+  capabilitiesVerified: boolean
+  testedAt: string
+  connection?: SourceConnectionRecord
+}

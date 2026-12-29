@@ -1,0 +1,298 @@
+[
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-02-01T11:00:00Z",
+    "invoice_number": "INV-2026-1001",
+    "last_message_at": "2026-02-03T12:00:00Z",
+    "message_ids": [
+      "THR-2026-001-M01",
+      "THR-2026-001-M02"
+    ],
+    "po_number": "PO-2026-1001",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1001",
+      "po_number": "PO-2026-1001",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-01",
+    "source_record_id": "59a27cb8-0d96-4206-b773-a128a4d12453",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Delivery & Invoice Confirmation — PO-2026-1001 / INV-2026-1001",
+    "supplier_code": "SUP-1001",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-001",
+    "topic_category": "ACKNOWLEDGEMENT",
+    "updated_at": "2026-02-03T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-02-09T11:00:00Z",
+    "invoice_number": "INV-2026-1002",
+    "last_message_at": "2026-02-11T12:00:00Z",
+    "message_ids": [
+      "THR-2026-002-M01",
+      "THR-2026-002-M02"
+    ],
+    "po_number": "PO-2026-1002",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1002",
+      "po_number": "PO-2026-1002",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-02",
+    "source_record_id": "f177c0c9-4463-49c0-a678-a2bd14b6bd56",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Hold Notice — INV-2026-1002 Exceeds QMS-Accepted Quantity",
+    "supplier_code": "SUP-1001",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-002",
+    "topic_category": "DISPUTE",
+    "updated_at": "2026-02-11T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-02-08T11:00:00Z",
+    "invoice_number": "INV-2026-1003",
+    "last_message_at": "2026-02-09T12:00:00Z",
+    "message_ids": [
+      "THR-2026-003-M01",
+      "THR-2026-003-M02"
+    ],
+    "po_number": "PO-2026-1003",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1003",
+      "po_number": "PO-2026-1003",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-03",
+    "source_record_id": "fb118674-14ee-41df-8925-514e9324e5d4",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Price Variance Dispute — INV-2026-1003 (+5.0% Energy Surcharge)",
+    "supplier_code": "SUP-1002",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-003",
+    "topic_category": "DISPUTE",
+    "updated_at": "2026-02-09T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2026-02-21T11:00:00Z",
+    "invoice_number": "INV-2026-1004B",
+    "last_message_at": "2026-02-22T12:00:00Z",
+    "message_ids": [
+      "THR-2026-004-M01",
+      "THR-2026-004-M02"
+    ],
+    "po_number": "PO-2026-1004",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1004B",
+      "po_number": "PO-2026-1004",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-04",
+    "source_record_id": "41b70300-53f9-44fa-ba1b-5e2770f18286",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Duplicate Invoice Alert — INV-2026-1004B vs Paid INV-2026-1004A",
+    "supplier_code": "SUP-1005",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-004",
+    "topic_category": "DISPUTE",
+    "updated_at": "2026-02-22T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1003",
+    "created_at": "2026-02-13T11:00:00Z",
+    "invoice_number": "INV-2026-1005",
+    "last_message_at": "2026-02-14T12:00:00Z",
+    "message_ids": [
+      "THR-2026-005-M01",
+      "THR-2026-005-M02"
+    ],
+    "po_number": "PO-2026-1005",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1005",
+      "po_number": "PO-2026-1005",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-05",
+    "source_record_id": "95106dcc-a9c5-49ef-8c0a-5cf7441ebb26",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Missing Receiving Evidence — PO-2026-1005 / INV-2026-1005",
+    "supplier_code": "SUP-1003",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-005",
+    "topic_category": "CLARIFICATION",
+    "updated_at": "2026-02-14T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1003",
+    "created_at": "2026-02-14T11:00:00Z",
+    "invoice_number": "INV-2026-1006",
+    "last_message_at": "2026-02-16T12:00:00Z",
+    "message_ids": [
+      "THR-2026-006-M01",
+      "THR-2026-006-M02"
+    ],
+    "po_number": "PO-2026-1006",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1006",
+      "po_number": "PO-2026-1006",
+      "supplier_code": "SUP-1003"
+    },
+    "scenario_id": "SCN-06",
+    "source_record_id": "ccdc7665-7dfc-4287-a954-bafe0cca62fb",
+    "source_system_code": "APEX_MAIL",
+    "subject": "CRITICAL NCR-2026-002 & Debit Note DBN-2026-001 — PO-2026-1006",
+    "supplier_code": "SUP-1003",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-006",
+    "topic_category": "QUALITY_ESCALATION",
+    "updated_at": "2026-02-16T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2023-1004",
+    "created_at": "2026-03-01T11:00:00Z",
+    "invoice_number": "INV-2026-1007",
+    "last_message_at": "2026-03-02T12:00:00Z",
+    "message_ids": [
+      "THR-2026-007-M01",
+      "THR-2026-007-M02"
+    ],
+    "po_number": "PO-2026-1007",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1007",
+      "po_number": "PO-2026-1007",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-07",
+    "source_record_id": "e1db9e3b-83ae-451c-a46f-6165d31cecae",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Contract Conflict — Expired CTR-2023-1004 & Unsigned Draft Rate on INV-2026-1007",
+    "supplier_code": "SUP-1004",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-007",
+    "topic_category": "DISPUTE",
+    "updated_at": "2026-03-02T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-03-22T11:00:00Z",
+    "invoice_number": "INV-2026-1008",
+    "last_message_at": "2026-03-22T11:00:00Z",
+    "message_ids": [
+      "THR-2026-008-M01"
+    ],
+    "po_number": "PO-2026-1008",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1008",
+      "po_number": "PO-2026-1008",
+      "supplier_code": "SUP-1002"
+    },
+    "scenario_id": "SCN-08",
+    "source_record_id": "5c110026-3ec5-47da-9342-5cc9d07bc1f8",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Executed Amendment AMD-2026-001 Applied to PO-2026-1008",
+    "supplier_code": "SUP-1002",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-008",
+    "topic_category": "ACKNOWLEDGEMENT",
+    "updated_at": "2026-03-22T11:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2026-02-28T11:00:00Z",
+    "invoice_number": "INV-2026-1009",
+    "last_message_at": "2026-03-25T12:00:00Z",
+    "message_ids": [
+      "THR-2026-009-M01",
+      "THR-2026-009-M02"
+    ],
+    "po_number": "PO-2026-1009",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1009",
+      "po_number": "PO-2026-1009",
+      "supplier_code": "SUP-1005"
+    },
+    "scenario_id": "SCN-09",
+    "source_record_id": "cd715db8-5314-4e03-92be-4234721127f7",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Delivery Delay & SLA Liquidated Damages — PO-2026-1009",
+    "supplier_code": "SUP-1005",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-009",
+    "topic_category": "DELAY_NOTICE",
+    "updated_at": "2026-03-25T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2026-1004R",
+    "created_at": "2026-03-20T11:00:00Z",
+    "invoice_number": "INV-2026-1010",
+    "last_message_at": "2026-03-27T12:00:00Z",
+    "message_ids": [
+      "THR-2026-010-M01",
+      "THR-2026-010-M02"
+    ],
+    "po_number": "PO-2026-1010",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1010",
+      "po_number": "PO-2026-1010",
+      "supplier_code": "SUP-1004"
+    },
+    "scenario_id": "SCN-10",
+    "source_record_id": "e9d006c9-393b-4c64-a618-22b118e14369",
+    "source_system_code": "APEX_MAIL",
+    "subject": "ACTION REQUIRED: Short-Shipment Clarification — PO-2026-1010 / INV-2026-1010",
+    "supplier_code": "SUP-1004",
+    "supplier_responded": false,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-010",
+    "topic_category": "NO_RESPONSE",
+    "updated_at": "2026-03-27T12:00:00Z"
+  },
+  {
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2026-03-05T11:00:00Z",
+    "invoice_number": "INV-2026-1011",
+    "last_message_at": "2026-03-06T12:00:00Z",
+    "message_ids": [
+      "THR-2026-011-M01",
+      "THR-2026-011-M02"
+    ],
+    "po_number": "PO-2026-1011",
+    "record_version": "1.0",
+    "related_refs": {
+      "invoice_number": "INV-2026-1011",
+      "po_number": "PO-2026-1011",
+      "supplier_code": "SUP-1001"
+    },
+    "scenario_id": "SCN-11",
+    "source_record_id": "6135fa0c-19dd-4447-bce5-4d0b22f9d2b6",
+    "source_system_code": "APEX_MAIL",
+    "subject": "Shipment Confirmation — PO-2026-1011 (Conflicting Claim: 400 EA)",
+    "supplier_code": "SUP-1001",
+    "supplier_responded": true,
+    "tenant_id": "org-helios-mfg-001",
+    "thread_id": "THR-2026-011",
+    "topic_category": "DISPUTE",
+    "updated_at": "2026-03-06T12:00:00Z"
+  }
+]

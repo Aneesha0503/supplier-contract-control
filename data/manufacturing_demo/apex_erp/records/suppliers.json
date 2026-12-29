@@ -1,0 +1,122 @@
+[
+  {
+    "address": "820 Foundry Way, Cleveland, OH 44114, USA",
+    "assigned_plant_code": "PLT-DET-01",
+    "country": "US",
+    "created_at": "2025-11-16T09:00:00Z",
+    "default_currency": "USD",
+    "duns_number": "08-412-9001",
+    "legal_name": "Kestrel Precision Foundry Ltd.",
+    "payment_terms": "NET-45",
+    "primary_contact_email": "h.lindholm@kestrel-foundry.example",
+    "primary_contact_name": "Henrik Lindholm",
+    "record_version": "1.0",
+    "related_refs": {
+      "primary_contract_number": "CTR-2025-1001"
+    },
+    "scenario_id": "SCN-MASTER",
+    "source_record_id": "4c86cd0a-cb73-42d3-941b-25c984bcbe38",
+    "source_system_code": "APEX_ERP",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1001",
+    "tax_id": "US-38-9041120",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-05T09:00:00Z"
+  },
+  {
+    "address": "Industriestrasse 44, 80939 Munich, Germany",
+    "assigned_plant_code": "PLT-MUC-03",
+    "country": "DE",
+    "created_at": "2025-11-17T09:00:00Z",
+    "default_currency": "USD",
+    "duns_number": "31-502-7741",
+    "legal_name": "Nordvik Specialty Alloys AG",
+    "payment_terms": "NET-60",
+    "primary_contact_email": "a.solberg@nordvik-alloys.example",
+    "primary_contact_name": "Astrid Solberg",
+    "record_version": "1.0",
+    "related_refs": {
+      "primary_contract_number": "CTR-2025-1002"
+    },
+    "scenario_id": "SCN-MASTER",
+    "source_record_id": "a4db4ab1-f7d0-4d2c-8991-1e20473eafbc",
+    "source_system_code": "APEX_ERP",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1002",
+    "tax_id": "DE-298441092",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-06T09:00:00Z"
+  },
+  {
+    "address": "2150 Surface Tech Blvd, Austin, TX 78758, USA",
+    "assigned_plant_code": "PLT-AUS-02",
+    "country": "US",
+    "created_at": "2025-11-18T09:00:00Z",
+    "default_currency": "USD",
+    "duns_number": "07-884-3312",
+    "legal_name": "Valen Industrial Coatings Inc.",
+    "payment_terms": "NET-30",
+    "primary_contact_email": "c.ramirez@valen-coatings.example",
+    "primary_contact_name": "Carlos Ramirez",
+    "record_version": "1.0",
+    "related_refs": {
+      "primary_contract_number": "CTR-2025-1003"
+    },
+    "scenario_id": "SCN-MASTER",
+    "source_record_id": "e12878a1-c4c4-4833-a0f9-6e7a75021716",
+    "source_system_code": "APEX_ERP",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1003",
+    "tax_id": "US-74-5518204",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-07T09:00:00Z"
+  },
+  {
+    "address": "Werkstrasse 18, 70469 Stuttgart, Germany",
+    "assigned_plant_code": "PLT-MUC-03",
+    "country": "DE",
+    "created_at": "2025-11-19T09:00:00Z",
+    "default_currency": "EUR",
+    "duns_number": "34-219-6605",
+    "legal_name": "Solarix Motion Systems GmbH",
+    "payment_terms": "NET-45",
+    "primary_contact_email": "l.weber@solarix-motion.example",
+    "primary_contact_name": "Lukas Weber",
+    "record_version": "1.0",
+    "related_refs": {
+      "primary_contract_number": "CTR-2026-1004R"
+    },
+    "scenario_id": "SCN-MASTER",
+    "source_record_id": "863c2a00-a039-40db-958b-b2412133783d",
+    "source_system_code": "APEX_ERP",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1004",
+    "tax_id": "DE-411908234",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-08T09:00:00Z"
+  },
+  {
+    "address": "410 Forge Avenue, Pittsburgh, PA 15222, USA",
+    "assigned_plant_code": "PLT-DET-01",
+    "country": "US",
+    "created_at": "2025-11-20T09:00:00Z",
+    "default_currency": "USD",
+    "duns_number": "05-611-2980",
+    "legal_name": "Meridian Fasteners & Forgings Co.",
+    "payment_terms": "NET-30",
+    "primary_contact_email": "p.nair@meridian-fasteners.example",
+    "primary_contact_name": "Priya Nair",
+    "record_version": "1.0",
+    "related_refs": {
+      "primary_contract_number": "CTR-2025-1005"
+    },
+    "scenario_id": "SCN-MASTER",
+    "source_record_id": "e70b0a3d-5cdd-4b9b-98e7-41bb1ff02eea",
+    "source_system_code": "APEX_ERP",
+    "status": "ACTIVE",
+    "supplier_code": "SUP-1005",
+    "tax_id": "US-52-3309481",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-01-09T09:00:00Z"
+  }
+]

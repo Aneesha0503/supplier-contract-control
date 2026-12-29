@@ -1,0 +1,93 @@
+Message-ID: <thr-2026-006-m01@apexmail.helios-mfg.example>
+From: Nadia Kowalski <n.kowalski@helios-mfg.example>
+To: Carlos Ramirez <c.ramirez@valen-coatings.example>
+Subject: CRITICAL NCR-2026-002 & Debit Note DBN-2026-001 =?utf-8?b?4oCU?=
+ PO-2026-1006
+Date: Sat, 14 Feb 2026 11:00:00 +0000
+X-Thread-ID: THR-2026-006
+X-Scenario-ID: SCN-06
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===SCC_MIX_5a01a39f82928d7a_0==="
+
+--===SCC_MIX_5a01a39f82928d7a_0===
+Content-Type: multipart/alternative; boundary="===SCC_ALT_5a01a39f82928d7a==="
+
+--===SCC_ALT_5a01a39f82928d7a===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Carlos,
+
+350 units of SKU-CT-900 on GRN-2026-1006 failed ultrasonic adhesion testing. =
+NCR-2026-002 and CAPA-2026-002 have been opened; AP issued Debit Note DBN-202=
+6-001 (-$26,075.00).
+
+Nadia Kowalski
+
+--===SCC_ALT_5a01a39f82928d7a===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>CRITICAL NCR-2026-002=
+ &amp; Debit Note DBN-2026-001 =E2=80=94 PO-2026-1006</title><style>body{font=
+-family:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;line-=
+height:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16p=
+x;border-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body><=
+div class=3D"hdr"><div><strong>Subject:</strong> CRITICAL NCR-2026-002 &amp; =
+Debit Note DBN-2026-001 =E2=80=94 PO-2026-1006</div><div><strong>From:</stron=
+g> Nadia Kowalski &lt;n.kowalski@helios-mfg.example&gt;</div><div><strong>To:=
+</strong> Carlos Ramirez &lt;c.ramirez@valen-coatings.example&gt;</div><div><=
+strong>Date:</strong> 2026-02-14T11:00:00Z</div><div><strong>Thread ID:</stro=
+ng> THR-2026-006 | <strong>Scenario:</strong> SCN-06</div></div><div>Carlos,<=
+br/>
+<br/>
+350 units of SKU-CT-900 on GRN-2026-1006 failed ultrasonic adhesion testing. =
+NCR-2026-002 and CAPA-2026-002 have been opened; AP issued Debit Note DBN-202=
+6-001 (-$26,075.00).<br/>
+<br/>
+Nadia Kowalski</div><hr/><div><strong>Attachments:</strong><ul><li>NCR-2026-0=
+02_Valen.pdf</li></ul></div></body></html>
+
+--===SCC_ALT_5a01a39f82928d7a===--
+
+--===SCC_MIX_5a01a39f82928d7a_0===
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="NCR-2026-002_Valen.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4K
+ZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs2IDAgUl0gL0NvdW50IDEgPj4K
+ZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAv
+SGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBl
+MSAvQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGgg
+MTAwNCA+PgpzdHJlYW0KQlQKL0YyIDE1IFRmCjEgMCAwIDEgNDggNzQyIFRtCihOb24tQ29uZm9y
+bWFuY2UgUmVwb3J0IE5DUi0yMDI2LTAwMikgVGoKL0YxIDEwIFRmCjEgMCAwIDEgNDggNzIzIFRt
+CihFbWFpbCBBdHRhY2htZW50IGZvciBUSFItMjAyNi0wMDYtTTAxIFwoU0NOLTA2XCkpIFRqCi9G
+MSA5IFRmCjEgMCAwIDEgNDggNzA5IFRtCigtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLSkgVGoKL0YxIDkgVGYKMSAwIDAgMSA0OCA2OTYgVG0KKFRocmVhZCBJRDogVEhSLTIwMjYt
+MDA2KSBUagovRjEgOSBUZgoxIDAgMCAxIDQ4IDY4MyBUbQooTWVzc2FnZSBJRDogVEhSLTIwMjYt
+MDA2LU0wMSkgVGoKL0YxIDkgVGYKMSAwIDAgMSA0OCA2NzAgVG0KKFN1cHBsaWVyIENvZGU6IFNV
+UC0xMDAzKSBUagovRjEgOSBUZgoxIDAgMCAxIDQ4IDY1NyBUbQooUE8gTnVtYmVyOiBQTy0yMDI2
+LTEwMDYpIFRqCi9GMSA5IFRmCjEgMCAwIDEgNDggNjQ0IFRtCihJbnZvaWNlIE51bWJlcjogSU5W
+LTIwMjYtMTAwNikgVGoKL0YxIDkgVGYKMSAwIDAgMSA0OCA2MzEgVG0KKC0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tKSBUagovRjEgNiBUZgoxIDAgMCAxIDQ4IDYxOCBUbQooKSBU
+agovRjIgMTEgVGYKMSAwIDAgMSA0OCA2MDUgVG0KKEF0dGFjaG1lbnQgRGV0YWlscykgVGoKL0Yx
+IDkgVGYKMSAwIDAgMSA0OCA1OTAgVG0KKFBPLTIwMjYtMTAwNiB8IEdSTi0yMDI2LTEwMDYgfCAz
+NTAgRUEgcmVqZWN0ZWQgfCBTY3JhcCBleHBvc3VyZTogVVNEIDI2LDA3NS4wMCkgVGoKL0YxIDgg
+VGYKMSAwIDAgMSA0OCAzMCBUbQooU3ludGhldGljIEVudGVycHJpc2UgRGF0YSBGYWN0b3J5IC0t
+IEZpY3Rpb25hbCBUZXN0IERvY3VtZW50ICAgfCAgIFBhZ2UgMSBvZiAxKSBUagpFVAplbmRzdHJl
+YW0KZW5kb2JqCjYgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3gg
+WzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSAzIDAgUiAvRjIgNCAwIFIg
+Pj4gPj4gL0NvbnRlbnRzIDUgMCBSID4+CmVuZG9iagp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1
+IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA2NCAwMDAwMCBuIAowMDAwMDAwMTIxIDAw
+MDAwIG4gCjAwMDAwMDAxOTEgMDAwMDAgbiAKMDAwMDAwMDI2NiAwMDAwMCBuIAowMDAwMDAxMzIx
+IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNyAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMTQ1
+NwolJUVPRgo=
+
+--===SCC_MIX_5a01a39f82928d7a_0===--

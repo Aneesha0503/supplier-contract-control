@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '@/components/shared/AsyncStates'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DocumentIngestionTab } from './components/DocumentIngestionTab'
+import { ExtractionReviewWorkspace } from './components/ExtractionReviewWorkspace'
 import {
   Dialog,
   DialogContent,
@@ -37,7 +38,7 @@ export function DocumentsPage() {
   const [category, setCategory] = React.useState<DocumentCategory | 'ALL'>('ALL')
   const [selectedDoc, setSelectedDoc] = React.useState<RepositoryDocument | null>(null)
   const [docVersions, setDocVersions] = React.useState<DocumentVersionRecord[]>([])
-  const [activeTab, setActiveTab] = React.useState<'catalog' | 'ingestion'>('catalog')
+  const [activeTab, setActiveTab] = React.useState<'catalog' | 'ingestion' | 'review'>('catalog')
   const [uploadOpen, setUploadOpen] = React.useState(false)
 
   React.useEffect(() => {
@@ -165,9 +166,10 @@ export function DocumentsPage() {
         }
       />
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'catalog' | 'ingestion')}>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'catalog' | 'ingestion' | 'review')}>
         <TabsList>
           <TabsTrigger value="catalog">Document Catalog ({(data ?? []).length})</TabsTrigger>
+          <TabsTrigger value="review">Extraction Review (Human-in-the-Loop)</TabsTrigger>
           <TabsTrigger value="ingestion">Metadata Intake &amp; Extraction Status (Planned)</TabsTrigger>
         </TabsList>
 
@@ -216,6 +218,10 @@ export function DocumentsPage() {
               }
             />
           )}
+        </TabsContent>
+
+        <TabsContent value="review">
+          <ExtractionReviewWorkspace />
         </TabsContent>
 
         <TabsContent value="ingestion">

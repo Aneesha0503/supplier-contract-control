@@ -187,3 +187,27 @@ class CorrelationLinkVerifyRequest(ApiModel):
 
 class CorrelationLinkDisputeRequest(ApiModel):
     evidence_note: str = Field(min_length=5, max_length=1000)
+
+
+class SourceConnectionCreateRequest(ApiModel):
+    source_system_code: Literal["APEX_ERP", "APEX_DMS", "APEX_QMS", "APEX_MAIL"]
+    connection_name: str = Field(min_length=2, max_length=200)
+    description: str = Field(default="", max_length=500)
+    api_base_url: str = Field(min_length=8, max_length=500)
+    api_key: str = Field(min_length=4, max_length=512)
+    external_tenant_ref: str = Field(min_length=2, max_length=120)
+
+
+class SourceConnectionUpdateRequest(ApiModel):
+    connection_name: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    description: Optional[str] = Field(default=None, max_length=500)
+    api_base_url: Optional[str] = Field(default=None, min_length=8, max_length=500)
+    api_key: Optional[str] = Field(default=None, min_length=4, max_length=512)
+    external_tenant_ref: Optional[str] = Field(default=None, min_length=2, max_length=120)
+
+
+class SourceConnectionDraftTestRequest(ApiModel):
+    source_system_code: Literal["APEX_ERP", "APEX_DMS", "APEX_QMS", "APEX_MAIL"]
+    api_base_url: str = Field(min_length=8, max_length=500)
+    api_key: str = Field(min_length=4, max_length=512)
+    external_tenant_ref: str = Field(min_length=2, max_length=120)

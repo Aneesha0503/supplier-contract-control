@@ -1,0 +1,104 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1544 >>
+stream
+BT
+/F2 15 Tf
+1 0 0 1 48 742 Tm
+(ApexERP DEBIT NOTE -- DBN-2026-001) Tj
+/F1 10 Tf
+1 0 0 1 48 723 Tm
+(Supplier: SUP-1003 | PO: PO-2026-1006) Tj
+/F1 9 Tf
+1 0 0 1 48 709 Tm
+(--------------------------------------------------------------------------------------------) Tj
+/F1 9 Tf
+1 0 0 1 48 696 Tm
+(Document Number: DBN-2026-001) Tj
+/F1 9 Tf
+1 0 0 1 48 683 Tm
+(Document Type: DEBIT_NOTE) Tj
+/F1 9 Tf
+1 0 0 1 48 670 Tm
+(Scenario ID: SCN-06) Tj
+/F1 9 Tf
+1 0 0 1 48 657 Tm
+(Supplier Code: SUP-1003) Tj
+/F1 9 Tf
+1 0 0 1 48 644 Tm
+(Contract Number: CTR-2025-1003) Tj
+/F1 9 Tf
+1 0 0 1 48 631 Tm
+(Purchase Order: PO-2026-1006) Tj
+/F1 9 Tf
+1 0 0 1 48 618 Tm
+(Referenced GRNs: GRN-2026-1006) Tj
+/F1 9 Tf
+1 0 0 1 48 605 Tm
+(Related Invoice: INV-2026-1006) Tj
+/F1 9 Tf
+1 0 0 1 48 592 Tm
+(Invoice Date / Due Date: 2026-02-17 / 2026-04-03) Tj
+/F1 9 Tf
+1 0 0 1 48 579 Tm
+(Total Amount: USD -26075.00) Tj
+/F1 9 Tf
+1 0 0 1 48 566 Tm
+(Status: POSTED) Tj
+/F1 9 Tf
+1 0 0 1 48 553 Tm
+(--------------------------------------------------------------------------------------------) Tj
+/F1 6 Tf
+1 0 0 1 48 540 Tm
+() Tj
+/F2 11 Tf
+1 0 0 1 48 527 Tm
+(Billing Lines) Tj
+/F1 9 Tf
+1 0 0 1 48 512 Tm
+(Line 1 \(PO Line 1\): SKU-CT-900 | Qty 350.0000 EA @ USD 74.50 = USD -26075.00) Tj
+/F1 6 Tf
+1 0 0 1 48 499 Tm
+() Tj
+/F2 11 Tf
+1 0 0 1 48 486 Tm
+(Commercial Notes) Tj
+/F1 9 Tf
+1 0 0 1 48 471 Tm
+(Buyer debit note for 350 rejected coating kits under NCR-2026-002.) Tj
+/F1 8 Tf
+1 0 0 1 48 30 Tm
+(Synthetic Enterprise Data Factory -- Fictional Test Document   |   Page 1 of 1) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000001861 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1997
+%%EOF

@@ -1,0 +1,218 @@
+"""Centralized PostgreSQL Least-Privilege Policy for SCC (`scc_app` Runtime Role).
+
+Single source of truth consumed by:
+  - Migration `0011_scc_app_least_privilege_parity.py`
+  - Test fixture `sync_test_runtime_privileges()` in `backend/tests/conftest.py`
+  - Security & reproducibility verification suites
+
+Policy invariants:
+  - Explicit allowlist covering all 59 application tables in schema `public`.
+  - Explicit sequence allowlist (currently empty — all tables use UUID PKs).
+  - Fail-closed: any unclassified table raises `UnclassifiedTableError`.
+  - Zero wildcard grants; zero `DELETE`, `TRUNCATE`, `REFERENCES`, or `TRIGGER` grants to `scc_app`.
+  - Immutable & append-only tables receive strictly `SELECT, INSERT`.
+  - Governed business entities receive strictly `SELECT, INSERT, UPDATE`.
+  - Ephemeral operational tables receive only the operations actually required by app code (`SELECT, INSERT`).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+APP_RUNTIME_ROLE = "scc_app"
+
+
+class TablePrivilegeClass(StrEnum):
+    IMMUTABLE_APPEND_ONLY = "IMMUTABLE_APPEND_ONLY"
+    GOVERNED_BUSINESS_ENTITY = "GOVERNED_BUSINESS_ENTITY"
+    EPHEMERAL_OPERATIONAL = "EPHEMERAL_OPERATIONAL"
+
+
+@dataclass(frozen=True)
+class TablePrivilegeSpec:
+    schema: str
+    table_name: str
+    classification: TablePrivilegeClass
+    allow_select: bool
+    allow_insert: bool
+    allow_update: bool
+    allow_delete: bool
+    sequences: tuple[str, ...]
+    rationale: str
+
+    @property
+    def granted_privileges(self) -> tuple[str, ...]:
+        privs: list[str] = []
+        if self.allow_select:
+            privs.append("SELECT")
+        if self.allow_insert:
+            privs.append("INSERT")
+        if self.allow_update:
+            privs.append("UPDATE")
+        if self.allow_delete:
+            privs.append("DELETE")
+        return tuple(privs)
+
+
+@dataclass(frozen=True)
+class SequencePrivilegeSpec:
+    schema: str
+    sequence_name: str
+    allow_usage: bool
+    allow_select: bool
+    rationale: str
+
+
+class UnclassifiedTableError(RuntimeError):
+    """Raised when an application table in PostgreSQL is missing from TABLE_PRIVILEGE_POLICY."""
+
+
+def _imm(table: str, rationale: str) -> TablePrivilegeSpec:
+    return TablePrivilegeSpec(
+        schema="public",
+        table_name=table,
+        classification=TablePrivilegeClass.IMMUTABLE_APPEND_ONLY,
+        allow_select=True,
+        allow_insert=True,
+        allow_update=False,
+        allow_delete=False,
+        sequences=(),
+        rationale=rationale,
+    )
+
+
+def _gov(table: str, rationale: str) -> TablePrivilegeSpec:
+    return TablePrivilegeSpec(
+        schema="public",
+        table_name=table,
+        classification=TablePrivilegeClass.GOVERNED_BUSINESS_ENTITY,
+        allow_select=True,
+        allow_insert=True,
+        allow_update=True,
+        allow_delete=False,
+        sequences=(),
+        rationale=rationale,
+    )
+
+
+def _eph(table: str, rationale: str) -> TablePrivilegeSpec:
+    return TablePrivilegeSpec(
+        schema="public",
+        table_name=table,
+        classification=TablePrivilegeClass.EPHEMERAL_OPERATIONAL,
+        allow_select=True,
+        allow_insert=True,
+        allow_update=False,
+        allow_delete=False,
+        sequences=(),
+        rationale=rationale,
+    )
+
+
+# Explicit allowlist of all 64 SCC application tables (Migrations 0001–0012)
+TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
+    # ── Category A: Immutable & Append-Only Tables (6) ───────────────────────
+    _imm("audit_logs", "Append-only system audit trail protected by trg_audit_logs_immutable."),
+    _imm("contract_authority_resolutions", "Append-only authority resolution ledger protected by trg_authority_resolutions_immutable."),
+    _imm("contract_versions", "Immutable contract version snapshots; lifecycle mutations restricted to 0008 SECURITY DEFINER procedures."),
+    _imm("document_review_decisions", "Append-only human review decisions protected by trg_doc_review_decisions_append_only."),
+    _imm("obligation_state_transitions", "Append-only obligation transition ledger protected by trg_obligation_transitions_immutable."),
+    _imm("source_retrieval_audit", "Append-only connector retrieval audit log protected by trg_source_retrieval_audit_immutable."),
+    # ── Category B: Governed Business Entities (55) ──────────────────────────
+    _gov("approval_workflows", "Governed multi-step approval workflow state; no application DELETE."),
+    _gov("assurance_cases", "10-state supplier assurance case lifecycle; no application DELETE."),
+    _gov("assurance_checks", "Deterministic assurance check results per evaluation run; no application DELETE."),
+    _gov("assurance_runs", "Deterministic assurance evaluation run records; no application DELETE."),
+    _gov("contract_amendments", "Governed contract amendment workflow records; no application DELETE."),
+    _gov("contract_clauses", "Structured clause & term knowledge records; no application DELETE."),
+    _gov("contract_conflicts", "Detected contractual conflict & human resolution records; no application DELETE."),
+    _gov("contracts", "Canonical supplier contract headers; no application DELETE."),
+    _gov("correlation_links", "Cross-system evidence correlation records; no application DELETE."),
+    _gov("document_extracted_facts", "AI-extracted facts (original values trigger-protected); review status mutable; no DELETE."),
+    _gov("document_extraction_runs", "Document extraction run headers & lifecycle status; no application DELETE."),
+    _gov("document_fact_corrections", "Human fact correction records & approval status; no application DELETE."),
+    _gov("document_obligation_candidates", "AI-extracted obligation candidates & promotion state; no application DELETE."),
+    _gov("documents", "Controlled enterprise document metadata & checksums; no application DELETE."),
+    _gov("email_attachments", "Supplier communication attachment metadata; no application DELETE."),
+    _gov("evidence_items", "Case & assurance evidence references; no application DELETE."),
+    _gov("external_entity_mappings", "Supplier-specific external source identity mappings; no application DELETE."),
+    _gov("external_master_mappings", "Shared cross-entity external master mappings; no application DELETE."),
+    _gov("goods_receipt_lines", "Canonical ERP goods receipt line records; no application DELETE."),
+    _gov("goods_receipts", "Canonical ERP goods receipt headers; no application DELETE."),
+    _gov("ingestion_batches", "Integration batch tracking records; no application DELETE."),
+    _gov("ingestion_dead_letters", "Durable ingestion dead-letter queue & replay tracking; no application DELETE."),
+    _gov("ingestion_events", "Canonical ingestion events (payload immutable via trigger; retry/status columns mutable)."),
+    _gov("ingestion_idempotency_receipts", "Durable tenant-scoped ingestion idempotency receipts; no application DELETE."),
+    _gov("ingestion_job_attempts", "Durable per-attempt worker execution & lease records; no application DELETE."),
+    _gov("ingestion_jobs", "Durable 12-state ingestion orchestration job records; no application DELETE."),
+    _gov("legal_entities", "Tenant legal entity master records; no application DELETE."),
+    _gov("non_conformance_reports", "Canonical QMS non-conformance reports; no application DELETE."),
+    _gov("obligations", "Authoritative 12-state contractual obligations; no application DELETE."),
+    _gov("organization_settings", "Tenant governance & threshold configuration; no application DELETE."),
+    _gov("organizations", "Tenant organization master records; no application DELETE."),
+    _gov("payment_references", "Canonical ERP payment reference records; no application DELETE."),
+    _gov("plants", "Tenant manufacturing plant master records; no application DELETE."),
+    _gov("purchase_order_lines", "Canonical ERP purchase order line items; no application DELETE."),
+    _gov("purchase_orders", "Canonical ERP purchase order headers; no application DELETE."),
+    _gov("quality_inspections", "Canonical QMS quality inspection records; no application DELETE."),
+    _gov("quarantined_records", "Integration quarantine & replay resolution records; no application DELETE."),
+    _gov("recovery_claims", "Financial recovery claim workflow records; no application DELETE."),
+    _gov("service_entry_lines", "Canonical services entry sheet line items; no application DELETE."),
+    _gov("service_entry_sheets", "Canonical services entry sheet headers; no application DELETE."),
+    _gov("service_incidents", "Canonical services SLA incident records; no application DELETE."),
+    _gov("service_milestones", "Canonical services milestone records; no application DELETE."),
+    _gov("service_rate_cards", "Canonical services rate card records; no application DELETE."),
+    _gov("service_sla_definitions", "Canonical services SLA definitions; no application DELETE."),
+    _gov("service_sla_measurements", "Canonical services SLA measurement records; no application DELETE."),
+    _gov("service_timesheets", "Canonical services timesheet records; no application DELETE."),
+    _gov("service_work_orders", "Canonical services work order records; no application DELETE."),
+    _gov("source_sync_checkpoints", "Integration connector sync checkpoints; no application DELETE."),
+    _gov("source_systems", "Registered enterprise source system connections; no application DELETE."),
+    _gov("supplier_email_messages", "Canonical supplier email communication records; no application DELETE."),
+    _gov("supplier_invoice_lines", "Canonical supplier invoice line items; no application DELETE."),
+    _gov("supplier_invoices", "Canonical supplier invoices, credit notes & debit notes; no application DELETE."),
+    _gov("suppliers", "Canonical supplier master records; no application DELETE."),
+    _gov("transactions", "Milestone 1 procurement transaction ledger; no application DELETE."),
+    _gov("users", "Tenant user directory & RBAC role assignments; no application DELETE."),
+    # ── Category C: Ephemeral Operational & Auth Tables (3) ──────────────────
+    _eph("idempotency_keys", "API idempotency response cache; written once per key, no UPDATE or DELETE in app code."),
+    _eph("login_attempts", "Authentication brute-force rate-limit log; append-only reads/inserts in app code."),
+    _eph("revoked_tokens", "JWT JTI revocation registry; append-only reads/inserts in app code."),
+)
+
+# Explicit sequence allowlist (all 59 tables use UUID PKs; empty by design)
+SEQUENCE_PRIVILEGE_POLICY: tuple[SequencePrivilegeSpec, ...] = ()
+
+POLICY_BY_TABLE: dict[str, TablePrivilegeSpec] = {
+    spec.table_name: spec for spec in TABLE_PRIVILEGE_POLICY
+}
+
+
+def validate_policy_integrity() -> None:
+    """Validate internal consistency of the centralized privilege policy."""
+    if len(POLICY_BY_TABLE) != len(TABLE_PRIVILEGE_POLICY):
+        raise ValueError("Duplicate table_name entries detected in TABLE_PRIVILEGE_POLICY.")
+    for spec in TABLE_PRIVILEGE_POLICY:
+        if spec.allow_delete:
+            raise ValueError(
+                f"Table '{spec.table_name}' has allow_delete=True without an approved exception."
+            )
+        if spec.classification == TablePrivilegeClass.IMMUTABLE_APPEND_ONLY and spec.allow_update:
+            raise ValueError(
+                f"Immutable/append-only table '{spec.table_name}' must not allow UPDATE."
+            )
+
+
+def validate_all_tables_classified(db_tables: set[str]) -> list[TablePrivilegeSpec]:
+    """Fail closed if any public application table in PostgreSQL lacks an explicit policy entry."""
+    validate_policy_integrity()
+    ignored = {"alembic_version"}
+    app_tables = db_tables - ignored
+    unclassified = sorted(app_tables - set(POLICY_BY_TABLE.keys()))
+    if unclassified:
+        raise UnclassifiedTableError(
+            f"Unclassified application table(s) missing from TABLE_PRIVILEGE_POLICY: {unclassified}. "
+            "Every application table must be explicitly classified before granting runtime privileges."
+        )
+    return [POLICY_BY_TABLE[t] for t in sorted(app_tables)]

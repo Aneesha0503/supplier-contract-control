@@ -1,0 +1,93 @@
+Message-ID: <thr-2026-002-m02@apexmail.helios-mfg.example>
+In-Reply-To: <thr-2026-002-m01@apexmail.helios-mfg.example>
+References: <thr-2026-002-m01@apexmail.helios-mfg.example>
+From: Henrik Lindholm <h.lindholm@kestrel-foundry.example>
+To: Marcus Chen <m.chen@helios-mfg.example>
+Subject: Re: Hold Notice =?utf-8?b?4oCU?= INV-2026-1002 Exceeds QMS-Accepted
+ Quantity
+Date: Wed, 11 Feb 2026 12:00:00 +0000
+X-Thread-ID: THR-2026-002
+X-Scenario-ID: SCN-02
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===SCC_MIX_37cea793789657f2_0==="
+
+--===SCC_MIX_37cea793789657f2_0===
+Content-Type: multipart/alternative; boundary="===SCC_ALT_37cea793789657f2==="
+
+--===SCC_ALT_37cea793789657f2===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Marcus,
+
+We have issued Credit Note CRN-2026-001 (-$16,480.00) for the 40 rejected uni=
+ts and will await QMS clearance on GRN-2026-1002B.
+
+Regards,
+Henrik
+
+--===SCC_ALT_37cea793789657f2===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Re: Hold Notice =E2=
+=80=94 INV-2026-1002 Exceeds QMS-Accepted Quantity</title><style>body{font-fa=
+mily:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;line-hei=
+ght:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;b=
+order-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body><div=
+ class=3D"hdr"><div><strong>Subject:</strong> Re: Hold Notice =E2=80=94 INV-2=
+026-1002 Exceeds QMS-Accepted Quantity</div><div><strong>From:</strong> Henri=
+k Lindholm &lt;h.lindholm@kestrel-foundry.example&gt;</div><div><strong>To:</=
+strong> Marcus Chen &lt;m.chen@helios-mfg.example&gt;</div><div><strong>Date:=
+</strong> 2026-02-11T12:00:00Z</div><div><strong>Thread ID:</strong> THR-2026=
+-002 | <strong>Scenario:</strong> SCN-02</div></div><div>Hi Marcus,<br/>
+<br/>
+We have issued Credit Note CRN-2026-001 (-$16,480.00) for the 40 rejected uni=
+ts and will await QMS clearance on GRN-2026-1002B.<br/>
+<br/>
+Regards,<br/>
+Henrik</div><hr/><div><strong>Attachments:</strong><ul><li>CRN-2026-001_Kestr=
+el.pdf</li></ul></div></body></html>
+
+--===SCC_ALT_37cea793789657f2===--
+
+--===SCC_MIX_37cea793789657f2_0===
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="CRN-2026-001_Kestrel.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4K
+ZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs2IDAgUl0gL0NvdW50IDEgPj4K
+ZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAv
+SGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBl
+MSAvQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGgg
+OTgxID4+CnN0cmVhbQpCVAovRjIgMTUgVGYKMSAwIDAgMSA0OCA3NDIgVG0KKENyZWRpdCBOb3Rl
+IENSTi0yMDI2LTAwMSkgVGoKL0YxIDEwIFRmCjEgMCAwIDEgNDggNzIzIFRtCihFbWFpbCBBdHRh
+Y2htZW50IGZvciBUSFItMjAyNi0wMDItTTAyIFwoU0NOLTAyXCkpIFRqCi9GMSA5IFRmCjEgMCAw
+IDEgNDggNzA5IFRtCigtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSkgVGoKL0Yx
+IDkgVGYKMSAwIDAgMSA0OCA2OTYgVG0KKFRocmVhZCBJRDogVEhSLTIwMjYtMDAyKSBUagovRjEg
+OSBUZgoxIDAgMCAxIDQ4IDY4MyBUbQooTWVzc2FnZSBJRDogVEhSLTIwMjYtMDAyLU0wMikgVGoK
+L0YxIDkgVGYKMSAwIDAgMSA0OCA2NzAgVG0KKFN1cHBsaWVyIENvZGU6IFNVUC0xMDAxKSBUagov
+RjEgOSBUZgoxIDAgMCAxIDQ4IDY1NyBUbQooUE8gTnVtYmVyOiBQTy0yMDI2LTEwMDIpIFRqCi9G
+MSA5IFRmCjEgMCAwIDEgNDggNjQ0IFRtCihJbnZvaWNlIE51bWJlcjogSU5WLTIwMjYtMTAwMikg
+VGoKL0YxIDkgVGYKMSAwIDAgMSA0OCA2MzEgVG0KKC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0t
+LS0tLS0tLS0tKSBUagovRjEgNiBUZgoxIDAgMCAxIDQ4IDYxOCBUbQooKSBUagovRjIgMTEgVGYK
+MSAwIDAgMSA0OCA2MDUgVG0KKEF0dGFjaG1lbnQgRGV0YWlscykgVGoKL0YxIDkgVGYKMSAwIDAg
+MSA0OCA1OTAgVG0KKFJlZjogSU5WLTIwMjYtMTAwMiAvIE5DUi0yMDI2LTAwMSB8IDQwIEVBIEAg
+LSQ0MTIuMDAgPSAtJDE2LDQ4MC4wMCkgVGoKL0YxIDggVGYKMSAwIDAgMSA0OCAzMCBUbQooU3lu
+dGhldGljIEVudGVycHJpc2UgRGF0YSBGYWN0b3J5IC0tIEZpY3Rpb25hbCBUZXN0IERvY3VtZW50
+ICAgfCAgIFBhZ2UgMSBvZiAxKSBUagpFVAplbmRzdHJlYW0KZW5kb2JqCjYgMCBvYmoKPDwgL1R5
+cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2Vz
+IDw8IC9Gb250IDw8IC9GMSAzIDAgUiAvRjIgNCAwIFIgPj4gPj4gL0NvbnRlbnRzIDUgMCBSID4+
+CmVuZG9iagp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAK
+MDAwMDAwMDA2NCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAxOTEgMDAwMDAg
+biAKMDAwMDAwMDI2NiAwMDAwMCBuIAowMDAwMDAxMjk3IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1Np
+emUgNyAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMTQzMwolJUVPRgo=
+
+--===SCC_MIX_37cea793789657f2_0===--

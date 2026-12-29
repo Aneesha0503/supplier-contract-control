@@ -37,5 +37,267 @@ services:
     command: >
       sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
+  # ── Independent Synthetic Source System Databases (Phase 1, Task 2) ────────
+  apex_erp_db:
+    image: postgres:16-alpine
+    container_name: scc_apex_erp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${APEX_ERP_DB_USER:-apex_erp_app}
+      POSTGRES_PASSWORD: ${APEX_ERP_DB_PASSWORD:?Set APEX_ERP_DB_PASSWORD in .env}
+      POSTGRES_DB: ${APEX_ERP_DB_NAME:-apex_erp}
+    ports:
+      - "${APEX_ERP_DB_PORT:-5441}:5432"
+    volumes:
+      - apex_erp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${APEX_ERP_DB_USER:-apex_erp_app} -d ${APEX_ERP_DB_NAME:-apex_erp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  apex_dms_db:
+    image: postgres:16-alpine
+    container_name: scc_apex_dms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${APEX_DMS_DB_USER:-apex_dms_app}
+      POSTGRES_PASSWORD: ${APEX_DMS_DB_PASSWORD:?Set APEX_DMS_DB_PASSWORD in .env}
+      POSTGRES_DB: ${APEX_DMS_DB_NAME:-apex_dms}
+    ports:
+      - "${APEX_DMS_DB_PORT:-5442}:5432"
+    volumes:
+      - apex_dms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${APEX_DMS_DB_USER:-apex_dms_app} -d ${APEX_DMS_DB_NAME:-apex_dms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  apex_qms_db:
+    image: postgres:16-alpine
+    container_name: scc_apex_qms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${APEX_QMS_DB_USER:-apex_qms_app}
+      POSTGRES_PASSWORD: ${APEX_QMS_DB_PASSWORD:?Set APEX_QMS_DB_PASSWORD in .env}
+      POSTGRES_DB: ${APEX_QMS_DB_NAME:-apex_qms}
+    ports:
+      - "${APEX_QMS_DB_PORT:-5443}:5432"
+    volumes:
+      - apex_qms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${APEX_QMS_DB_USER:-apex_qms_app} -d ${APEX_QMS_DB_NAME:-apex_qms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  apex_mail_db:
+    image: postgres:16-alpine
+    container_name: scc_apex_mail_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${APEX_MAIL_DB_USER:-apex_mail_app}
+      POSTGRES_PASSWORD: ${APEX_MAIL_DB_PASSWORD:?Set APEX_MAIL_DB_PASSWORD in .env}
+      POSTGRES_DB: ${APEX_MAIL_DB_NAME:-apex_mail}
+    ports:
+      - "${APEX_MAIL_DB_PORT:-5444}:5432"
+    volumes:
+      - apex_mail_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${APEX_MAIL_DB_USER:-apex_mail_app} -d ${APEX_MAIL_DB_NAME:-apex_mail}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Independent Synthetic Source System FastAPI Providers ──────────────────
+  apex_erp_api:
+    build:
+      context: .
+      dockerfile: sources/Dockerfile
+    container_name: scc_apex_erp_api
+    restart: unless-stopped
+    depends_on:
+      apex_erp_db:
+        condition: service_healthy
+    environment:
+      APEX_ERP_DATABASE_URL: postgresql+psycopg://${APEX_ERP_DB_USER:-apex_erp_app}:${APEX_ERP_DB_PASSWORD:?Set APEX_ERP_DB_PASSWORD in .env}@apex_erp_db:5432/${APEX_ERP_DB_NAME:-apex_erp}
+      APEX_ERP_API_KEY: ${APEX_ERP_API_KEY:?Set APEX_ERP_API_KEY in .env}
+      ALLOWED_TENANTS: ${SOURCES_ALLOWED_TENANTS:-org-helios-mfg-001}
+      DATASET_ROOT: /data/manufacturing_demo
+      APEX_ERP_FILES_ROOT: /data/manufacturing_demo/apex_erp
+    ports:
+      - "${APEX_ERP_PORT:-8101}:8101"
+    volumes:
+      - ./data/manufacturing_demo/apex_erp:/data/manufacturing_demo/apex_erp:ro
+      - ./data/manufacturing_demo/scenario_manifest.json:/data/manufacturing_demo/scenario_manifest.json:ro
+    command: >
+      sh -c "python -m sources.apex_erp.app.seed && uvicorn sources.apex_erp.app.main:get_app --factory --host 0.0.0.0 --port 8101"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  apex_dms_api:
+    build:
+      context: .
+      dockerfile: sources/Dockerfile
+    container_name: scc_apex_dms_api
+    restart: unless-stopped
+    depends_on:
+      apex_dms_db:
+        condition: service_healthy
+    environment:
+      APEX_DMS_DATABASE_URL: postgresql+psycopg://${APEX_DMS_DB_USER:-apex_dms_app}:${APEX_DMS_DB_PASSWORD:?Set APEX_DMS_DB_PASSWORD in .env}@apex_dms_db:5432/${APEX_DMS_DB_NAME:-apex_dms}
+      APEX_DMS_API_KEY: ${APEX_DMS_API_KEY:?Set APEX_DMS_API_KEY in .env}
+      ALLOWED_TENANTS: ${SOURCES_ALLOWED_TENANTS:-org-helios-mfg-001}
+      DATASET_ROOT: /data/manufacturing_demo
+      APEX_DMS_FILES_ROOT: /data/manufacturing_demo/apex_dms
+    ports:
+      - "${APEX_DMS_PORT:-8102}:8102"
+    volumes:
+      - ./data/manufacturing_demo/apex_dms:/data/manufacturing_demo/apex_dms:ro
+      - ./data/manufacturing_demo/scenario_manifest.json:/data/manufacturing_demo/scenario_manifest.json:ro
+    command: >
+      sh -c "python -m sources.apex_dms.app.seed && uvicorn sources.apex_dms.app.main:get_app --factory --host 0.0.0.0 --port 8102"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  apex_qms_api:
+    build:
+      context: .
+      dockerfile: sources/Dockerfile
+    container_name: scc_apex_qms_api
+    restart: unless-stopped
+    depends_on:
+      apex_qms_db:
+        condition: service_healthy
+    environment:
+      APEX_QMS_DATABASE_URL: postgresql+psycopg://${APEX_QMS_DB_USER:-apex_qms_app}:${APEX_QMS_DB_PASSWORD:?Set APEX_QMS_DB_PASSWORD in .env}@apex_qms_db:5432/${APEX_QMS_DB_NAME:-apex_qms}
+      APEX_QMS_API_KEY: ${APEX_QMS_API_KEY:?Set APEX_QMS_API_KEY in .env}
+      ALLOWED_TENANTS: ${SOURCES_ALLOWED_TENANTS:-org-helios-mfg-001}
+      DATASET_ROOT: /data/manufacturing_demo
+      APEX_QMS_FILES_ROOT: /data/manufacturing_demo/apex_qms
+    ports:
+      - "${APEX_QMS_PORT:-8103}:8103"
+    volumes:
+      - ./data/manufacturing_demo/apex_qms:/data/manufacturing_demo/apex_qms:ro
+      - ./data/manufacturing_demo/scenario_manifest.json:/data/manufacturing_demo/scenario_manifest.json:ro
+    command: >
+      sh -c "python -m sources.apex_qms.app.seed && uvicorn sources.apex_qms.app.main:get_app --factory --host 0.0.0.0 --port 8103"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8103/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  apex_mail_api:
+    build:
+      context: .
+      dockerfile: sources/Dockerfile
+    container_name: scc_apex_mail_api
+    restart: unless-stopped
+    depends_on:
+      apex_mail_db:
+        condition: service_healthy
+    environment:
+      APEX_MAIL_DATABASE_URL: postgresql+psycopg://${APEX_MAIL_DB_USER:-apex_mail_app}:${APEX_MAIL_DB_PASSWORD:?Set APEX_MAIL_DB_PASSWORD in .env}@apex_mail_db:5432/${APEX_MAIL_DB_NAME:-apex_mail}
+      APEX_MAIL_API_KEY: ${APEX_MAIL_API_KEY:?Set APEX_MAIL_API_KEY in .env}
+      ALLOWED_TENANTS: ${SOURCES_ALLOWED_TENANTS:-org-helios-mfg-001}
+      DATASET_ROOT: /data/manufacturing_demo
+      APEX_MAIL_FILES_ROOT: /data/manufacturing_demo/apex_mail
+    ports:
+      - "${APEX_MAIL_PORT:-8104}:8104"
+    volumes:
+      - ./data/manufacturing_demo/apex_mail:/data/manufacturing_demo/apex_mail:ro
+      - ./data/manufacturing_demo/scenario_manifest.json:/data/manufacturing_demo/scenario_manifest.json:ro
+    command: >
+      sh -c "python -m sources.apex_mail.app.seed && uvicorn sources.apex_mail.app.main:get_app --factory --host 0.0.0.0 --port 8104"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8104/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  source_systems_lab:
+    build:
+      context: .
+      dockerfile: sources/Dockerfile
+    container_name: scc_source_systems_lab
+    restart: unless-stopped
+    depends_on:
+      apex_erp_api:
+        condition: service_healthy
+      apex_dms_api:
+        condition: service_healthy
+      apex_qms_api:
+        condition: service_healthy
+      apex_mail_api:
+        condition: service_healthy
+    environment:
+      APEX_ERP_URL: http://apex_erp_api:8101
+      APEX_DMS_URL: http://apex_dms_api:8102
+      APEX_QMS_URL: http://apex_qms_api:8103
+      APEX_MAIL_URL: http://apex_mail_api:8104
+      APEX_ERP_API_KEY: ${APEX_ERP_API_KEY:?Set APEX_ERP_API_KEY in .env}
+      APEX_DMS_API_KEY: ${APEX_DMS_API_KEY:?Set APEX_DMS_API_KEY in .env}
+      APEX_QMS_API_KEY: ${APEX_QMS_API_KEY:?Set APEX_QMS_API_KEY in .env}
+      APEX_MAIL_API_KEY: ${APEX_MAIL_API_KEY:?Set APEX_MAIL_API_KEY in .env}
+      DATASET_ROOT: /data/manufacturing_demo
+      LAB_TENANT_ID: ${SOURCES_ALLOWED_TENANTS:-org-helios-mfg-001}
+    ports:
+      - "${SOURCE_LAB_PORT:-8100}:8100"
+    volumes:
+      - ./data/manufacturing_demo/scenario_manifest.json:/data/manufacturing_demo/scenario_manifest.json:ro
+    command: ["uvicorn", "sources.lab.app.main:app", "--host", "0.0.0.0", "--port", "8100"]
+
+  # ── Document Intelligence Infrastructure (Phase 1, Task 6) ─────────────────
+  minio:
+    image: minio/minio:RELEASE.2025-02-28T09-55-16Z
+    container_name: scc_minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    command: server /data --console-address ":9001"
+    volumes:
+      - scc_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: scc_clamav
+    restart: unless-stopped
+    volumes:
+      - scc_clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
 volumes:
   scc_pgdata:
+  apex_erp_pgdata:
+  apex_dms_pgdata:
+  apex_qms_pgdata:
+  apex_mail_pgdata:
+  scc_minio_data:
+  scc_clamav_db:

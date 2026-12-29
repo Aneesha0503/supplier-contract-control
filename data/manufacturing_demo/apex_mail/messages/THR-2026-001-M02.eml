@@ -1,0 +1,52 @@
+Message-ID: <thr-2026-001-m02@apexmail.helios-mfg.example>
+In-Reply-To: <thr-2026-001-m01@apexmail.helios-mfg.example>
+References: <thr-2026-001-m01@apexmail.helios-mfg.example>
+From: Marcus Chen <m.chen@helios-mfg.example>
+To: Henrik Lindholm <h.lindholm@kestrel-foundry.example>
+Subject: Re: Delivery & Invoice Confirmation =?utf-8?b?4oCU?= PO-2026-1001 /
+ INV-2026-1001
+Date: Tue, 03 Feb 2026 12:00:00 +0000
+X-Thread-ID: THR-2026-001
+X-Scenario-ID: SCN-01
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="===SCC_ALT_c205dded1fb73b51==="
+
+--===SCC_ALT_c205dded1fb73b51===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Henrik,
+
+Confirmed=E2=80=94GRN-2026-1001 and QMS inspection INS-2026-1001 (500/500 acc=
+epted) match INV-2026-1001. Scheduled for ACH settlement.
+
+Best,
+Marcus Chen
+
+--===SCC_ALT_c205dded1fb73b51===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Re: Delivery &amp; In=
+voice Confirmation =E2=80=94 PO-2026-1001 / INV-2026-1001</title><style>body{=
+font-family:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;l=
+ine-height:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px=
+ 16px;border-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><bo=
+dy><div class=3D"hdr"><div><strong>Subject:</strong> Re: Delivery &amp; Invoi=
+ce Confirmation =E2=80=94 PO-2026-1001 / INV-2026-1001</div><div><strong>From=
+:</strong> Marcus Chen &lt;m.chen@helios-mfg.example&gt;</div><div><strong>To=
+:</strong> Henrik Lindholm &lt;h.lindholm@kestrel-foundry.example&gt;</div><d=
+iv><strong>Date:</strong> 2026-02-03T12:00:00Z</div><div><strong>Thread ID:</=
+strong> THR-2026-001 | <strong>Scenario:</strong> SCN-01</div></div><div>Hi H=
+enrik,<br/>
+<br/>
+Confirmed=E2=80=94GRN-2026-1001 and QMS inspection INS-2026-1001 (500/500 acc=
+epted) match INV-2026-1001. Scheduled for ACH settlement.<br/>
+<br/>
+Best,<br/>
+Marcus Chen</div></body></html>
+
+--===SCC_ALT_c205dded1fb73b51===--

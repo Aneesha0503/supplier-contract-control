@@ -891,7 +891,46 @@ class Obligation(Base):
             name="fk_obligations_org_verifier",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "proposed_by_id"],
+            ["users.organization_id", "users.id"],
+            name="fk_obligations_org_proposer",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "superseded_by_obligation_id"],
+            ["obligations.organization_id", "obligations.id"],
+            name="fk_obligations_org_superseded_by",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint("estimated_exposure >= 0", name="ck_obligations_exposure_nonneg"),
+        CheckConstraint(
+            "lifecycle_state IN ('DETECTED','EXTRACTED','PENDING_REVIEW','APPROVED','ACTIVE',"
+            "'SUSPENDED','FULFILLED','BREACHED','EXPIRED','SUPERSEDED','REJECTED','WITHDRAWN')",
+            name="ck_obligations_lifecycle_state",
+        ),
+        CheckConstraint(
+            "authority_status IN ('AUTHORITATIVE','PENDING_EXECUTION','PENDING_EFFECTIVE_DATE',"
+            "'PENDING_REVIEW','CONFLICTED','SUPERSEDED','EXPIRED','UNVERIFIED')",
+            name="ck_obligations_authority_status",
+        ),
+        CheckConstraint(
+            "verified_by_id IS NULL OR proposed_by_id IS NULL OR verified_by_id <> proposed_by_id",
+            name="ck_obligations_sod_proposer_verifier",
+        ),
+        Index(
+            "uq_obligations_org_extraction_candidate",
+            "organization_id",
+            "extraction_candidate_id",
+            unique=True,
+            postgresql_where=text("extraction_candidate_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_obligations_org_contract_state",
+            "organization_id",
+            "contract_id",
+            "lifecycle_state",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -919,7 +958,36 @@ class Obligation(Base):
     verified_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     verified_by_name: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Additive Migration 0010 Contract Knowledge & Obligation Lifecycle columns
+    lifecycle_state: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING_REVIEW")
+    authority_status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING_REVIEW")
+    review_status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING_REVIEW")
+    origin_type: Mapped[str] = mapped_column(String(32), nullable=False, default="AI_EXTRACTED")
+    responsible_party: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    beneficiary: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    expected_action: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    expected_quantity: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 4), nullable=True)
+    expected_value: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 4), nullable=True)
+    currency: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    unit_of_measurement: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    start_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    due_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    expiry_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False, default="MEDIUM")
+    is_mandatory: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    source_document_ref: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    extraction_run_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    extraction_candidate_id: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    proposed_by_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    superseded_by_obligation_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    supersedes_obligation_id: Mapped[Optional[UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    provenance_json: Mapped[list[Any]] = mapped_column(JSONVariant, nullable=False, default=list)
+    correction_history_json: Mapped[list[Any]] = mapped_column(JSONVariant, nullable=False, default=list)
+    approval_rationale: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    version_stamp: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     contract: Mapped[Contract] = relationship(
         back_populates="obligations",

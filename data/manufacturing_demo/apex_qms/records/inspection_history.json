@@ -1,0 +1,122 @@
+[
+  {
+    "accepted_qty": "500.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1001",
+    "inspected_qty": "500.0000",
+    "inspection_date": "2026-01-30",
+    "inspection_number": "INS-2026-1001",
+    "po_number": "PO-2026-1001",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-01",
+    "supplier_code": "SUP-1001"
+  },
+  {
+    "accepted_qty": "560.0000",
+    "disposition": "PARTIAL_REJECT",
+    "grn_number": "GRN-2026-1002A",
+    "inspected_qty": "600.0000",
+    "inspection_date": "2026-02-03",
+    "inspection_number": "INS-2026-1002",
+    "po_number": "PO-2026-1002",
+    "rejected_qty": "40.0000",
+    "scenario_id": "SCN-02",
+    "supplier_code": "SUP-1001"
+  },
+  {
+    "accepted_qty": "50.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1003",
+    "inspected_qty": "50.0000",
+    "inspection_date": "2026-02-06",
+    "inspection_number": "INS-2026-1003",
+    "po_number": "PO-2026-1003",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-03",
+    "supplier_code": "SUP-1002"
+  },
+  {
+    "accepted_qty": "2000.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1004",
+    "inspected_qty": "2000.0000",
+    "inspection_date": "2026-02-04",
+    "inspection_number": "INS-2026-1004",
+    "po_number": "PO-2026-1004",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-04",
+    "supplier_code": "SUP-1005"
+  },
+  {
+    "accepted_qty": "850.0000",
+    "disposition": "PARTIAL_REJECT",
+    "grn_number": "GRN-2026-1006",
+    "inspected_qty": "1200.0000",
+    "inspection_date": "2026-02-13",
+    "inspection_number": "INS-2026-1006",
+    "po_number": "PO-2026-1006",
+    "rejected_qty": "350.0000",
+    "scenario_id": "SCN-06",
+    "supplier_code": "SUP-1003"
+  },
+  {
+    "accepted_qty": "200.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1007",
+    "inspected_qty": "200.0000",
+    "inspection_date": "2026-02-28",
+    "inspection_number": "INS-2026-1007",
+    "po_number": "PO-2026-1007",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-07",
+    "supplier_code": "SUP-1004"
+  },
+  {
+    "accepted_qty": "40.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1008",
+    "inspected_qty": "40.0000",
+    "inspection_date": "2026-03-21",
+    "inspection_number": "INS-2026-1008",
+    "po_number": "PO-2026-1008",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-08",
+    "supplier_code": "SUP-1002"
+  },
+  {
+    "accepted_qty": "300.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1009",
+    "inspected_qty": "300.0000",
+    "inspection_date": "2026-03-23",
+    "inspection_number": "INS-2026-1009",
+    "po_number": "PO-2026-1009",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-09",
+    "supplier_code": "SUP-1005"
+  },
+  {
+    "accepted_qty": "140.0000",
+    "disposition": "PASSED",
+    "grn_number": "GRN-2026-1010",
+    "inspected_qty": "140.0000",
+    "inspection_date": "2026-03-18",
+    "inspection_number": "INS-2026-1010",
+    "po_number": "PO-2026-1010",
+    "rejected_qty": "0.0000",
+    "scenario_id": "SCN-10",
+    "supplier_code": "SUP-1004"
+  },
+  {
+    "accepted_qty": "340.0000",
+    "disposition": "PARTIAL_REJECT",
+    "grn_number": "GRN-2026-1011",
+    "inspected_qty": "360.0000",
+    "inspection_date": "2026-03-04",
+    "inspection_number": "INS-2026-1011",
+    "po_number": "PO-2026-1011",
+    "rejected_qty": "20.0000",
+    "scenario_id": "SCN-11",
+    "supplier_code": "SUP-1001"
+  }
+]

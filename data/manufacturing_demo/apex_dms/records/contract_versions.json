@@ -1,0 +1,230 @@
+[
+  {
+    "commercial_schedule": [
+      {
+        "description": "CNC Hydraulic Valve Manifold",
+        "sku_code": "SKU-HV-4420",
+        "unit_price": "412.00",
+        "uom": "EA"
+      },
+      {
+        "description": "Precision Bearing Housing",
+        "sku_code": "SKU-BR-1180",
+        "unit_price": "185.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1001",
+    "created_at": "2025-11-26T09:00:00Z",
+    "effective_from": "2025-07-01",
+    "effective_to": "2027-06-30",
+    "executed_document_id": "DMS-CTR-2025-1001",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1001"
+    },
+    "scenario_id": "SCN-01",
+    "sequence_number": 1,
+    "source_record_id": "d42cb25a-c72d-48af-b8fd-cd5b0f86eefc",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1001",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2025-11-26T09:00:00Z",
+    "version_id": "VER-1001-01",
+    "version_label": "v1.0",
+    "version_status": "EFFECTIVE"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "7075-T6 Aerospace Aluminum Billet",
+        "sku_code": "SKU-AL-7075",
+        "unit_price": "3840.00",
+        "uom": "MT"
+      },
+      {
+        "description": "316L Cold-Rolled Stainless Coil",
+        "sku_code": "SKU-SS-316L",
+        "unit_price": "2950.00",
+        "uom": "MT"
+      }
+    ],
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2025-11-28T09:00:00Z",
+    "effective_from": "2025-09-01",
+    "effective_to": "2026-03-01",
+    "executed_document_id": "DMS-CTR-2025-1002",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1002"
+    },
+    "scenario_id": "SCN-03",
+    "sequence_number": 1,
+    "source_record_id": "53d2d3c1-8d29-4e42-9990-091852aff6d0",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-01T09:00:00Z",
+    "version_id": "VER-1002-01",
+    "version_label": "v1.0",
+    "version_status": "SUPERSEDED"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "7075-T6 Aerospace Aluminum Billet",
+        "sku_code": "SKU-AL-7075",
+        "unit_price": "3840.00",
+        "uom": "MT"
+      },
+      {
+        "description": "316L Cold-Rolled Stainless Coil",
+        "sku_code": "SKU-SS-316L",
+        "unit_price": "2810.00",
+        "uom": "MT"
+      }
+    ],
+    "contract_number": "CTR-2025-1002",
+    "created_at": "2026-03-01T09:00:00Z",
+    "effective_from": "2026-03-01",
+    "effective_to": "2027-08-31",
+    "executed_document_id": "DMS-AMD-2026-001",
+    "record_version": "2.0",
+    "related_refs": {
+      "amendment_number": "AMD-2026-001",
+      "contract_number": "CTR-2025-1002"
+    },
+    "scenario_id": "SCN-08",
+    "sequence_number": 2,
+    "source_record_id": "bcefc3eb-7ff5-459f-b93a-85d27bff5843",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1002",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-01T09:00:00Z",
+    "version_id": "VER-1002-02",
+    "version_label": "v2.0",
+    "version_status": "EFFECTIVE"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "Plasma Thermal Barrier Coating Kit",
+        "sku_code": "SKU-CT-900",
+        "unit_price": "74.50",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1003",
+    "created_at": "2025-11-30T09:00:00Z",
+    "effective_from": "2025-06-01",
+    "effective_to": "2027-05-31",
+    "executed_document_id": "DMS-CTR-2025-1003",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1003"
+    },
+    "scenario_id": "SCN-06",
+    "sequence_number": 1,
+    "source_record_id": "7869ece5-434f-47a0-8ced-60b3f2e2921e",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1003",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2025-11-30T09:00:00Z",
+    "version_id": "VER-1003-01",
+    "version_label": "v1.0",
+    "version_status": "EFFECTIVE"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "High-Torque Servo Actuator Module",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "590.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2023-1004",
+    "created_at": "2025-10-17T09:00:00Z",
+    "effective_from": "2023-01-01",
+    "effective_to": "2025-12-31",
+    "executed_document_id": "DMS-CTR-2023-1004",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2023-1004"
+    },
+    "scenario_id": "SCN-07",
+    "sequence_number": 1,
+    "source_record_id": "7982d17e-e46f-430f-aacb-6c41bb1215d5",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2025-12-31T09:00:00Z",
+    "version_id": "VER-1004-01",
+    "version_label": "v1.0",
+    "version_status": "EXPIRED"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "High-Torque Servo Actuator Module",
+        "sku_code": "SKU-ACT-520",
+        "unit_price": "620.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2026-1004R",
+    "created_at": "2026-03-01T09:00:00Z",
+    "effective_from": "2026-03-01",
+    "effective_to": "2028-02-29",
+    "executed_document_id": "DMS-CTR-2026-1004R",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2026-1004R"
+    },
+    "scenario_id": "SCN-10",
+    "sequence_number": 1,
+    "source_record_id": "83d7f6dc-2a54-45b6-b009-edf0287fd2e5",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1004",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2026-03-01T09:00:00Z",
+    "version_id": "VER-1004R-01",
+    "version_label": "v1.0",
+    "version_status": "EFFECTIVE"
+  },
+  {
+    "commercial_schedule": [
+      {
+        "description": "Titanium Torque Bolt Kit — Grade 5",
+        "sku_code": "SKU-FST-880",
+        "unit_price": "48.00",
+        "uom": "EA"
+      },
+      {
+        "description": "Forged Drive Shaft Blank",
+        "sku_code": "SKU-SHF-310",
+        "unit_price": "260.00",
+        "uom": "EA"
+      }
+    ],
+    "contract_number": "CTR-2025-1005",
+    "created_at": "2025-12-02T09:00:00Z",
+    "effective_from": "2025-08-01",
+    "effective_to": "2027-07-31",
+    "executed_document_id": "DMS-CTR-2025-1005",
+    "record_version": "1.0",
+    "related_refs": {
+      "contract_number": "CTR-2025-1005"
+    },
+    "scenario_id": "SCN-04",
+    "sequence_number": 1,
+    "source_record_id": "4d527d26-a249-4325-b3d2-33ce6dfbe109",
+    "source_system_code": "APEX_DMS",
+    "supplier_code": "SUP-1005",
+    "tenant_id": "org-helios-mfg-001",
+    "updated_at": "2025-12-02T09:00:00Z",
+    "version_id": "VER-1005-01",
+    "version_label": "v1.0",
+    "version_status": "EFFECTIVE"
+  }
+]

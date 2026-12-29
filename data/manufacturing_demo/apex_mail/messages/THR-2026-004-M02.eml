@@ -1,0 +1,51 @@
+Message-ID: <thr-2026-004-m02@apexmail.helios-mfg.example>
+In-Reply-To: <thr-2026-004-m01@apexmail.helios-mfg.example>
+References: <thr-2026-004-m01@apexmail.helios-mfg.example>
+From: Priya Nair <p.nair@meridian-fasteners.example>
+To: Marcus Chen <m.chen@helios-mfg.example>
+Subject: Re: Duplicate Invoice Alert =?utf-8?b?4oCU?= INV-2026-1004B vs Paid
+ INV-2026-1004A
+Date: Sun, 22 Feb 2026 12:00:00 +0000
+X-Thread-ID: THR-2026-004
+X-Scenario-ID: SCN-04
+X-Source-System: APEX_MAIL
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="===SCC_ALT_4f2da4f79c936a31==="
+
+--===SCC_ALT_4f2da4f79c936a31===
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Marcus,
+
+Apologies=E2=80=94our billing batch re-exported PO-2026-1004 after an ERP pat=
+ch. Confirming INV-2026-1004B should be cancelled.
+
+Best,
+Priya Nair
+
+--===SCC_ALT_4f2da4f79c936a31===
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"/><title>Re: Duplicate Invoice=
+ Alert =E2=80=94 INV-2026-1004B vs Paid INV-2026-1004A</title><style>body{fon=
+t-family:Arial,sans-serif;color:#1e293b;max-width:760px;margin:24px auto;line=
+-height:1.5;}.hdr{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16=
+px;border-radius:6px;margin-bottom:16px;font-size:13px;}</style></head><body>=
+<div class=3D"hdr"><div><strong>Subject:</strong> Re: Duplicate Invoice Alert=
+ =E2=80=94 INV-2026-1004B vs Paid INV-2026-1004A</div><div><strong>From:</str=
+ong> Priya Nair &lt;p.nair@meridian-fasteners.example&gt;</div><div><strong>T=
+o:</strong> Marcus Chen &lt;m.chen@helios-mfg.example&gt;</div><div><strong>D=
+ate:</strong> 2026-02-22T12:00:00Z</div><div><strong>Thread ID:</strong> THR-=
+2026-004 | <strong>Scenario:</strong> SCN-04</div></div><div>Hi Marcus,<br/>
+<br/>
+Apologies=E2=80=94our billing batch re-exported PO-2026-1004 after an ERP pat=
+ch. Confirming INV-2026-1004B should be cancelled.<br/>
+<br/>
+Best,<br/>
+Priya Nair</div></body></html>
+
+--===SCC_ALT_4f2da4f79c936a31===--

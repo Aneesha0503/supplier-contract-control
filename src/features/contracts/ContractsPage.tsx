@@ -52,6 +52,7 @@ import { canUseManualMasterFallback } from '@/domain/permissions'
 import { computeContractDirectorySummary } from '@/domain/assuranceMetrics'
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from '@/domain/formatters'
 import { CreateContractDialog } from './components/CreateContractDialog'
+import { ContractKnowledgeWorkspace } from './components/ContractKnowledgeWorkspace'
 import type { Contract, ContractStatus, ContractType } from '@/types/contract'
 import type {
   MappingLifecycleAction,
@@ -61,6 +62,7 @@ import type {
 
 type ContractIntelTab =
   | 'registry'
+  | 'knowledge'
   | 'discovered'
   | 'exceptions'
   | 'master-mappings'
@@ -69,6 +71,7 @@ type ContractIntelTab =
 
 const VALID_TABS: ContractIntelTab[] = [
   'registry',
+  'knowledge',
   'discovered',
   'exceptions',
   'master-mappings',
@@ -507,6 +510,7 @@ export function ContractsPage() {
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ContractIntelTab)}>
         <TabsList>
           <TabsTrigger value="registry">Contract Registry ({summary.count})</TabsTrigger>
+          <TabsTrigger value="knowledge">Contract Knowledge & Obligations</TabsTrigger>
           <TabsTrigger value="discovered">Discovered Contracts (Planned)</TabsTrigger>
           <TabsTrigger value="master-mappings">
             External Master Mappings ({data?.contractMappings.length ?? 0})
@@ -583,6 +587,10 @@ export function ContractsPage() {
               }
             />
           )}
+        </TabsContent>
+
+        <TabsContent value="knowledge">
+          <ContractKnowledgeWorkspace />
         </TabsContent>
 
         <TabsContent value="discovered">

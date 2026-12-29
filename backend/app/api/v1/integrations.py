@@ -75,11 +75,37 @@ from app.modules.integrations.worker import (
     retry_single_event,
     run_fixture_sync,
 )
+from app.modules.integrations.connection_service import (
+    create_connection,
+    deactivate_connection,
+    get_connection_detail,
+    list_connections,
+    list_connector_catalog,
+    test_draft_connection,
+    test_saved_connection,
+    update_connection,
+)
+from app.modules.integrations.schemas import (
+    SourceConnectionCreateRequest,
+    SourceConnectionDraftTestRequest,
+    SourceConnectionUpdateRequest,
+)
 
 router = APIRouter(prefix="/integrations", tags=["Enterprise Integrations Runtime"])
 
 
 # ── Serializers ───────────────────────────────────────────────────────────────
+
+
+def _sanitize_source_metadata(meta: dict | None) -> dict:
+    """Strip any server-side encrypted credential envelopes before serialization."""
+    if not isinstance(meta, dict):
+        return {}
+    clean = dict(meta)
+    if isinstance(clean.get("_connection"), dict):
+        conn_clean = {k: v for k, v in clean["_connection"].items() if not k.startswith("_")}
+        clean["_connection"] = conn_clean
+    return clean
 
 
 def _ser_source(s: SourceSystem) -> dict:
@@ -97,7 +123,7 @@ def _ser_source(s: SourceSystem) -> dict:
         "syncSchedule": s.sync_schedule,
         "lastSyncAt": s.last_sync_at.isoformat() if s.last_sync_at else None,
         "lastErrorCode": s.last_error_code,
-        "configMetadata": s.config_metadata,
+        "configMetadata": _sanitize_source_metadata(s.config_metadata),
         "createdAt": s.created_at.isoformat(),
         "updatedAt": s.updated_at.isoformat(),
     }
@@ -690,3 +716,147 @@ def api_dispute_correlation_link(
         actor=current_user,
     )
     return make_response(_ser_corr_link(link))
+
+
+# ── Customer-Facing Connection Management (Phase 1, Task 3 — Connection Only) ─
+
+
+@router.get("/connections/catalog")
+def api_list_connector_catalog(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return make_response(
+        list_connector_catalog(db, organization_id=current_user.organization_id)
+    )
+
+
+@router.get("/connections")
+def api_list_connections(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return make_response(
+        list_connections(db, organization_id=current_user.organization_id)
+    )
+
+
+@router.post("/connections", status_code=201)
+def api_create_connection(
+    payload: SourceConnectionCreateRequest,
+    current_user: CurrentUser = Depends(require_permission("integrations:configure")),
+    db: Session = Depends(get_db),
+):
+    conn = create_connection(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        source_system_code=payload.source_system_code,
+        connection_name=payload.connection_name,
+        description=payload.description,
+        api_base_url=payload.api_base_url,
+        api_key=payload.api_key,
+        external_tenant_ref=payload.external_tenant_ref,
+    )
+    return make_response(conn)
+
+
+@router.post("/connections/test-draft")
+def api_test_draft_connection(
+    payload: SourceConnectionDraftTestRequest,
+    current_user: CurrentUser = Depends(require_permission("integrations:configure")),
+    db: Session = Depends(get_db),
+):
+    result = test_draft_connection(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        source_system_code=payload.source_system_code,
+        api_base_url=payload.api_base_url,
+        api_key=payload.api_key,
+        external_tenant_ref=payload.external_tenant_ref,
+    )
+    return make_response(result)
+
+
+@router.get("/connections/{connection_id}")
+def api_get_connection(
+    connection_id: UUID,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return make_response(
+        get_connection_detail(
+            db,
+            organization_id=current_user.organization_id,
+            connection_id=connection_id,
+        )
+    )
+
+
+@router.patch("/connections/{connection_id}")
+def api_update_connection(
+    connection_id: UUID,
+    payload: SourceConnectionUpdateRequest,
+    current_user: CurrentUser = Depends(require_permission("integrations:configure")),
+    db: Session = Depends(get_db),
+):
+    conn = update_connection(
+        db,
+        organization_id=current_user.organization_id,
+        connection_id=connection_id,
+        actor=current_user,
+        connection_name=payload.connection_name,
+        description=payload.description,
+        api_base_url=payload.api_base_url,
+        api_key=payload.api_key,
+        external_tenant_ref=payload.external_tenant_ref,
+    )
+    return make_response(conn)
+
+
+@router.post("/connections/{connection_id}/deactivate")
+def api_deactivate_connection(
+    connection_id: UUID,
+    current_user: CurrentUser = Depends(require_permission("integrations:configure")),
+    db: Session = Depends(get_db),
+):
+    conn = deactivate_connection(
+        db,
+        organization_id=current_user.organization_id,
+        connection_id=connection_id,
+        actor=current_user,
+    )
+    return make_response(conn)
+
+
+@router.post("/connections/{connection_id}/test")
+def api_test_connection(
+    connection_id: UUID,
+    current_user: CurrentUser = Depends(require_permission("integrations:configure")),
+    db: Session = Depends(get_db),
+):
+    result = test_saved_connection(
+        db,
+        organization_id=current_user.organization_id,
+        connection_id=connection_id,
+        actor=current_user,
+    )
+    return make_response(result)
+
+
+@router.get("/normalization/readiness")
+def api_normalization_readiness(
+    current_user: CurrentUser = Depends(get_current_user),
+):
+    from app.modules.normalization.registry import build_default_normalization_registry
+
+    registry = build_default_normalization_registry()
+    entities = registry.supported_entities()
+    return make_response(
+        {
+            "live_ingestion_enabled": False,
+            "normalizer_count": len(entities),
+            "entities": entities,
+        }
+    )

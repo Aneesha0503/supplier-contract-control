@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app.models  # noqa: F401 - ensure all 40 ORM models register on Base.metadata
 from app.core.database import Base, clear_rls_context, create_db_engine, get_db
+from app.core.db_privileges import APP_RUNTIME_ROLE, validate_all_tables_classified
 from app.main import create_app
 from app.seed import DEV_SEED_PASSWORD, seed_database
 
@@ -43,13 +44,16 @@ def _metadata_truncate_sql() -> str:
 
 
 def sync_test_runtime_privileges(admin_eng) -> None:
-    """Grant standard runtime CRUD to `scc_app` without loosening 0008 `contract_versions` locks."""
+    """Apply centralized least-privilege policy from `app.core.db_privileges` on test DBs.
+
+    Consumes the single source of truth (`TABLE_PRIVILEGE_POLICY`) and fails closed
+    if any application table is unclassified. Never grants DELETE on governed tables
+    or UPDATE/DELETE on immutable/append-only tables.
+    """
     _assert_dedicated_test_database(str(admin_eng.url))
     with admin_eng.begin() as conn:
-        rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        conn.execute(text("GRANT USAGE ON SCHEMA public TO scc_app"))
-        conn.execute(text("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO scc_app"))
-        conn.execute(text("GRANT SELECT ON public.alembic_version TO scc_app"))
+        conn.execute(text(f"GRANT USAGE ON SCHEMA public TO {APP_RUNTIME_ROLE}"))
+        conn.execute(text(f"GRANT SELECT ON public.alembic_version TO {APP_RUNTIME_ROLE}"))
 
         table_rows = conn.execute(
             text(
@@ -57,14 +61,15 @@ def sync_test_runtime_privileges(admin_eng) -> None:
                 "WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
             )
         ).fetchall()
-        for (tbl,) in table_rows:
-            if tbl == "contract_versions" and rev == "0008_cv_lifecycle_hardening":
-                conn.execute(
-                    text("REVOKE UPDATE, DELETE, TRUNCATE ON public.contract_versions FROM PUBLIC, scc_app")
-                )
-                conn.execute(text("GRANT SELECT, INSERT ON public.contract_versions TO scc_app"))
-            else:
-                conn.execute(text(f'GRANT SELECT, INSERT, UPDATE, DELETE ON public."{tbl}" TO scc_app'))
+        specs = validate_all_tables_classified({row[0] for row in table_rows})
+        for spec in specs:
+            priv_sql = ", ".join(spec.granted_privileges)
+            conn.execute(
+                text(f'REVOKE ALL ON public."{spec.table_name}" FROM PUBLIC, {APP_RUNTIME_ROLE}')
+            )
+            conn.execute(
+                text(f'GRANT {priv_sql} ON public."{spec.table_name}" TO {APP_RUNTIME_ROLE}')
+            )
 
 
 def run_alembic_as_admin(*args: str, sync_privileges: bool = True) -> subprocess.CompletedProcess[str]:
