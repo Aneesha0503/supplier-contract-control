@@ -38,6 +38,7 @@ from app.modules.contracts.knowledge.schemas import (
     AuthorityStatus,
     ContractAmendmentRecord,
     ContractVersionRecord,
+    ExecutionStatus,
 )
 
 
@@ -298,6 +299,35 @@ def resolve_temporal_contract_authority(
     amd_by_id = {a.amendment_id: a for a in amendments}
     auth_ver_rec = version_by_id.get(res.authoritative_version_id) if res.authoritative_version_id else None
     auth_ver_uuid = UUID(res.authoritative_version_id) if res.authoritative_version_id else None
+    effective_overall_status = res.overall_authority_status.value
+
+    # Historical reproducibility: if the latest version is PENDING_EFFECTIVE_DATE on
+    # `transaction_date`, a prior executed version that was later superseded may have been
+    # the enforceable version on `transaction_date`. Select it deterministically when its
+    # effective window covers `transaction_date` and its superseding version starts later.
+    if auth_ver_rec is None and versions:
+        historical_candidates = [
+            v
+            for v in sorted(versions, key=lambda x: (x.effective_date, x.sequence_number))
+            if v.execution_status in (ExecutionStatus.EXECUTED, ExecutionStatus.SUPERSEDED)
+            and v.effective_date <= transaction_date
+            and (v.expiry_date is None or transaction_date <= v.expiry_date)
+        ]
+        valid_historical: list[ContractVersionRecord] = []
+        for cand in historical_candidates:
+            sup_by = version_by_id.get(cand.superseded_by_version_id) if cand.superseded_by_version_id else None
+            if sup_by is None or sup_by.effective_date > transaction_date:
+                valid_historical.append(cand)
+        if valid_historical:
+            auth_ver_rec = valid_historical[-1]
+            auth_ver_uuid = UUID(auth_ver_rec.version_id)
+            if effective_overall_status in ("PENDING_EFFECTIVE_DATE", "SUPERSEDED", "PENDING_REVIEW"):
+                effective_overall_status = "AUTHORITATIVE"
+            res.reasoning.append(
+                f"Historical executed version selected: {auth_ver_rec.version_number} "
+                f"(seq={auth_ver_rec.sequence_number}, effective={auth_ver_rec.effective_date.isoformat()}) "
+                f"was enforceable on {transaction_date.isoformat()} prior to subsequent supersession."
+            )
 
     evidence_refs: list[EvidenceRef] = []
     if auth_ver_rec is not None:
@@ -424,7 +454,7 @@ def resolve_temporal_contract_authority(
         contract_number=contract.contract_number,
         transaction_date=transaction_date,
         transaction_date_source=transaction_date_source,
-        overall_authority_status=res.overall_authority_status.value,
+        overall_authority_status=effective_overall_status,
         authoritative_version_id=auth_ver_uuid,
         authoritative_version_number=auth_ver_rec.version_number if auth_ver_rec else None,
         authority_source="CONTRACT_KNOWLEDGE_TEMPORAL",

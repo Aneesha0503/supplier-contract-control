@@ -50,3 +50,21 @@
 1. Validate temporal contract authority precedence (`PO.order_date -> Invoice.invoice_date`), non-binding draft visibility, and `CONFLICTED` amendment handling against Schema v4 & `C01`/`X05`/`X06`.
 2. Validate idempotent, savepoint-atomic `escalate_check_to_case()` behavior and `0011` zero-migration compliance.
 3. Approve **Task 16C** (No-Migration Canonical Upsert Adapter & Controlled Synthetic C01 E2E Demo) or issue revised next task instructions.
+
+---
+
+## Review Cycle 2 — Task 16C Implementation Submission (Canonical Upsert Adapter & Controlled C01 E2E Demo)
+
+- **Date Submitted:** 2026-12-29
+- **Review Status:** `PENDING_CHATGPT_REVIEW`
+- **Starting Commit:** `491a5f21139e6494a76b2613a20d972d3dc7b7f2`
+- **Artefacts Submitted for Review:**
+  1. `docs/architecture/task_16c/SCC_TASK_16C_IMPLEMENTATION_REPORT.md`
+  2. `backend/app/modules/integrations/c01_canonical_upsert.py`
+  3. `backend/app/modules/assurance/temporal_authority.py` (historical superseded version window lookup)
+  4. `backend/tests/test_c01_canonical_upsert_e2e_16c.py` (**2 / 2 passed** on disposable `0011` PostgreSQL DB under `scc_app` against real `ApexDMS` & `ApexERP` FastAPI apps; Backend Regression **15 / 15 passed**; Frontend Vitest **59 / 59 passed** + Vite build clean)
+
+### Review Gate Requests
+1. Validate source-to-canonical mapping, fail-closed tenant mapping, secret redaction, atomic rollback/checkpoint guarantees, and `0008` `SECURITY DEFINER` version supersession compliance.
+2. Validate end-to-end `SCN-03` (`+$9,600.0000` overcharge), `SCN-08` (`COMPLIANT` via executed `AMD-2026-001`), and `SCN-07` (unsigned draft non-binding) evidence and restart recovery.
+3. Confirm readiness to proceed to **Task 17 (Controlled Application of Migration `0012_ingestion_orchestration` to Dev DB)** pending Product Owner `PO-01` approval.

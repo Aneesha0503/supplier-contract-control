@@ -1,37 +1,39 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-29  
-**Workflow State:** `AWAITING_TASK_16B_REVIEW_AND_TASK_16C_APPROVAL` *(Stopped after Task 16B; no Task 16C or migration work started)*
+**Workflow State:** `AWAITING_TASK_16C_REVIEW_AND_TASK_17_APPROVAL` *(Stopped cleanly after Task 16C; zero migration or Task 17 work started)*
 
 ---
 
-## 1. Just Completed — Task 16B (No-Migration C01 Temporal Contract Price & Case Escalation Bridge)
+## 1. Just Completed — Task 16C (Canonical Upsert Adapter & Controlled C01 End-to-End Demonstration)
 
-- **Status:** **IMPLEMENTED & VERIFIED (PASS)** on disposable PostgreSQL at `0011_scc_app_privilege_parity` (zero migrations).
-- **Blockers Closed:** `GAP-05` (temporal contract version & executed amendment price resolution in Goods Assurance) and `GAP-04B` (idempotent, transactionally safe `assurance_checks` → `assurance_cases` + `evidence_items` + `correlation_links` + `audit_logs` escalation).
-- **Implementation Report:** `docs/architecture/task_16b/SCC_TASK_16B_IMPLEMENTATION_REPORT.md`
-- **Proof Suite:** `backend/tests/test_c01_temporal_price_and_case_escalation_16b.py` (**2 / 2 passed** on disposable `0011` DB under `scc_app`; Services Assurance **9/9**, Contract Knowledge **11/11**, Goods Assurance **5/6** with pre-existing `0011` one-way downgrade note, Frontend Vitest **59/59** + Vite build clean).
-
----
-
-## 2. Recommended Next Implementation Task (Pending Review & Approval)
-
-### Task 16C — No-Migration Canonical Upsert Adapter (ApexDMS + ApexERP → `0011` Tables) & Controlled C01 E2E Demo
-
-- **Status:** `PROPOSED — AWAITING CHATGPT REVIEW & PRODUCT OWNER APPROVAL`
-- **Schema Migration Required:** **NO** (`supplier_contract_control` remains at `0011_scc_app_privilege_parity`)
-- **Target Vertical Slice:** `C01` — Steps 1–10 complete controlled synthetic end-to-end flow on `0011`
-- **Aligned Capabilities:** Capabilities 1, 2, 3, 4
-- **Aligned v4 Domains:** `integration`, `mapping`, `contract`, `procurement`, `finance`, `assurance`
-- **Resolves Blocker:** `GAP-04A` (single-worker controlled synthetic C01 ingestion into existing `0011` tables)
+- **Status:** **IMPLEMENTED & VERIFIED (PASS)** on disposable PostgreSQL strictly at `0011_scc_app_privilege_parity` (zero migrations).
+- **Blocker Closed:** `GAP-04A` (real ApexDMS + ApexERP HTTP API retrieval → idempotent canonical upsert into existing `0011` PostgreSQL tables under `scc_app` + RLS).
+- **Implementation Report:** `docs/architecture/task_16c/SCC_TASK_16C_IMPLEMENTATION_REPORT.md`
+- **Key Deliverables:**
+  - `backend/app/modules/integrations/c01_canonical_upsert.py`
+  - `backend/app/modules/assurance/temporal_authority.py` (historical superseded version window lookup)
+  - `backend/tests/test_c01_canonical_upsert_e2e_16c.py` (**2 / 2 passed** on disposable `0011` DB under `scc_app` against real `ApexDMS` & `ApexERP` FastAPI apps; Backend Regression **15 / 15 passed**; Frontend Vitest **59 / 59 passed** + Vite production build clean).
 
 ---
 
-## 3. Queued Follow-On Tasks (After Task 16C Review)
+## 2. Recommended Next Implementation Task (Pending ChatGPT Review & Product Owner Approval)
+
+### Task 17 — Controlled Application of Migration `0012_ingestion_orchestration` to Dev DB
+
+- **Status:** `PROPOSED — AWAITING CHATGPT REVIEW & PRODUCT OWNER MIGRATION APPROVAL (PO-01)`
+- **Schema Migration Required:** **YES** (`0012_ingestion_orchestration` on `supplier_contract_control` only, with verified `pg_dump` backup)
+- **Aligned Capabilities:** Capability 1 (Data Ingestion)
+- **Aligned v4 Domains:** `integration`
+- **Resolves Blocker:** `GAP-01` (enables multi-worker lease-based ingestion queue, durable retry/dead-letter, and `/api/v1/integrations/ingestion/*` on dev DB)
+
+---
+
+## 3. Queued Follow-On Tasks (Migration-Gated Roadmap)
 
 | Order | Task | Schema Migration? | Target Gap | v4 Domains | Est. Effort |
 |---:|---|:---:|---|---|---:|
-| 3 | **Task 17:** Controlled Application of Migration `0012_ingestion_orchestration` to Dev DB | **YES (`0012`)** | `GAP-01` | `integration` | 0.5 day |
-| 4 | **Task 18:** Migration `0013` — Cross-Source Correlation PostgreSQL Persistence | **YES (`0013`)** | `GAP-02` | `mapping`, `evidence` | 2–3 days |
-| 5 | **Task 19:** Migration `0014` — Unified Assurance Evaluation Persistence (`evaluation_targets`, `findings`, `case_findings`) | **YES (`0014`)** | `GAP-03` | `assurance` | 3 days |
-| 6 | **Task 20:** Migration `0015` — Continuous Monitoring & Outbound Supplier Communication MVP | **YES (`0015`)** | `GAP-06`, `GAP-07` | `monitoring`, `communication` | 4–5 days |
+| 1 | **Task 17:** Controlled Application of Migration `0012_ingestion_orchestration` to Dev DB | **YES (`0012`)** | `GAP-01` | `integration` | 0.5 day |
+| 2 | **Task 18:** Migration `0013` — Cross-Source Correlation PostgreSQL Persistence | **YES (`0013`)** | `GAP-02` | `mapping`, `evidence` | 2–3 days |
+| 3 | **Task 19:** Migration `0014` — Unified Assurance Evaluation Persistence (`evaluation_targets`, `findings`, `case_findings`) | **YES (`0014`)** | `GAP-03` | `assurance` | 3 days |
+| 4 | **Task 20:** Migration `0015` — Continuous Monitoring & Outbound Supplier Communication MVP | **YES (`0015`)** | `GAP-06`, `GAP-07` | `monitoring`, `communication` | 4–5 days |
