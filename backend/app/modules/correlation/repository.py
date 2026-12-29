@@ -139,6 +139,14 @@ class CorrelationReviewService:
         action_name: str,
     ) -> CorrelationRecord:
         self._require_perm(actor, "case:verify_evidence")
+        if hasattr(self.repo, "transition_relationship"):
+            return self.repo.transition_relationship(
+                actor=actor,
+                correlation_id=correlation_id,
+                target_state=target_state,
+                reason=reason,
+                action_name=action_name,
+            )
         tenant_id = str(actor.organization_id)
         rec = self.repo.get(tenant_id=tenant_id, correlation_id=correlation_id)
         if rec is None:

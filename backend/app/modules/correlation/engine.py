@@ -77,14 +77,93 @@ class CrossSourceCorrelationEngine:
             idem_key = compute_correlation_idempotency_key(
                 tenant_id=tenant_id,
                 relationship_type=cand.relationship_type,
+                source_entity_type=cand.source_entity_type,
                 source_canonical_id=cand.source_canonical_id,
                 source_version_fingerprint=cand.source_version_fingerprint,
+                target_entity_type=cand.target_entity_type,
                 target_canonical_id=cand.target_canonical_id,
                 target_version_fingerprint=cand.target_version_fingerprint,
                 rule_id=cand.rule_id,
                 rule_version=cand.rule_version,
             )
             now = _now_utc()
+
+            # Concurrency-safe PostgreSQL atomic upsert path when backed by PostgresCorrelationRepository
+            if hasattr(self.repo, "upsert_correlation"):
+                prov = CorrelationProvenance(
+                    tenant_id=tenant_id,
+                    rule_id=cand.rule_id,
+                    rule_version=cand.rule_version,
+                    source_system=cand.source_system,
+                    source_entity_type=cand.source_entity_type,
+                    source_canonical_id=cand.source_canonical_id,
+                    source_record_id=cand.source_record_id,
+                    source_version_fingerprint=cand.source_version_fingerprint,
+                    target_system=cand.target_system,
+                    target_entity_type=cand.target_entity_type,
+                    target_canonical_id=cand.target_canonical_id,
+                    target_record_id=cand.target_record_id,
+                    target_version_fingerprint=cand.target_version_fingerprint,
+                    idempotency_key=idem_key,
+                    created_at_utc=now,
+                )
+                init_hist = CorrelationHistoryEntry(
+                    history_id=str(uuid4()),
+                    correlation_id=corr_id,
+                    tenant_id=tenant_id,
+                    previous_state=None,
+                    new_state=validation.recommended_state,
+                    actor_id=actor_id,
+                    actor_name=actor_name,
+                    actor_role=actor_role,
+                    reason=cand.human_review_reason or cand.ambiguity_reason or score.explanation,
+                    decided_at_utc=now,
+                    audit_reference="",
+                )
+                candidate_rec = CorrelationRecord(
+                    correlation_id=corr_id,
+                    tenant_id=tenant_id,
+                    relationship_type=cand.relationship_type,
+                    state=validation.recommended_state,
+                    source_entity_type=cand.source_entity_type,
+                    source_canonical_id=cand.source_canonical_id,
+                    source_record_id=cand.source_record_id,
+                    source_system=cand.source_system,
+                    target_entity_type=cand.target_entity_type,
+                    target_canonical_id=cand.target_canonical_id,
+                    target_record_id=cand.target_record_id,
+                    target_system=cand.target_system,
+                    rule_id=cand.rule_id,
+                    rule_version=cand.rule_version,
+                    score=score,
+                    matching_evidence=cand.matching_evidence,
+                    conflicting_evidence=cand.conflicting_evidence,
+                    validation=validation,
+                    provenance=prov,
+                    # Auto-verified deterministic Tier-1 matches have no human proposer;
+                    # human-review proposals record proposed_by_actor_id for SoD enforcement.
+                    proposed_by_actor_id=(
+                        None if validation.recommended_state.value == "VERIFIED" else actor_id
+                    ),
+                    resolution_reason=cand.human_review_reason or cand.ambiguity_reason,
+                    change_status="NEW",
+                    history=[init_hist],
+                )
+                persisted = self.repo.upsert_correlation(
+                    record=candidate_rec,
+                    actor_id=actor_id,
+                    actor_name=actor_name,
+                    actor_role=actor_role,
+                )
+                if persisted.change_status == "UNCHANGED_DUPLICATE":
+                    duplicate_count += 1
+                elif persisted.change_status == "VERSION_UPDATED":
+                    version_updated_count += 1
+                else:
+                    created_count += 1
+                state_counts[persisted.state.value] = state_counts.get(persisted.state.value, 0) + 1
+                results.append(persisted)
+                continue
 
             existing = self.repo.get(tenant_id=tenant_id, correlation_id=corr_id)
             if existing is not None:

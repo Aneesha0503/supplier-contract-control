@@ -211,7 +211,7 @@ def test_01_migration_0012_parity_privileges_downgrade_reupgrade():
         assert heads.returncode == 0
         head_lines = [ln.strip() for ln in heads.stdout.splitlines() if ln.strip()]
         assert len(head_lines) == 1
-        assert head_lines[0].startswith("0012_ingestion_orchestration")
+        assert head_lines[0].startswith("0013_correlation_persistence")
 
         adm_eng = create_engine(admin_url, future=True)
         new_tables = (
@@ -230,9 +230,9 @@ def test_01_migration_0012_parity_privileges_downgrade_reupgrade():
             db_cols = {c["name"] for c in insp.get_columns(tbl, schema="public")}
             assert meta_cols == db_cols, f"Column drift on {tbl}: {meta_cols ^ db_cols}"
 
-        # 64-table least-privilege parity & zero scc_app ownership
+        # 67-table least-privilege parity & zero scc_app ownership
         with adm_eng.connect() as c:
-            assert len(TABLE_PRIVILEGE_POLICY) == 64
+            assert len(TABLE_PRIVILEGE_POLICY) == 67
             grants = {
                 tbl: set(privs.split(","))
                 for tbl, privs in c.execute(
@@ -245,7 +245,7 @@ def test_01_migration_0012_parity_privileges_downgrade_reupgrade():
                     {"r": APP_RUNTIME_ROLE},
                 ).fetchall()
             }
-            assert len(grants) == 64
+            assert len(grants) == 67
             for tbl, spec in POLICY_BY_TABLE.items():
                 assert grants[tbl] == set(spec.granted_privileges), f"Grant mismatch on {tbl}: {grants[tbl]}"
 
@@ -268,11 +268,11 @@ def test_01_migration_0012_parity_privileges_downgrade_reupgrade():
                 == 0
             )
 
-        # Clean re-upgrade 0011 -> 0012
+        # Clean re-upgrade 0011 -> head
         reup = _run_alembic(admin_url, "upgrade", "head")
         assert reup.returncode == 0, f"Re-upgrade failed:\n{reup.stdout}\n{reup.stderr}"
         with adm_eng.connect() as c:
-            assert c.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0012_ingestion_orchestration"
+            assert c.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0013_correlation_persistence"
         adm_eng.dispose()
     finally:
         _drop_ephemeral_db(db_name, maint_url)

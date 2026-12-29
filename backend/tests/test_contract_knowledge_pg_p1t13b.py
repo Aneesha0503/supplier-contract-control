@@ -595,7 +595,7 @@ def test_05_metadata_parity_trigger_isolation_downgrade_reupgrade_and_single_hea
     assert heads_res.returncode == 0
     head_lines = [ln.strip() for ln in heads_res.stdout.splitlines() if ln.strip()]
     assert len(head_lines) == 1
-    assert head_lines[0].startswith("0012_ingestion_orchestration")
+    assert head_lines[0].startswith("0013_correlation_persistence")
 
     # 2. Verify SQLAlchemy Base.metadata parity for all 4 new tables & additive obligations columns
     expected_tables = {

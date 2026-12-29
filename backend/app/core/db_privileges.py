@@ -110,16 +110,18 @@ def _eph(table: str, rationale: str) -> TablePrivilegeSpec:
     )
 
 
-# Explicit allowlist of all 64 SCC application tables (Migrations 0001–0012)
+# Explicit allowlist of all 67 SCC application tables (Migrations 0001–0013)
 TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
-    # ── Category A: Immutable & Append-Only Tables (6) ───────────────────────
+    # ── Category A: Immutable & Append-Only Tables (8) ───────────────────────
     _imm("audit_logs", "Append-only system audit trail protected by trg_audit_logs_immutable."),
     _imm("contract_authority_resolutions", "Append-only authority resolution ledger protected by trg_authority_resolutions_immutable."),
     _imm("contract_versions", "Immutable contract version snapshots; lifecycle mutations restricted to 0008 SECURITY DEFINER procedures."),
+    _imm("cross_source_correlation_audit", "Append-only cross-source correlation audit log protected by trg_cs_corr_audit_immutable."),
+    _imm("cross_source_correlation_history", "Append-only cross-source correlation review/state history protected by trg_cs_corr_history_immutable."),
     _imm("document_review_decisions", "Append-only human review decisions protected by trg_doc_review_decisions_append_only."),
     _imm("obligation_state_transitions", "Append-only obligation transition ledger protected by trg_obligation_transitions_immutable."),
     _imm("source_retrieval_audit", "Append-only connector retrieval audit log protected by trg_source_retrieval_audit_immutable."),
-    # ── Category B: Governed Business Entities (55) ──────────────────────────
+    # ── Category B: Governed Business Entities (56) ──────────────────────────
     _gov("approval_workflows", "Governed multi-step approval workflow state; no application DELETE."),
     _gov("assurance_cases", "10-state supplier assurance case lifecycle; no application DELETE."),
     _gov("assurance_checks", "Deterministic assurance check results per evaluation run; no application DELETE."),
@@ -129,6 +131,7 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _gov("contract_conflicts", "Detected contractual conflict & human resolution records; no application DELETE."),
     _gov("contracts", "Canonical supplier contract headers; no application DELETE."),
     _gov("correlation_links", "Cross-system evidence correlation records; no application DELETE."),
+    _gov("cross_source_correlations", "Governed cross-source evidence correlation records & review state; no application DELETE."),
     _gov("document_extracted_facts", "AI-extracted facts (original values trigger-protected); review status mutable; no DELETE."),
     _gov("document_extraction_runs", "Document extraction run headers & lifecycle status; no application DELETE."),
     _gov("document_fact_corrections", "Human fact correction records & approval status; no application DELETE."),

@@ -8,14 +8,15 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.schemas import make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
 from app.modules.correlation.engine import CrossSourceCorrelationEngine
+from app.modules.correlation.postgres_repository import PostgresCorrelationRepository
 from app.modules.correlation.repository import (
     CorrelationReviewService,
-    default_correlation_repository,
-    default_correlation_review_service,
 )
 from app.modules.correlation.schemas import (
     CorrelateRecordsRequest,
@@ -28,12 +29,21 @@ from app.modules.normalization.schemas import NormalizedRecordResult
 router = APIRouter(prefix="/correlation", tags=["Cross-Source Evidence Correlation"])
 
 
-def get_correlation_review_service() -> CorrelationReviewService:
-    return default_correlation_review_service
+def get_correlation_repository(db: Session = Depends(get_db)) -> PostgresCorrelationRepository:
+    """Production dependency returning the durable PostgreSQL correlation repository."""
+    return PostgresCorrelationRepository(db)
 
 
-def get_correlation_engine() -> CrossSourceCorrelationEngine:
-    return CrossSourceCorrelationEngine(default_correlation_repository)
+def get_correlation_review_service(
+    repo: PostgresCorrelationRepository = Depends(get_correlation_repository),
+) -> CorrelationReviewService:
+    return CorrelationReviewService(repo)
+
+
+def get_correlation_engine(
+    repo: PostgresCorrelationRepository = Depends(get_correlation_repository),
+) -> CrossSourceCorrelationEngine:
+    return CrossSourceCorrelationEngine(repo)
 
 
 @router.post("/correlate")

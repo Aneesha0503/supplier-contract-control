@@ -6,6 +6,7 @@ from app.modules.correlation.provenance import (
     compute_correlation_id,
     compute_correlation_idempotency_key,
 )
+from app.modules.correlation.postgres_repository import PostgresCorrelationRepository
 from app.modules.correlation.repository import (
     ALLOWED_CORRELATION_TRANSITIONS,
     CorrelationRepository,
