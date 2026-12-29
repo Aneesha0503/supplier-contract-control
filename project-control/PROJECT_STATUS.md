@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C implementation (this push)  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A Safety Assessment (this push)  
 **Last Updated:** 2026-12-29  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,9 +10,10 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Task 16C (No-Migration Canonical Upsert Adapter & Controlled C01 End-to-End Demonstration) Completed & Verified on Disposable `0011` PostgreSQL** — awaiting ChatGPT review & Product Owner direction for **Task 17 (Migration `0012` Application)**.
-- **Active Vertical-Slice Focus:** **Scenario `C01` — Contract Price Amendment Mismatch** is now **end-to-end operational on `0011` with zero migrations** (real ApexDMS + ApexERP HTTP sync → `0011` canonical upsert → temporal contract authority resolution → deterministic `Decimal` financial evaluation → idempotent case escalation → restart recovery & existing UI/API visibility; see `docs/architecture/task_16c/SCC_TASK_16C_IMPLEMENTATION_REPORT.md`).
-- **Next Gate:** ChatGPT review of Task 16C & Product Owner approval for **Task 17 (Controlled Application of Migration `0012_ingestion_orchestration` to `supplier_contract_control`)**.
+- **Current Phase:** **Task 17A (Migration `0012_ingestion_orchestration` Safety Assessment) Completed — Recommendation: `APPROVE`** — awaiting ChatGPT independent review & explicit Product Owner approval (`PO-01`) before applying Migration `0012` to `supplier_contract_control`.
+- **Migration 0012 Status on Dev DB:** **NOT APPLIED.** `supplier_contract_control` remains untouched at `0011_scc_app_privilege_parity` (verified 2026-12-29: PostgreSQL 18.7, 17 MB, 60 tables).
+- **Safety Assessment Report:** `docs/architecture/task_17/SCC_TASK_17_MIGRATION_0012_SAFETY_ASSESSMENT.md` (disposable `0011 -> 0012` safety checks: 8/8 PASS; live `pg_dump` + disposable `pg_restore` drill: PASS `rc=0` with 100% row parity; Task 12 & Task 15 suites: 11/11 PASS).
+- **Next Gate:** ChatGPT review of Task 17A & Product Owner `PO-01` approval for **Task 17B (Controlled Application of Migration `0012_ingestion_orchestration` to `supplier_contract_control`)**.
 
 ---
 
