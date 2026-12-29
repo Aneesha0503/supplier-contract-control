@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Code Baseline:** `main` — Code baseline `ad71a97` | Latest docs/control commit `36747bf` (updating in this sync)  
+**Branch / Baseline:** `main` — Code baseline `ad71a97` | Task 16A docs `d6fa8e9` | Task 16B implementation (this push)  
 **Last Updated:** 2026-12-29  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,9 +10,9 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Task 16A (No-Migration C01 Compatibility Assessment) Completed** — awaiting ChatGPT review & Product Owner approval for **Task 16B**.
-- **Active Vertical-Slice Focus:** **Scenario `C01` — Contract Price Amendment Mismatch** (Task 16A confirmed all 10 C01 steps are achievable on the existing `0011` database with zero migrations via application-layer adapters; see `docs/architecture/task_16a/`).
-- **Next Gate:** ChatGPT review & Product Owner approval of **Task 16B (No-Migration Application-Layer C01 Temporal Price & Case-Escalation Bridge on `0011`)**.
+- **Current Phase:** **Task 16B (No-Migration C01 Temporal Contract Price & Case Escalation Bridge) Completed & Verified on Disposable `0011` PostgreSQL** — awaiting ChatGPT review & Product Owner approval for **Task 16C**.
+- **Active Vertical-Slice Focus:** **Scenario `C01` — Contract Price Amendment Mismatch** (Steps 5–9 now durably bridged on `0011` with zero migrations; see `docs/architecture/task_16b/SCC_TASK_16B_IMPLEMENTATION_REPORT.md`).
+- **Next Gate:** ChatGPT review & Product Owner approval of **Task 16C (No-Migration Canonical Upsert Adapter: ApexDMS + ApexERP → `0011` Tables & Controlled C01 E2E Demo)**.
 
 ---
 

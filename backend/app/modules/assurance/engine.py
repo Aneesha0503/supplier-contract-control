@@ -248,8 +248,14 @@ def _evaluate_loaded_evidence(
     # Aggregate evidence provenance without duplicates
     seen_prov: set[tuple[str, Optional[str], str]] = set()
     provenance_refs = []
+    temporal_refs = (
+        list(evidence.temporal_authority.evidence_refs)
+        if evidence.temporal_authority is not None
+        else []
+    )
     for ref in (
         list(validation.provenance_refs)
+        + temporal_refs
         + [r for l in qty_out.lines for r in l.evidence_refs]
         + [r for p in price_out.lines for r in p.evidence_refs]
         + [r for ie in inv_out.invoice_evaluations for r in ie.evidence_refs]
@@ -265,6 +271,16 @@ def _evaluate_loaded_evidence(
         organization_id=evidence.organization_id,
         supplier_id=evidence.supplier.id,
         contract_id=evidence.contract.id if evidence.contract else None,
+        contract_version_id=(
+            evidence.temporal_authority.authoritative_version_id
+            if evidence.temporal_authority is not None
+            else None
+        ),
+        temporal_authority=(
+            evidence.temporal_authority.to_dict()
+            if evidence.temporal_authority is not None
+            else None
+        ),
         purchase_order_id=evidence.purchase_order.id if evidence.purchase_order else None,
         invoice_id=evidence.target_invoice.id if evidence.target_invoice else None,
         evaluation_scope=evidence.evaluation_scope,

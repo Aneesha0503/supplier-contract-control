@@ -28,6 +28,7 @@ from app.modules.assurance.result_repository import (
 )
 from app.modules.assurance.rules import RULE_REGISTRY
 from app.modules.assurance.schemas import EvaluateAssuranceRequest
+from app.modules.cases.escalation import escalate_check_to_case
 
 router = APIRouter(prefix="/assurance", tags=["Financial Assurance & Reconciliation Engine"])
 
@@ -39,6 +40,7 @@ def _ser_run_summary(run: AssuranceRun) -> dict:
         "organizationId": str(run.organization_id),
         "supplierId": str(run.supplier_id),
         "contractId": str(run.contract_id) if run.contract_id else None,
+        "contractVersionId": str(run.contract_version_id) if run.contract_version_id else None,
         "purchaseOrderId": str(run.purchase_order_id) if run.purchase_order_id else None,
         "invoiceId": str(run.invoice_id) if run.invoice_id else None,
         "evaluationScope": run.evaluation_scope,
@@ -260,3 +262,19 @@ def api_get_evaluation_unresolved(
             "unresolvedConditions": snap.get("unresolvedConditions", []),
         }
     )
+
+
+@router.post("/evaluations/{evaluation_id}/checks/{check_id}/escalate")
+def api_escalate_check_to_case(
+    evaluation_id: UUID,
+    check_id: UUID,
+    current_user: CurrentUser = Depends(require_permission("case:create")),
+    db: Session = Depends(get_db),
+):
+    res = escalate_check_to_case(
+        db,
+        actor=current_user,
+        evaluation_id=evaluation_id,
+        check_id=check_id,
+    )
+    return make_response(res.payload)

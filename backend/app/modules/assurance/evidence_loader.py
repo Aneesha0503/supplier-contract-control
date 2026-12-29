@@ -42,6 +42,11 @@ from app.models.entities import (
     OrganizationSetting,
     Supplier,
 )
+from app.modules.assurance.temporal_authority import (
+    TemporalContractAuthorityContext,
+    determine_transaction_date,
+    resolve_temporal_contract_authority,
+)
 
 
 @dataclass
@@ -72,6 +77,7 @@ class LoadedAssuranceEvidence:
     related_quarantined_records: list[QuarantinedRecord]
     target_invoice: Optional[SupplierInvoice] = None
     missing_po_reference: Optional[str] = None
+    temporal_authority: Optional[TemporalContractAuthorityContext] = None
 
 
 def compute_evidence_fingerprint(
@@ -86,6 +92,21 @@ def compute_evidence_fingerprint(
         "contractId": str(evidence.contract.id) if evidence.contract else None,
         "contractCurrency": evidence.contract.currency if evidence.contract else None,
         "contractPriceSchedule": evidence.contract.price_schedule if evidence.contract else [],
+        "temporalAuthority": (
+            {
+                "status": evidence.temporal_authority.overall_authority_status,
+                "versionId": (
+                    str(evidence.temporal_authority.authoritative_version_id)
+                    if evidence.temporal_authority.authoritative_version_id
+                    else None
+                ),
+                "appliedAmendments": evidence.temporal_authority.applied_amendment_ids,
+                "txDate": evidence.temporal_authority.transaction_date.isoformat(),
+                "conflicts": len(evidence.temporal_authority.conflict_descriptions),
+            }
+            if evidence.temporal_authority is not None
+            else None
+        ),
         "settings": {
             "priceTol": str(evidence.org_settings.price_variance_tolerance_pct),
             "qtyTol": str(evidence.org_settings.quantity_shortfall_tolerance_pct),
@@ -531,6 +552,21 @@ def _load_bundle(
     if purchase_order is None and target_invoice is not None and target_invoice.po_number_ref:
         missing_po_ref = target_invoice.po_number_ref
 
+    temporal_authority: Optional[TemporalContractAuthorityContext] = None
+    if contract is not None:
+        tx_date, tx_date_source = determine_transaction_date(
+            purchase_order=purchase_order,
+            target_invoice=target_invoice,
+            invoices=invoices,
+        )
+        temporal_authority = resolve_temporal_contract_authority(
+            db,
+            organization_id=organization_id,
+            contract=contract,
+            transaction_date=tx_date,
+            transaction_date_source=tx_date_source,
+        )
+
     return LoadedAssuranceEvidence(
         organization_id=organization_id,
         evaluation_scope=evaluation_scope,
@@ -557,6 +593,7 @@ def _load_bundle(
         related_quarantined_records=related_q,
         target_invoice=target_invoice,
         missing_po_reference=missing_po_ref,
+        temporal_authority=temporal_authority,
     )
 
 

@@ -77,6 +77,7 @@ def save_evaluation_run(
         organization_id=result.organization_id,
         supplier_id=result.supplier_id,
         contract_id=result.contract_id,
+        contract_version_id=result.contract_version_id,
         purchase_order_id=result.purchase_order_id,
         invoice_id=result.invoice_id,
         run_code=result.run_code,

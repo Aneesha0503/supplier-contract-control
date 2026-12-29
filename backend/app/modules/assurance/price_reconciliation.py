@@ -55,8 +55,9 @@ def reconcile_prices(
         return output
 
     default_tol_pct = quantize_pct(evidence.org_settings.price_variance_tolerance_pct)
+    ta = evidence.temporal_authority
 
-    # Index contract price schedule entries by normalized SKU code
+    # Index fallback static contract price schedule entries by normalized SKU code
     schedule_by_sku: dict[str, list[dict[str, Any]]] = {}
     if evidence.contract is not None and isinstance(evidence.contract.price_schedule, list):
         for entry in evidence.contract.price_schedule:
@@ -65,6 +66,11 @@ def reconcile_prices(
             sku_raw = entry.get("skuCode") or entry.get("materialSku") or entry.get("sku")
             if sku_raw:
                 schedule_by_sku.setdefault(str(sku_raw).strip().upper(), []).append(entry)
+
+    is_authority_conflicted = (
+        ta is not None and ta.overall_authority_status == "CONFLICTED"
+    )
+    non_binding_refs = list(ta.non_binding_amendment_refs) if ta is not None else []
 
     for po_line in evidence.po_lines:
         sku = po_line.material_sku.strip().upper()
@@ -78,14 +84,26 @@ def reconcile_prices(
         )
         refs: list[EvidenceRef] = [po_line_ref]
 
-        entries = schedule_by_sku.get(sku, [])
-        distinct_prices: list[tuple[Decimal, dict[str, Any]]] = []
+        # Build distinct price candidates from temporal authority (preferred) or legacy static schedule
+        distinct_prices: list[tuple[Decimal, dict[str, Any], Optional[Any]]] = []
         seen_price_vals: set[Decimal] = set()
-        for entry in entries:
-            p = _extract_schedule_unit_price(entry)
-            if p is not None and p not in seen_price_vals:
-                seen_price_vals.add(p)
-                distinct_prices.append((p, entry))
+        if ta is not None and not is_authority_conflicted:
+            for term in ta.sku_prices.get(sku, []):
+                if term.unit_price not in seen_price_vals:
+                    seen_price_vals.add(term.unit_price)
+                    distinct_prices.append(
+                        (
+                            term.unit_price,
+                            {"maxAllowedVariancePct": term.max_allowed_variance_pct},
+                            term,
+                        )
+                    )
+        elif not is_authority_conflicted:
+            for entry in schedule_by_sku.get(sku, []):
+                p = _extract_schedule_unit_price(entry)
+                if p is not None and p not in seen_price_vals:
+                    seen_price_vals.add(p)
+                    distinct_prices.append((p, entry, None))
 
         contract_unit_price: Optional[Decimal] = None
         po_vs_contract_delta: Optional[Decimal] = None
@@ -93,7 +111,33 @@ def reconcile_prices(
         allowed_var_pct = default_tol_pct
         po_exceeds_tol = False
 
-        if len(distinct_prices) > 1:
+        if is_authority_conflicted:
+            # Conflicting / ambiguous executed amendments -> NEVER guess a binding price!
+            output.has_conflicting_contract_price = True
+            price_basis = "CONFLICTING_CONTRACT_PRICE"
+            contract_price_status = "CONFLICTING"
+            authoritative_unit_price = po_unit_price
+            assert ta is not None
+            refs.extend(ta.conflicting_amendment_refs)
+            refs.extend(non_binding_refs)
+            conflict_detail = "; ".join(ta.conflict_descriptions) or (
+                f"Overlapping executed amendments on contract '{ta.contract_number}' as of {ta.transaction_date.isoformat()}."
+            )
+            output.unresolved_conditions.append(
+                UnresolvedCondition(
+                    code="COND-CONFLICTING-CONTRACT-AMENDMENT",
+                    category="CONTRACT",
+                    severity="HIGH",
+                    classification="DATA_QUALITY_ISSUE",
+                    message=(
+                        f"Contract '{ta.contract_number}' has unresolved conflicting executed amendments "
+                        f"as of {ta.transaction_date.isoformat()} ({ta.transaction_date_source}): {conflict_detail}"
+                    ),
+                    blocks_payable=True,
+                    evidence_refs=refs,
+                )
+            )
+        elif len(distinct_prices) > 1:
             # Conflicting price sources in contract schedule -> NEVER guess!
             output.has_conflicting_contract_price = True
             price_basis = "CONFLICTING_CONTRACT_PRICE"
@@ -104,9 +148,10 @@ def reconcile_prices(
                 entity_id=str(evidence.contract.id) if evidence.contract else None,
                 reference_code=evidence.contract.contract_number if evidence.contract else "CONTRACT",
                 evidence_state="CONTRADICTORY",
-                note=f"Multiple conflicting contract prices for SKU {sku}: {[str(p) for p, _ in distinct_prices]}",
+                note=f"Multiple conflicting contract prices for SKU {sku}: {[str(p) for p, _, _ in distinct_prices]}",
             )
             refs.append(ctr_ref)
+            refs.extend(non_binding_refs)
             output.unresolved_conditions.append(
                 UnresolvedCondition(
                     code="COND-CONFLICTING-CONTRACT-PRICE",
@@ -116,42 +161,72 @@ def reconcile_prices(
                     message=(
                         f"Contract '{evidence.contract.contract_number if evidence.contract else 'N/A'}' "
                         f"contains multiple conflicting unit prices for SKU '{sku}' "
-                        f"({', '.join(str(p) for p, _ in distinct_prices)})."
+                        f"({', '.join(str(p) for p, _, _ in distinct_prices)})."
                     ),
                     blocks_payable=True,
                     evidence_refs=refs,
                 )
             )
         elif len(distinct_prices) == 1:
-            contract_unit_price, matched_entry = distinct_prices[0]
+            contract_unit_price, matched_entry, resolved_term = distinct_prices[0]
             if matched_entry.get("maxAllowedVariancePct") is not None:
                 allowed_var_pct = quantize_pct(
                     to_decimal(matched_entry["maxAllowedVariancePct"], field_name="maxAllowedVariancePct")
                 )
-            price_basis = "CONTRACT_SCHEDULE"
+            if resolved_term is not None and resolved_term.source_kind in ("CONTRACT_AMENDMENT", "CONTRACT_VERSION"):
+                price_basis = resolved_term.source_kind
+            else:
+                price_basis = "CONTRACT_SCHEDULE"
             contract_price_status = "RESOLVED"
             authoritative_unit_price = contract_unit_price
             po_vs_contract_delta = compute_variance_amount(po_unit_price, contract_unit_price)
             po_vs_contract_pct = compute_percentage_variance(po_unit_price, contract_unit_price)
             po_exceeds_tol = abs(po_vs_contract_pct) > allowed_var_pct
 
-            ctr_ref = EvidenceRef(
-                entity_type="CONTRACT",
-                entity_id=str(evidence.contract.id) if evidence.contract else None,
-                reference_code=evidence.contract.contract_number if evidence.contract else "CONTRACT",
-                evidence_state="VERIFIED",
-                note=f"Contract schedule price for {sku}={contract_unit_price} (tol={allowed_var_pct}%)",
-            )
-            refs.append(ctr_ref)
+            if resolved_term is not None and ta is not None and ta.authority_source == "CONTRACT_KNOWLEDGE_TEMPORAL":
+                ctr_ref = EvidenceRef(
+                    entity_type=resolved_term.source_entity_type,
+                    entity_id=resolved_term.source_entity_id,
+                    reference_code=resolved_term.source_reference,
+                    evidence_state="VERIFIED",
+                    note=(
+                        f"Temporally resolved {resolved_term.source_kind} price for {sku}={contract_unit_price} "
+                        f"(as_of={ta.transaction_date.isoformat()} via {ta.transaction_date_source}, "
+                        f"effective={resolved_term.effective_date.isoformat() if resolved_term.effective_date else 'N/A'}, "
+                        f"doc={resolved_term.document_ref or 'N/A'}, tol={allowed_var_pct}%)"
+                    ),
+                )
+                refs.append(ctr_ref)
+                # Preserve non-binding drafts / future amendments as visible evidence without altering binding price
+                refs.extend(non_binding_refs)
+            else:
+                ctr_ref = EvidenceRef(
+                    entity_type="CONTRACT",
+                    entity_id=str(evidence.contract.id) if evidence.contract else None,
+                    reference_code=evidence.contract.contract_number if evidence.contract else "CONTRACT",
+                    evidence_state="VERIFIED",
+                    note=f"Contract schedule price for {sku}={contract_unit_price} (tol={allowed_var_pct}%)",
+                )
+                refs.append(ctr_ref)
+
+            trace_inputs: dict[str, Any] = {
+                "sku": sku,
+                "contractUnitPrice": contract_unit_price,
+                "poUnitPrice": po_unit_price,
+                "allowedVariancePct": allowed_var_pct,
+                "variancePct": po_vs_contract_pct,
+                "priceBasis": price_basis,
+            }
+            if ta is not None:
+                trace_inputs["transactionDate"] = ta.transaction_date.isoformat()
+                trace_inputs["transactionDateSource"] = ta.transaction_date_source
+                trace_inputs["contractVersionId"] = (
+                    str(ta.authoritative_version_id) if ta.authoritative_version_id else None
+                )
+                trace_inputs["appliedAmendmentRefs"] = ta.applied_amendment_refs
             trace.record(
                 formula_id="PRICE_PO_VS_CONTRACT_V1",
-                inputs={
-                    "sku": sku,
-                    "contractUnitPrice": contract_unit_price,
-                    "poUnitPrice": po_unit_price,
-                    "allowedVariancePct": allowed_var_pct,
-                    "variancePct": po_vs_contract_pct,
-                },
+                inputs=trace_inputs,
                 output_amount=po_vs_contract_delta,
                 source_refs=refs,
                 currency=po_line.currency,
@@ -173,6 +248,7 @@ def reconcile_prices(
                 note=f"No contract price schedule entry found for SKU '{sku}'; using PO unit price under PO_PRICE_FALLBACK policy.",
             )
             refs.append(missing_ref)
+            refs.extend(non_binding_refs)
             if evidence.contract is not None:
                 output.unresolved_conditions.append(
                     UnresolvedCondition(

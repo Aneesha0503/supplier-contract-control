@@ -441,6 +441,8 @@ class AssuranceEvaluationResult:
     currency: str
     summary: str
     executed_at: datetime
+    contract_version_id: Optional[UUID] = None
+    temporal_authority: Optional[dict[str, Any]] = None
     reused_existing_run: bool = False
     line_quantities: list[LineQuantityReconciliation] = field(default_factory=list)
     line_prices: list[LinePriceReconciliation] = field(default_factory=list)
@@ -460,6 +462,8 @@ class AssuranceEvaluationResult:
             "organizationId": str(self.organization_id),
             "supplierId": str(self.supplier_id),
             "contractId": str(self.contract_id) if self.contract_id else None,
+            "contractVersionId": str(self.contract_version_id) if self.contract_version_id else None,
+            "temporalAuthority": self.temporal_authority,
             "purchaseOrderId": str(self.purchase_order_id) if self.purchase_order_id else None,
             "invoiceId": str(self.invoice_id) if self.invoice_id else None,
             "evaluationScope": self.evaluation_scope,

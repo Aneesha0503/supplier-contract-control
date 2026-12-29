@@ -31,3 +31,22 @@
 - **Verdict:** `PENDING`
 - **Architecture / Schema v4 Findings:** *(Pending)*
 - **Approved Next Task & Acceptance Criteria:** *(Pending)*
+
+---
+
+## Review Cycle 1 — Task 16B Implementation Submission (No-Migration C01 Temporal Price & Case Escalation Bridge)
+
+- **Date Submitted:** 2026-12-29
+- **Review Status:** `PENDING_CHATGPT_REVIEW`
+- **Starting Commit:** `d6fa8e9dcccbc280a8a907aa4d39f9c3927d2065`
+- **Artefacts Submitted for Review:**
+  1. `docs/architecture/task_16b/SCC_TASK_16B_IMPLEMENTATION_REPORT.md`
+  2. `backend/app/modules/assurance/temporal_authority.py`
+  3. `backend/app/modules/assurance/{models,evidence_loader,price_reconciliation,engine,result_repository}.py`
+  4. `backend/app/modules/cases/escalation.py` & `backend/app/api/v1/assurance.py`
+  5. `backend/tests/test_c01_temporal_price_and_case_escalation_16b.py` (**2 / 2 passed** on disposable `0011` PostgreSQL DB under `scc_app`)
+
+### Review Gate Requests
+1. Validate temporal contract authority precedence (`PO.order_date -> Invoice.invoice_date`), non-binding draft visibility, and `CONFLICTED` amendment handling against Schema v4 & `C01`/`X05`/`X06`.
+2. Validate idempotent, savepoint-atomic `escalate_check_to_case()` behavior and `0011` zero-migration compliance.
+3. Approve **Task 16C** (No-Migration Canonical Upsert Adapter & Controlled Synthetic C01 E2E Demo) or issue revised next task instructions.
