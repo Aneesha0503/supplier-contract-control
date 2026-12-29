@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B Implementation (this push)  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B `49f9a9a` | Task 21 V4 Alignment Review (this push)  
 **Last Updated:** 2026-12-29  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,11 +10,10 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Task 18B (PostgreSQL Correlation Persistence Implementation) Completed — `PASS`** — awaiting ChatGPT independent review & explicit Product Owner authorization for **Task 18C** (controlled application of Migration `0013_correlation_persistence` to `supplier_contract_control`).
+- **Current Phase:** **Task 21 (Complete V4 Canonical Schema Alignment & Product Architecture Review) Completed** — refreshed 21-domain / 225-entity alignment (`22 EXISTING / 38 PARTIAL / 126 MISSING / 39 DEFERRED`) and 7-scenario traceability published under `docs/architecture/task_21/`.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
-- **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head). NOT APPLIED TO `supplier_contract_control`.**
-- **Implementation Report:** `docs/architecture/task_18/SCC_TASK_18B_IMPLEMENTATION_REPORT.md`
-- **Next Gate:** ChatGPT review of Task 18B & separate Product Owner authorization before applying Migration `0013_correlation_persistence` to `supplier_contract_control` (**Task 18C**).
+- **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
+- **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.
 
 ---
 
@@ -45,15 +44,15 @@
 
 ---
 
-## 4. Schema v4 Alignment Summary
+## 4. Schema v4 Alignment Summary (Refreshed in Task 21)
 
 Verified against `SCC_Canonical_Data_Schema_v4 (1).md` (**21 domains / 225 canonical entities**):
-- **EXISTING:** `30` (13.3%)
-- **PARTIAL:** `28` (12.4%)
-- **MISSING (Core/Near-Term):** `128` (56.9%)
-- **DEFERRED (Post-MVP Global Automotive — Trade, Sanctions/Risk, Warranty, FX, Residency):** `39` (17.3%)
+- **EXISTING:** `22` (9.8%) *(all 22 physically deployed on Dev DB `0012`)*
+- **PARTIAL:** `38` (16.9%) *(36 deployed on Dev DB `0012`; 2 correlation entities have Migration `0013` verified on disposable PG only, pending `PO-02`)*
+- **MISSING (Core/Near-Term):** `126` (56.0%)
+- **DEFERRED (Phase 2C Global Automotive — `PO-05`):** `39` (17.3%)
 
-Full entity-level mapping: `docs/architecture/task_0_v4_audit/SCC_SCHEMA_V4_TO_CODE_MAPPING.csv`
+Full entity-level alignment & 7-scenario traceability: `docs/architecture/task_21/SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv` & `docs/architecture/task_21/SCC_SEVEN_CRITICAL_SCENARIO_TRACEABILITY.csv`
 
 ---
 

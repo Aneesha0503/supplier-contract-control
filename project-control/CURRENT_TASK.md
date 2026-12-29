@@ -1,28 +1,25 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-29  
-**Workflow State:** `AWAITING_CHATGPT_REVIEW_OF_TASK_18B_AND_PO_APPROVAL_FOR_TASK_18C` *(Task 18B code & disposable-DB verification complete; Migration 0013 has NOT been applied to `supplier_contract_control`)*
+**Workflow State:** `TASK_21_V4_ALIGNMENT_COMPLETE_AWAITING_PO_DIRECTION` *(Read-only architecture & schema alignment review complete; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 18B (PostgreSQL Correlation Persistence Implementation)
+## 1. Just Completed — Task 21 (Complete V4 Canonical Schema Alignment & Product Architecture Review)
 
-- **Status:** **`PASS`** (code artifact + disposable PostgreSQL verification complete; zero modifications to `supplier_contract_control`).
-- **Alembic Code Head:** `0013_correlation_persistence` (single head; `down_revision = "0012_ingestion_orchestration"`).
-- **Development Database (`supplier_contract_control`):** **REMAINS AT `0012_ingestion_orchestration`** (`65` public tables; `0` `cross_source_correlation*` tables; Migration `0013` **NOT APPLIED**).
-- **Implementation Report:** `docs/architecture/task_18/SCC_TASK_18B_IMPLEMENTATION_REPORT.md`
-- **Verified Test Results:**
-  - Backend Regression (8 suites incl. Task 18B disposable PG, Task 10, 16B, 16C, 15, 12, 13, 13B): **36 / 36 PASSED** (`112.87s`).
-  - Frontend Vitest: **59 / 59 PASSED** (`12 / 12` files).
-  - Frontend Production Build (`tsc -b && vite build`): **PASS** (`14.75s`).
-- **Carried-Forward Risks (OPEN):** `R-01` (worker lease fencing token) and `R-03` (atomic failed-job/DLQ commit) remain explicitly **OPEN**.
+- **Status:** **COMPLETE (Read-Only Assessment)** — zero code, ORM, migration, or database modifications.
+- **Authoritative Sources Verified:** `SCC_Canonical_Data_Schema_v4 (1).md` (21 domains / 225 entities), `SCC_Global_Automotive_Reference_Architecture_v4 (2).md`, `SCC_v4_Scenario_Coverage_and_Decision_Register (1).md`.
+- **Refreshed 225-Entity Alignment:** **`22 EXISTING` | `38 PARTIAL` | `126 MISSING` | `39 DEFERRED`** (`supplier_contract_control` verified untouched at `0012_ingestion_orchestration`, `64` app tables + `alembic_version`; `67` ORM tables incl. 3 unapplied `0013` tables).
+- **Deliverables:** `docs/architecture/task_21/` (6 artefacts: main assessment, 225-entity CSV, 7-scenario CSV, domain relationship assessment, capability roadmap, open decision gaps).
+- **Governance Preserved:** `PO-02`, `PO-03`, `PO-04`, `PO-05` remain `PENDING_PO_APPROVAL`; `R-01` and `R-03` remain explicitly `OPEN`.
 
 ---
 
-## 2. Queued Next Tasks (Awaiting ChatGPT Review & Separate Product Owner Approval)
+## 2. Recommended Next Product Implementation Options (Awaiting Product Owner Direction)
 
-| Order | Task | Schema Migration? | Target Gap | v4 Domains | Est. Effort |
-|---:|---|:---:|---|---|---:|
-| 1 | **Task 18C:** Controlled Application of Migration `0013_correlation_persistence` to Dev DB (`supplier_contract_control` ONLY) | **YES (`0013` — Dev DB Application)** | `GAP-02` (closure on Dev DB) | `mapping`, `evidence` | 0.5 day |
-| 2 | **Task 19:** Migration `0014` — Unified Assurance Evaluation Persistence (`evaluation_targets`, `findings`, `case_findings`) | **YES (`0014`)** | `GAP-03` | `assurance` | 3 days |
-| 3 | **Task 20:** Migration `0015` — Continuous Monitoring & Outbound Supplier Communication MVP | **YES (`0015`)** | `GAP-06`, `GAP-07` | `monitoring`, `communication` | 4–5 days |
+| Priority | Option / Task | Schema Migration? | Target Capability / Blocker | Gate Required |
+|---:|---|:---:|---|---|
+| 1 | **Wave 0A — No-Migration Product Delivery:** Wire C01 live UI workbench (`C01CanonicalUpsertAdapter` + temporal resolution + case escalation) & close `R-01`/`R-03` on deployed `0012` tables | **NO** | Capabilities 1, 2, 3, 4; `R-01`, `R-03` | Product Owner go-ahead |
+| 2 | **Task 18C (`PO-02`):** Controlled application of Migration `0013_correlation_persistence` to `supplier_contract_control` + wire `pipeline.py` (`F-03`) | **YES (`0013` — Dev DB Apply)** | `GAP-02` closure on Dev DB | Explicit `PO-02` approval |
+| 3 | **Wave 1 / Task 19:** Unified Assurance Evaluation Persistence (`evaluation_targets`, `findings`, `case_findings`) | **YES (`0014`)** | `GAP-03` closure | Separate PO approval |
+| 4 | **Wave 2 / Task 20:** Continuous Monitoring, Outbound Communication & `A01` Credit Entitlement Ledger | **YES (`0015`)** | `GAP-06`, `GAP-07`, `A01` | Separate PO approval |
