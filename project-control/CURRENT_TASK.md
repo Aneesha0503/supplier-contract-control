@@ -1,17 +1,22 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_23BR_ATOMICITY_VERIFICATION_COMPLETE_AWAITING_R01_R03_GOVERNANCE_CLOSURE` *(Real `PostgresCorrelationRepository(auto_commit=False)` same-session atomicity verified on ephemeral disposable PG `0012 -> 0013` with zero Dev DB changes; 12-suite backend regression `52/52 PASSED`; `R-01` & `R-03` formally `OPEN` / recommended `READY_FOR_CLOSURE_REVIEW`; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_26_V4_BASELINE_AUDIT_COMPLETE_READY_WITH_CONDITIONS` *(Strictly read-only V4 baseline & 21-domain/225-entity conformance audit completed; Dev DB strictly untouched at `0012_ingestion_orchestration`; Task 27 NOT started pending Product Owner & Stakeholder sign-off on `PO-02`–`PO-05`, `D01`–`D16`, `L-01`–`L-04`, and `R-01`/`R-03` closure)*
 
 ---
 
-## 1. Just Completed — Task 23B-R (Persistent Correlation Same-Session Atomicity Verification)
+## 1. Just Completed — Task 26 (V4 Baseline, Repository Audit & Conformance Gap Assessment)
 
-- **Conclusion:** **COMPLETE — Independent-review condition against Task 23B (`d916b30`) closed with real PostgreSQL proof.**
-- **Verified Configuration:** `PostgresCorrelationRepository(db, auto_commit=False)` flushes rather than commits and shares the exact SQLAlchemy `Session` and RLS context with `PostgresOrchestrationStore(db).atomic_batch()`. Separate-session and `auto_commit=True` configurations are explicitly documented as **UNSUPPORTED / UNSAFE** for worker pipeline injection.
-- **Verification:** `backend/tests/test_persistent_correlation_atomicity_23br.py` (**5 / 5 PASSED** in `9.35s` on ephemeral disposable PG under `scc_app` + RLS `ENABLE`+`FORCE`); full 12-suite backend regression (**52 / 52 PASSED**, `0` failed, `0` skipped in `131.87s`).
-- **Deliverables:** `docs/architecture/task_23br/SCC_TASK_23BR_PERSISTENT_CORRELATION_ATOMICITY_VERIFICATION.md`, `SCC_TASK_23BR_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
-- **Risk Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW` pending independent risk governance approval); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; `supplier_contract_control` remains strictly at `0012_ingestion_orchestration`.
+- **Recommendation:** **`READY WITH CONDITIONS`** (strictly read-only; zero code, migration, or database mutations).
+- **Entity Conformance (21 Domains / 225 Entities):** `15 EXISTING` (6.7%) · `39 PARTIAL` (17.3%) · `11 BLOCKED` (4.9%) · `121 MISSING` (53.8%) · `39 DEFERRED` (17.3%).
+- **Deliverables (`docs/architecture/task_26/`):**
+  1. `SCC_TASK_26_V4_BASELINE_AND_CONFORMANCE_AUDIT.md`
+  2. `SCC_V4_DOMAIN_ENTITY_CONFORMANCE_MATRIX.csv` (225 rows)
+  3. `SCC_V4_ARCHITECTURE_GAP_REGISTER.csv` (22 gaps)
+  4. `SCC_V4_OPEN_DECISION_CONSOLIDATED_REGISTER.csv` (24 reconciled decisions)
+  5. `SCC_V4_MIGRATION_DEPENDENCY_MAP.md`
+- **Non-Mutating Verification:** Frontend Vitest (`59/59 PASSED`, `2.69s`), Backend non-DB unit tests (`10/10 PASSED`, `1.30s`), `alembic heads` (`0013_correlation_persistence`), Dev DB read-only verified at `0012_ingestion_orchestration` (`65` public tables).
+- **Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW`); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; Task 27 NOT started.
 
 ---
 
