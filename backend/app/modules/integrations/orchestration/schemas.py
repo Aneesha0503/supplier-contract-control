@@ -151,3 +151,30 @@ class CreateIngestionJobRequest(BaseModel):
     mode: Literal["INCREMENTAL_SYNC", "MANUAL_SYNC", "BACKFILL", "WEBHOOK_EVENT"] = "MANUAL_SYNC"
     max_retries: int = Field(ge=0, le=10, default=3)
     queue_immediately: bool = True
+
+
+class StaleWorkerLeaseError(RuntimeError):
+    """Raised when a worker attempts a fenced mutation with a mismatched worker_id,
+    superseded attempt_count, inactive job state, or expired lease (Task 23 / R-01).
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        job_id: str,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        actual_worker_id: Optional[str] = None,
+        actual_attempt_count: Optional[int] = None,
+        actual_state: Optional[str] = None,
+        lease_expired: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.job_id = job_id
+        self.expected_worker_id = expected_worker_id
+        self.expected_attempt_count = expected_attempt_count
+        self.actual_worker_id = actual_worker_id
+        self.actual_attempt_count = actual_attempt_count
+        self.actual_state = actual_state
+        self.lease_expired = lease_expired

@@ -12,6 +12,7 @@ and background workers. Enforces:
 """
 from __future__ import annotations
 
+import logging
 import re
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -40,8 +41,11 @@ from app.modules.integrations.orchestration.schemas import (
     IngestionJobState,
     JobAttemptDTO,
     SourceRetrievalAuditDTO,
+    StaleWorkerLeaseError,
 )
 from app.modules.integrations.orchestration.store import compute_durable_idempotency_key
+
+logger = logging.getLogger(__name__)
 
 _ACTIVE_STATE_VALUES: tuple[str, ...] = tuple(s.value for s in ACTIVE_JOB_STATES)
 
@@ -369,8 +373,83 @@ class PostgresOrchestrationStore:
         self._maybe_commit()
         return dto
 
+    def _db_now(self, now: Optional[datetime] = None) -> datetime:
+        """Return database-consistent UTC timestamp (or explicit test override)."""
+        if now is not None:
+            return now if now.tzinfo is not None else now.replace(tzinfo=timezone.utc)
+        db_ts = self.db.execute(text("SELECT clock_timestamp()")).scalar_one()
+        if db_ts.tzinfo is None:
+            return db_ts.replace(tzinfo=timezone.utc)
+        return db_ts.astimezone(timezone.utc)
+
+    def _validate_worker_lease(
+        self,
+        row: IngestionJobORM,
+        *,
+        expected_worker_id: Optional[str],
+        expected_attempt_count: Optional[int],
+        require_active_lease: bool,
+        ts: datetime,
+    ) -> None:
+        """Enforce atomic worker ownership, attempt-count fencing, active state, and lease expiry."""
+        lease_exp = row.lease_expires_at
+        if lease_exp is not None and lease_exp.tzinfo is None:
+            lease_exp = lease_exp.replace(tzinfo=timezone.utc)
+        is_expired = lease_exp is None or lease_exp <= ts
+        wrong_worker = expected_worker_id is not None and row.claimed_by_worker_id != expected_worker_id
+        stale_attempt = expected_attempt_count is not None and row.attempt_count != expected_attempt_count
+        inactive_state = require_active_lease and row.state not in _ACTIVE_STATE_VALUES
+        check_expiry = require_active_lease or expected_worker_id is not None
+
+        if wrong_worker or stale_attempt or inactive_state or (check_expiry and is_expired):
+            reasons: list[str] = []
+            if wrong_worker:
+                reasons.append(
+                    f"worker mismatch (expected={expected_worker_id!r}, actual={row.claimed_by_worker_id!r})"
+                )
+            if stale_attempt:
+                reasons.append(
+                    f"attempt_count mismatch (expected={expected_attempt_count}, actual={row.attempt_count})"
+                )
+            if inactive_state:
+                reasons.append(f"job state '{row.state}' is not active")
+            if check_expiry and is_expired:
+                reasons.append("worker lease expired")
+            msg = f"Stale worker lease rejected for job '{row.id}': {'; '.join(reasons)}."
+            logger.warning(
+                "ingestion_stale_worker_lease_rejected",
+                extra={
+                    "job_id": str(row.id),
+                    "expected_worker_id": expected_worker_id,
+                    "expected_attempt_count": expected_attempt_count,
+                    "actual_worker_id": row.claimed_by_worker_id,
+                    "actual_attempt_count": row.attempt_count,
+                    "actual_state": row.state,
+                    "lease_expired": is_expired,
+                },
+            )
+            raise StaleWorkerLeaseError(
+                msg,
+                job_id=str(row.id),
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                actual_worker_id=row.claimed_by_worker_id,
+                actual_attempt_count=row.attempt_count,
+                actual_state=row.state,
+                lease_expired=is_expired,
+            )
+
     def transition_job(
-        self, *, tenant_id: str, job_id: str, target_state: IngestionJobState, **updates
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        target_state: IngestionJobState,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+        **updates,
     ) -> IngestionJobDTO:
         org_uuid = self._bind_rls(tenant_id)
         row = self.db.execute(
@@ -380,10 +459,18 @@ class PostgresOrchestrationStore:
         ).scalar_one_or_none()
         if row is None:
             raise KeyError(f"Job '{job_id}' not found for tenant '{tenant_id}'.")
+        ts = self._db_now(now)
+        if expected_worker_id is not None or expected_attempt_count is not None or require_active_lease:
+            self._validate_worker_lease(
+                row,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=require_active_lease,
+                ts=ts,
+            )
         validate_job_transition(IngestionJobState(row.state), target_state)
         row.state = target_state.value
-        now = _now_dt()
-        row.updated_at = now
+        row.updated_at = ts
 
         field_map = {
             "claimed_by_worker_id": ("claimed_by_worker_id", None),
@@ -410,7 +497,7 @@ class PostgresOrchestrationStore:
                 col_name, converter = field_map[key]
                 setattr(row, col_name, converter(val) if converter else val)
         if updates.get("cancellation_requested") and row.cancellation_requested_at is None:
-            row.cancellation_requested_at = now
+            row.cancellation_requested_at = ts
 
         self.db.flush()
         dto = _job_orm_to_dto(row)
@@ -500,19 +587,32 @@ class PostgresOrchestrationStore:
         worker_id: str,
         lease_seconds: int = 30,
         now: Optional[datetime] = None,
+        expected_attempt_count: Optional[int] = None,
+        raise_on_stale: bool = False,
     ) -> Optional[IngestionJobDTO]:
         org_uuid = self._bind_rls(tenant_id)
-        ts = now or _now_dt()
+        ts = self._db_now(now)
         row = self.db.execute(
             select(IngestionJobORM)
             .where(
                 IngestionJobORM.organization_id == org_uuid,
                 IngestionJobORM.id == UUID(job_id),
-                IngestionJobORM.claimed_by_worker_id == worker_id,
             )
             .with_for_update()
         ).scalar_one_or_none()
         if row is None:
+            return None
+        try:
+            self._validate_worker_lease(
+                row,
+                expected_worker_id=worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=True,
+                ts=ts,
+            )
+        except StaleWorkerLeaseError:
+            if raise_on_stale or expected_attempt_count is not None:
+                raise
             return None
         row.heartbeat_at = ts
         row.lease_expires_at = ts + timedelta(seconds=lease_seconds)

@@ -10,10 +10,13 @@ Provides:
 """
 from __future__ import annotations
 
+import copy
 import hashlib
+import logging
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Iterator, Optional
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -28,7 +31,10 @@ from app.modules.integrations.orchestration.schemas import (
     IngestionJobState,
     JobAttemptDTO,
     SourceRetrievalAuditDTO,
+    StaleWorkerLeaseError,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _now_dt() -> datetime:
@@ -122,16 +128,94 @@ class InMemoryOrchestrationStore:
             self._jobs[job.job_id] = job.model_copy(deep=True)
             return job.model_copy(deep=True)
 
+    @contextmanager
+    def atomic_batch(self, *, tenant_id: str) -> Iterator[None]:
+        """Transactional rollback boundary mirroring PostgresOrchestrationStore.atomic_batch()."""
+        with self._lock:
+            snap_jobs = copy.deepcopy(self._jobs)
+            snap_attempts = copy.deepcopy(self._attempts)
+            snap_checkpoints = copy.deepcopy(self._checkpoints)
+            snap_receipts = copy.deepcopy(self._receipts)
+            snap_versions = copy.deepcopy(self._record_versions)
+            snap_dlq = copy.deepcopy(self._dead_letters)
+            snap_audits = copy.deepcopy(self._audits)
+            try:
+                yield
+            except Exception:
+                self._jobs = snap_jobs
+                self._attempts = snap_attempts
+                self._checkpoints = snap_checkpoints
+                self._receipts = snap_receipts
+                self._record_versions = snap_versions
+                self._dead_letters = snap_dlq
+                self._audits = snap_audits
+                raise
+
+    def _validate_worker_lease(
+        self,
+        job: IngestionJobDTO,
+        *,
+        expected_worker_id: Optional[str],
+        expected_attempt_count: Optional[int],
+        require_active_lease: bool,
+        ts: datetime,
+    ) -> None:
+        exp = (
+            datetime.fromisoformat(job.lease_expires_at_utc.replace("Z", "+00:00"))
+            if job.lease_expires_at_utc
+            else None
+        )
+        is_expired = exp is None or exp <= ts
+        wrong_worker = expected_worker_id is not None and job.claimed_by_worker_id != expected_worker_id
+        stale_attempt = expected_attempt_count is not None and job.attempt_count != expected_attempt_count
+        inactive_state = require_active_lease and job.state not in ACTIVE_JOB_STATES
+        check_expiry = require_active_lease or expected_worker_id is not None
+        if wrong_worker or stale_attempt or inactive_state or (check_expiry and is_expired):
+            msg = (
+                f"Stale worker lease rejected for job '{job.job_id}' "
+                f"(expected=({expected_worker_id}, {expected_attempt_count}), "
+                f"actual=({job.claimed_by_worker_id}, {job.attempt_count}), state={job.state.value}, expired={is_expired})."
+            )
+            logger.warning("ingestion_stale_worker_lease_rejected", extra={"job_id": job.job_id})
+            raise StaleWorkerLeaseError(
+                msg,
+                job_id=job.job_id,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                actual_worker_id=job.claimed_by_worker_id,
+                actual_attempt_count=job.attempt_count,
+                actual_state=job.state.value,
+                lease_expired=is_expired,
+            )
+
     def transition_job(
-        self, *, tenant_id: str, job_id: str, target_state: IngestionJobState, **updates
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        target_state: IngestionJobState,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+        **updates,
     ) -> IngestionJobDTO:
         with self._lock:
             job = self._jobs.get(job_id)
             if job is None or job.tenant_id != tenant_id:
                 raise KeyError(f"Job '{job_id}' not found for tenant '{tenant_id}'.")
+            ts = now or _now_dt()
+            if expected_worker_id is not None or expected_attempt_count is not None or require_active_lease:
+                self._validate_worker_lease(
+                    job,
+                    expected_worker_id=expected_worker_id,
+                    expected_attempt_count=expected_attempt_count,
+                    require_active_lease=require_active_lease,
+                    ts=ts,
+                )
             validate_job_transition(job.state, target_state)
             updates["state"] = target_state
-            updates["updated_at_utc"] = _now_iso()
+            updates["updated_at_utc"] = ts.isoformat().replace("+00:00", "Z")
             updated = job.model_copy(update=updates)
             self._jobs[job_id] = updated
             return updated.model_copy(deep=True)
@@ -194,13 +278,33 @@ class InMemoryOrchestrationStore:
             return None
 
     def heartbeat(
-        self, *, tenant_id: str, job_id: str, worker_id: str, lease_seconds: int = 30
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        worker_id: str,
+        lease_seconds: int = 30,
+        now: Optional[datetime] = None,
+        expected_attempt_count: Optional[int] = None,
+        raise_on_stale: bool = False,
     ) -> Optional[IngestionJobDTO]:
         with self._lock:
             job = self._jobs.get(job_id)
-            if job is None or job.tenant_id != tenant_id or job.claimed_by_worker_id != worker_id:
+            if job is None or job.tenant_id != tenant_id:
                 return None
-            ts = _now_dt()
+            ts = now or _now_dt()
+            try:
+                self._validate_worker_lease(
+                    job,
+                    expected_worker_id=worker_id,
+                    expected_attempt_count=expected_attempt_count,
+                    require_active_lease=True,
+                    ts=ts,
+                )
+            except StaleWorkerLeaseError:
+                if raise_on_stale or expected_attempt_count is not None:
+                    raise
+                return None
             updated = job.model_copy(
                 update={
                     "heartbeat_at_utc": ts.isoformat().replace("+00:00", "Z"),

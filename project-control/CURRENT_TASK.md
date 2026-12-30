@@ -1,16 +1,18 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_22_WAVE_0A_PLAN_COMPLETE_AWAITING_PO_GO_AHEAD` *(Read-only Wave 0A readiness assessment & implementation plan complete; awaiting explicit Product Owner go-ahead before any Wave 0A implementation; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_23_WP07_COMPLETE_AWAITING_R01_R03_REVIEW_AND_C01_GO_AHEAD` *(WP-07A & WP-07B implemented & disposable-PG verified with zero schema changes; `R-01` & `R-03` remain formally OPEN pending closure review; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 22 (Wave 0A Readiness Assessment & Implementation Plan)
+## 1. Just Completed — Task 23 (WP-07A `R-01` Lease Fencing & WP-07B `R-03` Atomic DLQ Persistence)
 
-- **Status:** **`PASS` (Read-Only Assessment & Planning)** — zero application code, ORM, migration, or database modifications.
-- **Readiness Verdict:** Wave 0A (C01 Contract Price Amendment Assurance Workbench `WP-01`–`WP-06` + `R-01`/`R-03` backend hardening `WP-07A`/`WP-07B`) is **technically ready to implement on Migration `0012`** with **zero schema migrations** and **zero dependencies on Migration `0013`**, strictly subject to explicit Product Owner go-ahead.
-- **Deliverables:** `docs/architecture/task_22/SCC_TASK_22_WAVE_0A_READINESS_ASSESSMENT.md`, `SCC_TASK_22_WAVE_0A_IMPLEMENTATION_PLAN.md`, `SCC_TASK_22_R01_R03_HARDENING_PLAN.md`.
-- **Verified Baseline:** `supplier_contract_control` untouched at `0012_ingestion_orchestration` (`65` public tables); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; `R-01` and `R-03` remain explicitly `OPEN`.
+- **Status:** **`PASS`** — zero Alembic migrations, zero schema changes, zero frontend changes, zero Dev DB modifications.
+- **WP-07A (`R-01`):** Added `StaleWorkerLeaseError`, PostgreSQL `clock_timestamp()` time consistency, and atomic `(worker_id, attempt_count, active_state, lease_expires_at > now)` fencing in `transition_job()`, `heartbeat()`, `pipeline.py`, and `worker.py`.
+- **WP-07B (`R-03`):** Wrapped terminal `FAILED` (`transition_job` + `save_attempt` + `append_dead_letter`), `RETRY_PENDING`, and `CANCELLED` transitions inside `atomic_batch()` with fencing.
+- **Verification:** `test_worker_fencing_and_atomic_dlq_23.py` (**4 / 4 PASSED** on disposable PG `0012`); full backend regression suite (**40 / 40 PASSED**).
+- **Deliverables:** `docs/architecture/task_23/SCC_TASK_23_R01_WORKER_LEASE_FENCING_IMPLEMENTATION.md`, `SCC_TASK_23_R03_ATOMIC_DLQ_IMPLEMENTATION.md`, `SCC_TASK_23_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
+- **Risk Governance:** `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` until independent review sign-off); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`.
 
 ---
 

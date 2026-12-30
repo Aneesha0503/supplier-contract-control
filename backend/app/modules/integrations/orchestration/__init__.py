@@ -14,6 +14,7 @@ from app.modules.integrations.orchestration.schemas import (
     IngestionJobState,
     JobAttemptDTO,
     SourceRetrievalAuditDTO,
+    StaleWorkerLeaseError,
 )
 from app.modules.integrations.orchestration.store import (
     InMemoryOrchestrationStore,
@@ -38,6 +39,7 @@ __all__ = [
     "JobAttemptDTO",
     "PostgresDisposableQueueHelper",
     "SourceRetrievalAuditDTO",
+    "StaleWorkerLeaseError",
     "compute_durable_idempotency_key",
     "default_orchestration_store",
     "validate_job_transition",

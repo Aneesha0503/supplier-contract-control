@@ -69,6 +69,15 @@ class IngestionProcessingPipeline:
         page_size: int = 50,
     ) -> IngestionJobDTO:
         tenant_id = job.tenant_id
+        fence_kwargs = (
+            {
+                "expected_worker_id": job.claimed_by_worker_id,
+                "expected_attempt_count": job.attempt_count,
+                "require_active_lease": True,
+            }
+            if job.claimed_by_worker_id is not None
+            else {}
+        )
         cp = self.store.get_checkpoint(
             tenant_id=tenant_id,
             connector_code=job.connector_code,
@@ -91,7 +100,10 @@ class IngestionProcessingPipeline:
 
             # Step 1: RETRIEVING
             job = self.store.transition_job(
-                tenant_id=tenant_id, job_id=job.job_id, target_state=IngestionJobState.RETRIEVING
+                tenant_id=tenant_id,
+                job_id=job.job_id,
+                target_state=IngestionJobState.RETRIEVING,
+                **fence_kwargs,
             )
             page = connector.fetch_page(
                 entity_type=job.entity_type,
@@ -119,7 +131,10 @@ class IngestionProcessingPipeline:
 
             # Step 2: VALIDATING
             job = self.store.transition_job(
-                tenant_id=tenant_id, job_id=job.job_id, target_state=IngestionJobState.VALIDATING
+                tenant_id=tenant_id,
+                job_id=job.job_id,
+                target_state=IngestionJobState.VALIDATING,
+                **fence_kwargs,
             )
 
             # Process unstructured files through Task 6 Document Intelligence Foundation (quarantine preserved!)
@@ -195,6 +210,7 @@ class IngestionProcessingPipeline:
                     documents_processed=job.documents_processed,
                     quarantined_files=job.quarantined_files,
                     validation_failures=job.validation_failures,
+                    **fence_kwargs,
                 )
                 page_normalized: list[NormalizedRecordResult] = []
                 for env in page.records:
@@ -287,6 +303,7 @@ class IngestionProcessingPipeline:
                     validation_failures=job.validation_failures,
                     quarantined_files=job.quarantined_files,
                     cursor_token=page.next_cursor.cursor_token,
+                    **fence_kwargs,
                 )
 
                 # Advance checkpoint ONLY after page processing succeeds
@@ -332,4 +349,5 @@ class IngestionProcessingPipeline:
             lease_expires_at_utc=None,
             correlations_created=job.correlations_created,
             completed_at_utc=_now_iso(),
+            **fence_kwargs,
         )
