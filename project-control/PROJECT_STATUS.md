@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B `49f9a9a` | Task 21 `899f955` | Task 21A `46e5cef` | Task 22 `c816313` | Task 23 `7e76a48` | Task 23A `0ac48c3` | Task 23B Final Boundary Verification (this push)  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B `49f9a9a` | Task 21 `899f955` | Task 21A `46e5cef` | Task 22 `c816313` | Task 23 `7e76a48` | Task 23A `0ac48c3` | Task 23B `d916b30` | Task 23B-R Persistent Correlation Atomicity Verification (this push)  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Task 23B (Final Worker Persistence Boundary Verification) Completed — `COMPLETE WITH DOCUMENTED LIMITATIONS`** — fenced correlation handoff (`assert_active_lease()` + `final_batch_ctx`) with **zero schema migrations**; 11-suite backend regression **47 / 47 PASSED**; `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` pending independent governance sign-off). Reports published under `docs/architecture/task_23b/`.
+- **Current Phase:** **Task 23B-R (Persistent Correlation Same-Session Atomicity Verification) Completed** — real `PostgresCorrelationRepository(db, auto_commit=False)` + `PostgresOrchestrationStore(db).atomic_batch()` same-session commit, rollback, stale-worker rejection, RLS, and idempotency proven on ephemeral disposable PostgreSQL (`5/5 PASSED`, `0` app-code changes, `0` schema migrations); full 12-suite backend regression **52 / 52 PASSED** (`131.87s`); `R-01` & `R-03` remain formally `OPEN` with **`READY_FOR_CLOSURE_REVIEW`** recommendation pending independent governance sign-off. Reports published under `docs/architecture/task_23br/`.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.
@@ -21,12 +21,12 @@
 
 | Component | Current State | Notes |
 |---|---|---|
-| **Git Repository (`origin/main`)** | Starting baseline `10faaea` → Task 18B (this push) | Synced with GitHub via `PO-06`; `azure/main` intentionally untouched |
+| **Git Repository (`origin/main`)** | Starting baseline `d916b30` → Task 23B-R (this push) | Synced with GitHub via `PO-06`; `azure/main` intentionally untouched |
 | **Alembic Code Head** | `0013_correlation_persistence` (single head) | 67 ORM tables unified on `Base.metadata`; 67/67 classified in `db_privileges.py` |
 | **Dev DB (`supplier_contract_control`)** | **`0012_ingestion_orchestration`** (UNMODIFIED) | Owner `postgres`; 65 public tables (`64` app + `alembic_version`); `0` `cross_source_correlation*` tables; **`GAP-01` CLOSED** |
-| **Shared Test DB (`supplier_contract_control_test`)** | `0012_ingestion_orchestration` | Auto-managed by pytest `conftest.py`; all Task 18B PG tests run on ephemeral disposable `0012 -> 0013` DBs (`0` leftover DBs) |
+| **Shared Test DB (`supplier_contract_control_test`)** | `0012_ingestion_orchestration` | Auto-managed by pytest `conftest.py`; all Task 18B & 23B-R PG tests run on ephemeral disposable DBs (`0` leftover DBs) |
 | **Mock Source Systems (`sources/`)** | Operational & reused (zero modifications) | `ApexERP:8101`, `ApexDMS:8102`, `ApexQMS:8103`, `ApexMail:8104`, `Lab:8100` (129 deterministic files, 11 linked scenarios) |
-| **Latest Verified Test Runs** | Green | Backend Regression (8 suites: 18B PG + 10 + 16C + 16B + 15 + 12 + 13 + 13B): **36/36 passed** (`112.87s`); Frontend Vitest: **59/59 passed**; `tsc -b && vite build` clean (`14.75s`) |
+| **Latest Verified Test Runs** | Green | Backend Regression (12 suites: 23B-R + 23B + 23A + 23 + 15 + 12 + 18B + 10 + 16C + 16B + 13 + 13B): **52/52 passed** (`131.87s`); Frontend Vitest: **59/59 passed**; `tsc -b && vite build` clean (`14.75s`) |
 
 ---
 

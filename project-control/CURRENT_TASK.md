@@ -1,17 +1,17 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_23B_FINAL_VERIFICATION_COMPLETE_AWAITING_R01_R03_GOVERNANCE_CLOSURE` *(Final R-01 persistence boundary including correlation handoff verified on disposable PG `0012` with zero schema changes; `R-01` & `R-03` recommended READY_FOR_CLOSURE_REVIEW; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_23BR_ATOMICITY_VERIFICATION_COMPLETE_AWAITING_R01_R03_GOVERNANCE_CLOSURE` *(Real `PostgresCorrelationRepository(auto_commit=False)` same-session atomicity verified on ephemeral disposable PG `0012 -> 0013` with zero Dev DB changes; 12-suite backend regression `52/52 PASSED`; `R-01` & `R-03` formally `OPEN` / recommended `READY_FOR_CLOSURE_REVIEW`; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 23B (Final Worker Persistence Boundary Verification)
+## 1. Just Completed — Task 23B-R (Persistent Correlation Same-Session Atomicity Verification)
 
-- **Conclusion:** **`COMPLETE WITH DOCUMENTED LIMITATIONS`** (zero remaining material R-01 or R-03 technical gaps; zero migrations or schema changes).
-- **Remediation (`F-23B-01`):** Added `assert_active_lease()` (`SELECT ... FOR UPDATE` + DB `clock_timestamp()`) on `PostgresOrchestrationStore` & `InMemoryOrchestrationStore` and wrapped correlation handoff + final `transition_job(COMPLETED)` inside one fenced `atomic_batch()` in `pipeline.py`.
-- **Verification:** `test_worker_correlation_handoff_boundary_23b.py` (**3 / 3 PASSED** on disposable PG `0012`); full 11-suite backend regression (**47 / 47 PASSED**, `0` failed, `0` skipped).
-- **Deliverables:** `docs/architecture/task_23b/SCC_TASK_23B_CORRELATION_HANDOFF_VERIFICATION.md`, `SCC_TASK_23B_COMPLETE_PERSISTENCE_BOUNDARY_AUDIT.md`, `SCC_TASK_23B_FINAL_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
-- **Risk Governance:** `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` pending independent governance closure); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`.
+- **Conclusion:** **COMPLETE — Independent-review condition against Task 23B (`d916b30`) closed with real PostgreSQL proof.**
+- **Verified Configuration:** `PostgresCorrelationRepository(db, auto_commit=False)` flushes rather than commits and shares the exact SQLAlchemy `Session` and RLS context with `PostgresOrchestrationStore(db).atomic_batch()`. Separate-session and `auto_commit=True` configurations are explicitly documented as **UNSUPPORTED / UNSAFE** for worker pipeline injection.
+- **Verification:** `backend/tests/test_persistent_correlation_atomicity_23br.py` (**5 / 5 PASSED** in `9.35s` on ephemeral disposable PG under `scc_app` + RLS `ENABLE`+`FORCE`); full 12-suite backend regression (**52 / 52 PASSED**, `0` failed, `0` skipped in `131.87s`).
+- **Deliverables:** `docs/architecture/task_23br/SCC_TASK_23BR_PERSISTENT_CORRELATION_ATOMICITY_VERIFICATION.md`, `SCC_TASK_23BR_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
+- **Risk Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW` pending independent risk governance approval); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; `supplier_contract_control` remains strictly at `0012_ingestion_orchestration`.
 
 ---
 
