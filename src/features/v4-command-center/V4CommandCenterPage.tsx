@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, Globe2, Layers, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
+import { Building2, Database, Globe2, Layers, Play, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -21,10 +21,19 @@ import {
   recordV4FxRate,
   type V4GlobalAutomotiveSummaryBundle,
 } from '@/services/v4GlobalAutomotiveApi'
+import {
+  createV4DomainRecord,
+  getV4DomainCatalog,
+  listV4DomainRecords,
+  runV4DomainRules,
+  type V4DomainCatalogResponse,
+  type V4DomainRecordsResponse,
+  type V4RuleRunResponse,
+} from '@/services/v4DomainsApi'
 import type { V4OrgHierarchyBundle, V4ReferenceDataBundle } from '@/types/v4Foundation'
 import type { V4SupplierHierarchyBundle } from '@/types/v4SupplierMdm'
 
-type V4Tab = 'foundation' | 'suppliers' | 'operations' | 'global'
+type V4Tab = 'foundation' | 'suppliers' | 'operations' | 'global' | 'domains' | 'rules'
 
 export function V4CommandCenterPage() {
   const [activeTab, setActiveTab] = useState<V4Tab>('foundation')
@@ -36,6 +45,14 @@ export function V4CommandCenterPage() {
   const [supHier, setSupHier] = useState<V4SupplierHierarchyBundle | null>(null)
   const [ops, setOps] = useState<V4OperationsSummaryBundle | null>(null)
   const [globalAuto, setGlobalAuto] = useState<V4GlobalAutomotiveSummaryBundle | null>(null)
+  const [catalog, setCatalog] = useState<V4DomainCatalogResponse | null>(null)
+  const [selectedTable, setSelectedTable] = useState<string>('v4_rebate_programs')
+  const [domainRecords, setDomainRecords] = useState<V4DomainRecordsResponse | null>(null)
+  const [newRecCode, setNewRecCode] = useState('')
+  const [newRecName, setNewRecName] = useState('')
+  const [newRecAmount, setNewRecAmount] = useState('100000.0000')
+  const [ruleRunResult, setRuleRunResult] = useState<V4RuleRunResponse | null>(null)
+  const [runningRules, setRunningRules] = useState(false)
 
   // Quick live create inputs
   const [buCode, setBuCode] = useState('')
@@ -49,18 +66,22 @@ export function V4CommandCenterPage() {
     setLoading(true)
     setError(null)
     try {
-      const [r, o, s, op, g] = await Promise.all([
+      const [r, o, s, op, g, cat] = await Promise.all([
         fetchV4ReferenceData(),
         fetchV4OrgHierarchy(),
         fetchV4SupplierHierarchy(),
         fetchV4OperationsSummary(),
         fetchV4GlobalAutomotiveSummary(),
+        getV4DomainCatalog(),
       ])
       setRefData(r)
       setOrgHier(o)
       setSupHier(s)
       setOps(op)
       setGlobalAuto(g)
+      setCatalog(cat)
+      const recs = await listV4DomainRecords(selectedTable)
+      setDomainRecords(recs)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load V4 Command Center data')
     } finally {
@@ -123,11 +144,58 @@ export function V4CommandCenterPage() {
     }
   }
 
+  async function handleSelectTable(tname: string) {
+    setSelectedTable(tname)
+    try {
+      const recs = await listV4DomainRecords(tname)
+      setDomainRecords(recs)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load V4 entity records')
+    }
+  }
+
+  async function handleCreateDomainRecord() {
+    if (!newRecCode.trim() || !newRecName.trim()) return
+    setActionMsg(null)
+    try {
+      await createV4DomainRecord(selectedTable, {
+        record_code: newRecCode.trim(),
+        name: newRecName.trim(),
+        currency_code: 'USD',
+        amount_value: newRecAmount.trim() || undefined,
+      })
+      setNewRecCode('')
+      setNewRecName('')
+      setActionMsg(`Created live V4 record in ${selectedTable} (with forced RLS + audit_logs).`)
+      await handleSelectTable(selectedTable)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to create V4 canonical record')
+    }
+  }
+
+  async function handleRunV4Rules() {
+    setRunningRules(true)
+    setError(null)
+    setActionMsg(null)
+    try {
+      const res = await runV4DomainRules({ scenarios: ['C02', 'C05', 'P02', 'Q02'] })
+      setRuleRunResult(res)
+      setActionMsg(
+        `Executed ${res.runCode}: ${res.findingsCount} findings ($${res.totalExposureAmount} total exposure) persisted to PostgreSQL.`,
+      )
+      await loadAll()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to execute V4 deterministic rules')
+    } finally {
+      setRunningRules(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="SCC V4 Enterprise Command Center"
-        description="Live PostgreSQL V4 Canonical Schema (Migrations 0013–0018 · 117 Tables · 110 RLS Policies) across Platform, 3-Tier Supplier MDM, Assurance/A01 Finance, Monitoring & Global Automotive."
+        description="Live PostgreSQL V4 Canonical Schema (Single 0001_v4_baseline · 247 Tables · 240 Forced RLS Policies · 100% 225/225 Entity Coverage) across all 21 V4 Domains + Deterministic C02/C05/P02/Q02 Rules."
         actions={
           <Button variant="outline" size="sm" onClick={() => void loadAll()} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -214,6 +282,12 @@ export function V4CommandCenterPage() {
         </Button>
         <Button variant={activeTab === 'global' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('global')}>
           <Globe2 className="mr-1.5 h-4 w-4" /> Global Auto (EAM, Trade, FX, Sanctions)
+        </Button>
+        <Button variant={activeTab === 'domains' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('domains')}>
+          <Database className="mr-1.5 h-4 w-4" /> All 21 V4 Domains ({catalog?.totalCanonicalTables ?? 247})
+        </Button>
+        <Button variant={activeTab === 'rules' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('rules')}>
+          <Play className="mr-1.5 h-4 w-4" /> V4 Rules (C02/C05/P02/Q02)
         </Button>
       </div>
 
@@ -423,6 +497,126 @@ export function V4CommandCenterPage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Tab 5: All 21 V4 Domains Canonical Explorer */}
+      {activeTab === 'domains' && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Card className="lg:col-span-1">
+            <CardHeader>
+              <CardTitle className="text-base">
+                21 V4 Domains ({catalog?.dynamicEndpointTables ?? 130} Canonical Tables)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="max-h-[480px] overflow-y-auto space-y-3 text-xs">
+              {Object.entries(catalog?.domains ?? {}).map(([domain, entities]) => (
+                <div key={domain} className="space-y-1">
+                  <div className="font-semibold uppercase text-slate-600">
+                    {domain} ({entities.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {entities.map((ent) => (
+                      <Button
+                        key={ent.tableName}
+                        size="sm"
+                        variant={selectedTable === ent.tableName ? 'default' : 'outline'}
+                        className="h-6 px-2 text-[11px]"
+                        onClick={() => void handleSelectTable(ent.tableName)}
+                      >
+                        {ent.entityName}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-base">
+                Live Table: <code className="text-blue-700">{selectedTable}</code> ({domainRecords?.total ?? 0} rows)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+                <Input placeholder="Record Code" value={newRecCode} onChange={(e) => setNewRecCode(e.target.value)} />
+                <Input placeholder="Name" value={newRecName} onChange={(e) => setNewRecName(e.target.value)} />
+                <Input placeholder="Amount (USD)" value={newRecAmount} onChange={(e) => setNewRecAmount(e.target.value)} />
+                <Button size="sm" onClick={() => void handleCreateDomainRecord()}>Create V4 Record</Button>
+              </div>
+              <div className="space-y-2 text-xs">
+                {(domainRecords?.items ?? []).length === 0 ? (
+                  <p className="text-slate-500">No tenant-scoped rows in {selectedTable} yet.</p>
+                ) : (
+                  (domainRecords?.items ?? []).map((item) => (
+                    <div key={item.id} className="flex items-center justify-between rounded border p-2.5">
+                      <div>
+                        <span className="font-semibold">{item.recordCode}</span> — {item.name}
+                        {item.amountValue && (
+                          <span className="ml-2 font-mono text-slate-600">
+                            ({item.amountValue} {item.currencyCode ?? 'USD'})
+                          </span>
+                        )}
+                      </div>
+                      <Badge variant="emerald">{item.status}</Badge>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Tab 6: Deterministic V4 Assurance Rules (C02, C05, P02, Q02) */}
+      {activeTab === 'rules' && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">
+              Deterministic V4 Assurance Rules — C02 Rebates · C05 Tooling · P02 Late Delivery · Q02 Quality/PPAP
+            </CardTitle>
+            <Button size="sm" onClick={() => void handleRunV4Rules()} disabled={runningRules}>
+              <Play className="mr-1.5 h-4 w-4" />
+              {runningRules ? 'Evaluating PostgreSQL...' : 'Execute All 4 Rules Now'}
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4 text-xs">
+            {!ruleRunResult ? (
+              <p className="text-slate-600">
+                Click <strong>Execute All 4 Rules Now</strong> to run exact Decimal evaluations across{' '}
+                <code>v4_rebate_programs</code>, <code>v4_commercial_schedules</code>,{' '}
+                <code>v4_purchase_order_schedules</code>, and <code>v4_quality_certificates</code> and persist findings into{' '}
+                <code>v4_evaluation_runs</code>, <code>v4_findings</code>, <code>v4_evidence_assessments</code>, and{' '}
+                <code>audit_logs</code>.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-4 rounded bg-slate-50 p-3 font-medium">
+                  <span>Run: <code>{ruleRunResult.runCode}</code></span>
+                  <span>Findings: <strong>{ruleRunResult.findingsCount}</strong></span>
+                  <span>Total Exposure: <strong className="font-mono">${ruleRunResult.totalExposureAmount}</strong></span>
+                </div>
+                {ruleRunResult.findings.map((f) => (
+                  <div key={f.findingId} className="rounded border p-3 space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold">
+                        [{f.scenarioCode}] {f.findingCode} ({f.ruleId})
+                      </span>
+                      <span className="font-mono font-bold text-red-700">
+                        {f.financialExposureAmount} {f.currencyCode}
+                      </span>
+                    </div>
+                    <p className="text-slate-600">{f.explanation}</p>
+                    <p className="text-[11px] text-slate-400">
+                      Source: {f.sourceTable} ({f.sourceRecordCode}) · Evidence ID: {f.evidenceAssessmentId}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   )

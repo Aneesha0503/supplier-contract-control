@@ -52,6 +52,41 @@ export async function listV4DomainRecords(
   return res.data;
 }
 
+export interface V4RuleFindingItem {
+  findingId: string;
+  evidenceAssessmentId: string;
+  findingCode: string;
+  scenarioCode: string;
+  ruleId: string;
+  severity: string;
+  sourceTable: string;
+  sourceRecordCode: string;
+  financialExposureAmount: string;
+  currencyCode: string;
+  explanation: string;
+}
+
+export interface V4RuleRunResponse {
+  evaluationRunId: string;
+  runCode: string;
+  asOfDate: string;
+  scenariosEvaluated: string[];
+  findingsCount: number;
+  totalExposureAmount: string;
+  findings: V4RuleFindingItem[];
+}
+
+export async function runV4DomainRules(payload?: {
+  as_of_date?: string;
+  scenarios?: string[];
+}): Promise<V4RuleRunResponse> {
+  const res = await apiRequest<V4RuleRunResponse>('/v4/domains/evaluate/rules', {
+    method: 'POST',
+    body: JSON.stringify(payload ?? {}),
+  });
+  return res.data;
+}
+
 export async function createV4DomainRecord(
   entityTable: string,
   payload: {

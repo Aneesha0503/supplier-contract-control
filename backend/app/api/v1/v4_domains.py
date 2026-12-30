@@ -23,6 +23,7 @@ from app.core.db_privileges import POLICY_BY_TABLE, TablePrivilegeClass
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models import v4_core_domains_complete, v4_enterprise_domains_complete
+from app.modules.assurance.v4_domain_rules import evaluate_v4_domain_rules
 
 router = APIRouter(
     prefix="/v4/domains",
@@ -99,6 +100,28 @@ def api_get_v4_domain_catalog(
             "domains": by_domain,
         }
     )
+
+
+class RunV4DomainRulesRequest(BaseModel):
+    as_of_date: Optional[date] = None
+    scenarios: Optional[list[str]] = None
+
+
+@router.post("/evaluate/rules", status_code=201)
+def api_run_v4_domain_rules(
+    payload: RunV4DomainRulesRequest,
+    current_user: CurrentUser = Depends(require_permission("investigation:run_on_demand")),
+    db: Session = Depends(get_db),
+):
+    """Execute deterministic V4 C02/C05/P02/Q02 rules against live PostgreSQL tables."""
+    result = evaluate_v4_domain_rules(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        as_of_date=payload.as_of_date,
+        scenarios=payload.scenarios,
+    )
+    return make_response(result)
 
 
 @router.get("/{entity_table}")
