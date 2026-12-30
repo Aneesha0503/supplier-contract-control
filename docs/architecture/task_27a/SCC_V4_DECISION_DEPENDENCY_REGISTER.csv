@@ -1,0 +1,11 @@
+decision_id,decision_topic,verified_current_status,approval_authority,blocked_work_packages
+PO-02,Migration 0013 Dev DB application,APPLIED_ON_DEV_DB_0013_TO_0018 (Formal PO-02 register ratification recommended),Human Product Owner,WP-27C (already applied on Dev DB; ratify in DECISION_REGISTER.md)
+PO-03,organization_id vs platform.tenants physical rename,PENDING_PO_APPROVAL (v4_tenants additive bridge live on 0014+),Human Product Owner + Security,"WP-29A, WP-29B (decides whether to keep organization_id or rename to tenant_id)"
+PO-04,Split Goods/Services rates vs unified contract_lines cutover,PENDING_PO_APPROVAL (v4_contract_lines additive coexistence live on 0016+),Human Product Owner + Procurement,"WP-28B, WP-28D, WP-29B"
+PO-05,Phase 2C deferral of remaining 29 specialized entities,PENDING_PO_APPROVAL (core Wave 5 tables built; UBO/retention/secondary trade deferred),Human Product Owner + Legal/Finance,WP-29A
+R-01,Worker lease fencing risk closure,OPEN (READY_FOR_CLOSURE_REVIEW — engineering complete 23/23A/23B/23B-R),Enterprise Risk Governance,WP-29B & Live Ingestion
+R-03,Atomic failed-job/DLQ persistence risk closure,OPEN (READY_FOR_CLOSURE_REVIEW — engineering complete 23/23A),Enterprise Risk Governance,WP-29B & Live Ingestion
+D01/D08/D09/D13,"Residency, UBO privacy, prod KMS & retention/legal holds",OPEN,Security + Legal + Privacy,WP-29A (blocks 4 BLOCKED entities)
+D02/D03/D04/D05/D06,"Supplier MDM survivorship, Legal DoA precedence, Unified lines, Typed amendments, Ref data stewardship",OPEN,MDM + Legal + Procurement + Data Office,"WP-28A, WP-28B, WP-28C"
+D07,"Licensed FX, Tariff & Sanctions data providers",OPEN,Finance + Trade Compliance,WP-29A (live E01/E03/E04 feeds)
+D11/D12/D14/L-03,"Webhook/tombstone contract, Spend grain, Workflow engine scale, EAM ownership boundary",OPEN,Integration + Finance + Operations + Platform Arch,"WP-28A, WP-28E, WP-29A"

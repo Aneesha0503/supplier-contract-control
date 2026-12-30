@@ -1,23 +1,28 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `V4_WAVES_1_TO_5_COMPLETE_ALL_DOMAINS_AND_SCENARIOS_DEPLOYED_ON_DEV_DB` *(Migrations `0013`–`0018` verified on disposable PG and applied cleanly to `supplier_contract_control`; `118` public tables / `117` classified ORM tables / `110` RLS policies / `0` unforced RLS; zero regressions across existing logic)*
+**Workflow State:** `TASK_27A_COMPLETE_APPROVE_WITH_CONDITIONS_AWAITING_WP_27B_GO_AHEAD` *(Strictly read-only V4 architecture conformance audit and full-application alignment plan completed; 26 deliverables published under `docs/architecture/task_27a/`; zero application code, ORM, migration, or database changes)*
 
 ---
 
-## 1. Just Completed — V4 Wave 5 (Migration `0018`: Global Automotive & EAM Extension)
+## 1. Just Completed — SCC Task 27A (Complete V4 Architecture Conformance & Full Application Alignment Plan)
 
-- **Migration Applied to `supplier_contract_control`:** `0018_v4_global_auto_eam_trade` (`9` new V4 tables: `v4_maintenance_assets`, `v4_pm_plans`, `v4_work_order_task_results`, `v4_warranty_terms`, `v4_warranty_claims`, `v4_tariff_measures`, `v4_fx_rate_sets` [append-only trigger], `v4_sanctions_screenings`, `v4_risk_exposure_snapshots`), RLS `ENABLE`+`FORCE`, `117/117` `db_privileges.py` parity.
-- **Backend & Frontend Code:** `backend/app/models/v4_global_automotive.py`, `backend/app/api/v1/v4_global_automotive.py` (`/api/v1/v4/global-automotive/*`), `src/types/v4GlobalAutomotive.ts`, `src/services/v4GlobalAutomotiveApi.ts`, `backend/tests/test_v4_wave5_global_automotive_37.py` (`2/2 PASSED`).
-- **Cumulative V4 Shift Summary (`0013` → `0018`):** `50` new additive V4 canonical tables (`67` → `117` ORM tables), `5` new live FastAPI V4 routers (`/api/v1/v4/foundation`, `/v4/suppliers`, `/v4/contracts`, `/v4/operations`, `/v4/global-automotive`), `5` TypeScript V4 type/API client modules, `100%` existing SCC business logic preserved.
+- **Executive Assessment:** `docs/architecture/task_27a/SCC_TASK_27A_EXECUTIVE_ASSESSMENT.md` (answers all 17 executive questions; recommendation: **`APPROVE WITH CONDITIONS`**).
+- **Deliverables Published (`26` files):** `15` machine-readable CSV matrices/crosswalks + `11` architecture/roadmap Markdown reports under `docs/architecture/task_27a/`.
+- **Key Verified Findings:**
+  - `225` canonical V4 entities: `11` `COMPLETE` (`4.9%`), `34` `PARTIAL` (`15.1%`), `49` `LEGACY_REUSE` (`21.8%`), `98` `MISSING` (`43.6%`), `4` `BLOCKED` (`1.8%`), `29` `DEFERRED` (`12.9%`).
+  - Dev DB `supplier_contract_control` verified read-only at `0018_v4_global_auto_eam_trade` (`118` public tables, `110` RLS policies / `0` unforced, `31` triggers, `468` FKs).
+  - Top immediate gaps: missing granular RBAC/SoD/`audit_logs` on all `36` `/api/v1/v4/*` endpoints (`SEC-02`/`SEC-05`/`SEC-10`), residual `InMemoryEvaluationRepository` in `supplier_assurance_eval.py` (`SCH-GAP-10`), `commercial` domain at `0%`, and `17` legacy UI screens still calling legacy APIs.
+  - Non-negotiable invariant enforced: `public.correlation_links` locked as `PRESERVE_PERMANENTLY_DO_NOT_MODIFY`.
 
 ---
 
-## 2. Recommended Next Product Implementation Options (Awaiting Product Owner Direction)
+## 2. Recommended Execution Sequence (From Task 27A Roadmap)
 
-| Priority | Option / Task | Schema Migration? | Target Capability / Blocker | Gate Required |
+| Priority | Work Package | Schema Migration? | Governance Gate | Scope |
 |---:|---|:---:|---|---|
-| 1 | **Wave 0A — No-Migration Product Delivery:** Wire C01 live UI workbench (`C01CanonicalUpsertAdapter` + temporal resolution + case escalation) & close `R-01`/`R-03` on deployed `0012` tables | **NO** | Capabilities 1, 2, 3, 4; `R-01`, `R-03` | Product Owner go-ahead |
-| 2 | **Task 18C (`PO-02`):** Controlled application of Migration `0013_correlation_persistence` to `supplier_contract_control` + wire `pipeline.py` (`F-03`) | **YES (`0013` — Dev DB Apply)** | `GAP-02` closure on Dev DB | Explicit `PO-02` approval |
-| 3 | **Wave 1 / Task 19:** Unified Assurance Evaluation Persistence (`evaluation_targets`, `findings`, `case_findings`) | **YES (`0014`)** | `GAP-03` closure | Separate PO approval |
-| 4 | **Wave 2 / Task 20:** Continuous Monitoring, Outbound Communication & `A01` Credit Entitlement Ledger | **YES (`0015`)** | `GAP-06`, `GAP-07`, `A01` | Separate PO approval |
+| **1 (Immediate)** | **`WP-27B`** | **NO** | **None (Ready Now)** | Add granular `require_permission()`, SoD guards, and `audit_logs` emission to all `36` `/api/v1/v4/*` endpoints + automated security tests. |
+| **2 (Immediate)** | **`WP-27C`** | **NO** | **None (Ready Now)** | Replace `InMemoryEvaluationRepository` in `supplier_assurance_eval.py` with PostgreSQL repository on `0017` `v4_evaluation_runs`/`v4_findings`/`v4_assurance_cases`; wire C01 E2E. |
+| **3** | **`WP-27D`** | **YES (`0019`)** | `PO-03`, `PO-04` | Implement `commercial` domain (`6` core entities: rebates, escalations, tooling amortization, penalties, surcharges). |
+| **4** | **`WP-28A`** | **YES (`0020`)** | `PO-04` | `procurement` bridge (`contract_line_id` + 5 entities), `quality` (5), `evidence` bundles/assessments (5, preserving `correlation_links`), `identity_merge_events`. |
+| **5** | **`WP-28B` / `WP-28C` / `WP-28D` / `WP-29A` / `WP-29B`** | `0021`–`0023+` | `D11`, `D12`, `PO-05`, `R-01`/`R-03` | Webhooks/tombstones/retention, unified 7-capability V4 frontend (retiring mock fallbacks), monitoring/analytics, 6-gate legacy retirement, Phase 2C Global Automotive. |

@@ -1,0 +1,208 @@
+router_file,http_method,route_path,route_category,v4_target_prefix,parity_status,deprecation_gate
+assurance.py,GET,/api/v1/assurance/rules,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,POST,/api/v1/assurance/evaluate/purchase-orders/{po_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,POST,/api/v1/assurance/evaluate/invoices/{invoice_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,POST,/api/v1/assurance/evaluate/purchase-orders/{po_id}/invoices,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id}/lines,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id}/exposure,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id}/trace,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id}/rules,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,GET,/api/v1/assurance/evaluations/{evaluation_id}/unresolved,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+assurance.py,POST,/api/v1/assurance/evaluations/{evaluation_id}/checks/{check_id}/escalate,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+auth.py,POST,/api/v1/auth/login,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+auth.py,POST,/api/v1/auth/logout,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+auth.py,GET,/api/v1/auth/me,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+auth.py,GET,/api/v1/admin/organizations,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,GET,/api/v1/assurance/cases,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,POST,/api/v1/assurance/cases,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,GET,/api/v1/assurance/cases/{case_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,POST,/api/v1/assurance/cases/{case_id}/transition,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,POST,/api/v1/assurance/cases/{case_id}/evidence,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,PATCH,/api/v1/assurance/cases/{case_id}/evidence/{evidence_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,POST,/api/v1/assurance/cases/{case_id}/settlement,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+cases.py,PATCH,/api/v1/assurance/cases/{case_id}/capa,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/versions,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/versions,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/amendments,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/amendments,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/amendments/{amendment_id}/transition,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/authoritative-terms,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/authority-history,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/obligations,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/obligations,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/obligations/{obligation_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/obligations/{obligation_id}/review,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/obligations/{obligation_id}/correct,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/obligations/{obligation_id}/transition,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/obligations/{obligation_id}/history,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/clauses,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/clauses,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/clauses/{clause_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,POST,/api/v1/contract-knowledge/contracts/{contract_id}/conflicts/{conflict_id}/resolve,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_knowledge.py,GET,/api/v1/contract-knowledge/contracts/{contract_id}/evidence,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/versions/current,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/versions/resolve,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/versions/correction,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/versions,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/versions/{version_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/versions/{version_id}/attach-document,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/versions/{version_id}/supersede,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/versions/{version_id}/activate,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/versions/{version_id}/terminate,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/amendments,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/amendments,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,GET,/api/v1/contracts/{contract_id}/amendments/{amendment_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/amendments/{amendment_id}/transition,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contract_versioning.py,POST,/api/v1/contracts/{contract_id}/amendments/{amendment_id}/execute,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contracts.py,GET,/api/v1/contracts,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contracts.py,POST,/api/v1/contracts,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contracts.py,GET,/api/v1/contracts/{contract_id},LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+contracts.py,POST,/api/v1/contracts/{contract_id}/obligations/{obligation_id}/verify,LEGACY,/api/v1/v4/contract,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,POST,/api/v1/correlation/correlate,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,GET,/api/v1/correlation/relationships,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,GET,/api/v1/correlation/relationships/pending,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,GET,/api/v1/correlation/relationships/{correlation_id},LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,GET,/api/v1/correlation/relationships/{correlation_id}/history,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,POST,/api/v1/correlation/relationships/{correlation_id}/approve,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,POST,/api/v1/correlation/relationships/{correlation_id}/reject,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+correlation.py,POST,/api/v1/correlation/relationships/{correlation_id}/revoke,LEGACY,/api/v1/v4/mapping,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+documents.py,GET,/api/v1/documents,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+documents.py,POST,/api/v1/documents,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+documents.py,GET,/api/v1/documents/{document_id}/versions,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/pending,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/runs,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/runs/{run_id},LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/runs/{run_id}/facts,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/facts/{fact_id}/evidence,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/facts/{fact_id}/approve,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/facts/{fact_id}/reject,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/facts/{fact_id}/request-correction,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/facts/{fact_id}/corrections,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,GET,/api/v1/doc-intel/review/facts/{fact_id}/corrections,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/corrections/{correction_id}/decision,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/obligations/{obligation_id}/decision,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+extraction_review.py,POST,/api/v1/doc-intel/review/runs/{run_id}/escalate,LEGACY,/api/v1/v4/document,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+governance.py,GET,/api/v1/dashboard/overview,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+governance.py,GET,/api/v1/audit-trail,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+governance.py,GET,/api/v1/settings,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+governance.py,PUT,/api/v1/settings,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+health.py,GET,/api/v1/health,LEGACY,/api/v1/v4/platform,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/capabilities,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,POST,/api/v1/integrations/ingestion/jobs,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/jobs,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/jobs/{job_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/jobs/{job_id}/history,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,POST,/api/v1/integrations/ingestion/jobs/{job_id}/cancel,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,POST,/api/v1/integrations/ingestion/jobs/{job_id}/retry,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/checkpoints,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/errors,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,POST,/api/v1/integrations/ingestion/errors/{dead_letter_id}/replay,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+ingestion_orchestration.py,GET,/api/v1/integrations/ingestion/audit,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/sources,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/sources,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,PATCH,/api/v1/integrations/sources/{source_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/health,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/events,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/events,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/events/{event_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/events/{event_id}/retry,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/sources/{source_id}/sync-fixtures,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/worker/process,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/batches,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/batches/{batch_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/sources/{source_id}/checkpoints,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/master-mappings,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/master-mappings,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,PATCH,/api/v1/integrations/master-mappings/{mapping_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/mappings/unified,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/quarantine,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/quarantine/{record_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/quarantine/{record_id}/resolve,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/quarantine/replay,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/correlation-links,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/correlation-links/integrity-check,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/correlation-links,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/correlation-links/{link_id}/verify,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/correlation-links/{link_id}/dispute,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/connections/catalog,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/connections,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/connections,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/connections/test-draft,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/connections/{connection_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,PATCH,/api/v1/integrations/connections/{connection_id},LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/connections/{connection_id}/deactivate,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,POST,/api/v1/integrations/connections/{connection_id}/test,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+integrations.py,GET,/api/v1/integrations/normalization/readiness,LEGACY,/api/v1/v4/integration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/rules,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,POST,/api/v1/assurance/services/evaluate/work-orders/{work_order_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,POST,/api/v1/assurance/services/evaluate/entry-sheets/{entry_sheet_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,POST,/api/v1/assurance/services/evaluate/invoices/{invoice_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id},LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id}/findings,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id}/exposure,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id}/sla,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id}/trace,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+services_assurance.py,GET,/api/v1/assurance/services/evaluations/{evaluation_id}/evidence,LEGACY,/api/v1/v4/assurance,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/rules,LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,POST,/api/v1/assurance/supplier-evaluations/evaluate/suppliers/{supplier_code},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,POST,/api/v1/assurance/supplier-evaluations/evaluate/purchase-orders/{po_number},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,POST,/api/v1/assurance/supplier-evaluations/evaluate/invoices/{invoice_number},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,POST,/api/v1/assurance/supplier-evaluations/evaluate/contracts/{contract_number},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/history,LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/findings,LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/findings/{finding_id},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/findings/{finding_id}/evidence,LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+supplier_assurance_eval.py,GET,/api/v1/assurance/supplier-evaluations/{evaluation_id},LEGACY,/api/v1/v4/assurance,PARTIAL,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,GET,/api/v1/suppliers,LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,POST,/api/v1/suppliers,LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,PATCH,/api/v1/suppliers/{supplier_id},LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,GET,/api/v1/suppliers/{supplier_id},LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,GET,/api/v1/integrations/mappings,LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,POST,/api/v1/integrations/mappings,LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+suppliers.py,PATCH,/api/v1/integrations/mappings/{mapping_id},LEGACY,/api/v1/v4/supplier,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+v4_contracts.py,GET,/api/v1/v4/contracts/{contract_id}/v4-overview,V4,/api/v1/v4/contracts/{contract_id}/v4-overview,PARTIAL,Canonical V4
+v4_contracts.py,POST,/api/v1/v4/contracts/{contract_id}/parties,V4,/api/v1/v4/contracts/{contract_id}/parties,PARTIAL,Canonical V4
+v4_contracts.py,POST,/api/v1/v4/contracts/{contract_id}/lines,V4,/api/v1/v4/contracts/{contract_id}/lines,PARTIAL,Canonical V4
+v4_contracts.py,POST,/api/v1/v4/contracts/lines/{line_id}/pricing-terms,V4,/api/v1/v4/contracts/lines/{line_id}/pricing-terms,PARTIAL,Canonical V4
+v4_contracts.py,GET,/api/v1/v4/contracts/lines/{line_id}/resolve-price,V4,/api/v1/v4/contracts/lines/{line_id}/resolve-price,PARTIAL,Canonical V4
+v4_contracts.py,POST,/api/v1/v4/contracts/amendments/{amendment_id}/changes,V4,/api/v1/v4/contracts/amendments/{amendment_id}/changes,PARTIAL,Canonical V4
+v4_contracts.py,POST,/api/v1/v4/contracts/amendments/{amendment_id}/signatories,V4,/api/v1/v4/contracts/amendments/{amendment_id}/signatories,PARTIAL,Canonical V4
+v4_contracts.py,GET,/api/v1/v4/contracts/documents/{document_id}/versions,V4,/api/v1/v4/contracts/documents/{document_id}/versions,PARTIAL,Canonical V4
+v4_foundation.py,GET,/api/v1/v4/foundation/reference-data,V4,/api/v1/v4/foundation/reference-data,COMPLETE,Canonical V4
+v4_foundation.py,GET,/api/v1/v4/foundation/hierarchy,V4,/api/v1/v4/foundation/hierarchy,COMPLETE,Canonical V4
+v4_foundation.py,POST,/api/v1/v4/foundation/business-units,V4,/api/v1/v4/foundation/business-units,COMPLETE,Canonical V4
+v4_foundation.py,GET,/api/v1/v4/foundation/tolerance-profiles,V4,/api/v1/v4/foundation/tolerance-profiles,COMPLETE,Canonical V4
+v4_foundation.py,POST,/api/v1/v4/foundation/tolerance-profiles,V4,/api/v1/v4/foundation/tolerance-profiles,COMPLETE,Canonical V4
+v4_foundation.py,GET,/api/v1/v4/foundation/approval-matrices,V4,/api/v1/v4/foundation/approval-matrices,COMPLETE,Canonical V4
+v4_foundation.py,POST,/api/v1/v4/foundation/approval-matrices,V4,/api/v1/v4/foundation/approval-matrices,COMPLETE,Canonical V4
+v4_global_automotive.py,GET,/api/v1/v4/global-automotive/summary,V4,/api/v1/v4/global-automotive/summary,PARTIAL,Canonical V4
+v4_global_automotive.py,POST,/api/v1/v4/global-automotive/assets,V4,/api/v1/v4/global-automotive/assets,PARTIAL,Canonical V4
+v4_global_automotive.py,POST,/api/v1/v4/global-automotive/tariffs,V4,/api/v1/v4/global-automotive/tariffs,PARTIAL,Canonical V4
+v4_global_automotive.py,POST,/api/v1/v4/global-automotive/fx-rates,V4,/api/v1/v4/global-automotive/fx-rates,PARTIAL,Canonical V4
+v4_global_automotive.py,POST,/api/v1/v4/global-automotive/sanctions/screenings,V4,/api/v1/v4/global-automotive/sanctions/screenings,PARTIAL,Canonical V4
+v4_global_automotive.py,POST,/api/v1/v4/global-automotive/sanctions/screenings/{screening_id}/review,V4,/api/v1/v4/global-automotive/sanctions/screenings/{screening_id}/review,PARTIAL,Canonical V4
+v4_operations.py,GET,/api/v1/v4/operations/summary,V4,/api/v1/v4/operations/summary,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/findings,V4,/api/v1/v4/operations/findings,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/cases/{case_id}/findings/{finding_id},V4,/api/v1/v4/operations/cases/{case_id}/findings/{finding_id},PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/credit-entitlements,V4,/api/v1/v4/operations/credit-entitlements,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/credit-entitlements/{entitlement_id}/apply,V4,/api/v1/v4/operations/credit-entitlements/{entitlement_id}/apply,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/communications/outbound,V4,/api/v1/v4/operations/communications/outbound,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/monitoring/rules,V4,/api/v1/v4/operations/monitoring/rules,PARTIAL,Canonical V4
+v4_operations.py,POST,/api/v1/v4/operations/analytics/spend-facts,V4,/api/v1/v4/operations/analytics/spend-facts,PARTIAL,Canonical V4
+v4_suppliers.py,GET,/api/v1/v4/suppliers/hierarchy,V4,/api/v1/v4/suppliers/hierarchy,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/groups,V4,/api/v1/v4/suppliers/groups,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/legal-entities,V4,/api/v1/v4/suppliers/legal-entities,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/sites,V4,/api/v1/v4/suppliers/sites,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/site-approvals,V4,/api/v1/v4/suppliers/site-approvals,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/merge-candidates,V4,/api/v1/v4/suppliers/merge-candidates,COMPLETE,Canonical V4
+v4_suppliers.py,POST,/api/v1/v4/suppliers/merge-candidates/{candidate_id}/review,V4,/api/v1/v4/suppliers/merge-candidates/{candidate_id}/review,COMPLETE,Canonical V4
+workflows.py,GET,/api/v1/workflows/approvals,LEGACY,/api/v1/v4/configuration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+workflows.py,GET,/api/v1/workflows/inbox,LEGACY,/api/v1/v4/configuration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+workflows.py,POST,/api/v1/workflows/approvals,LEGACY,/api/v1/v4/configuration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off
+workflows.py,PATCH,/api/v1/workflows/approvals/{approval_id},LEGACY,/api/v1/v4/configuration,LEGACY_REUSE,Retire only after 100% V4 parity + PO sign-off

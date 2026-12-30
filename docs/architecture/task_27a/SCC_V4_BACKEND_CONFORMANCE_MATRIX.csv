@@ -1,0 +1,23 @@
+router_file,router_type,endpoint_count,v4_domains,conformance_status,transition_strategy,current_persistence_and_logic,required_v4_alignment
+backend/app/api/v1/assurance.py,LEGACY,12,"assurance, procurement, finance",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,Goods Assurance 20 deterministic rules + C01 temporal price,Read v4_contract_lines/pricing_terms & emit v4_findings
+backend/app/api/v1/auth.py,LEGACY,4,platform,LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,JWT+jti revocation + brute-force rate limit,Add IdP federation & v4_role_bindings resolution
+backend/app/api/v1/cases.py,LEGACY,8,assurance,LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,10-state assurance_cases FSM & recovery_claims,Link M:N v4_case_findings & v4_credit_entitlements
+backend/app/api/v1/contract_knowledge.py,LEGACY,22,"contract, obligation",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,"0010 contract clauses, obligations & conflicts",Link to v4_obligation_versions & v4_contract_lines
+backend/app/api/v1/contract_versioning.py,LEGACY,14,contract,LEGACY_REUSE,RETAIN_VIA_V4_ADAPTER,0007/0008 immutable contract_versions SECURITY DEFINER,Keep DB security boundary; link v4_document_versions & v4_amendment_changes
+backend/app/api/v1/contracts.py,LEGACY,4,contract,LEGACY_REUSE,ADAPT_TO_V4,Legacy contract headers & JSONB price_schedule,Unify with /api/v1/v4/contracts parties & lines
+backend/app/api/v1/correlation.py,LEGACY,8,"mapping, evidence",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,0013 PostgresCorrelationRepository,Preserve correlation_links; align with V4 evidence_assessments
+backend/app/api/v1/documents.py,LEGACY,3,document,LEGACY_REUSE,ADAPT_TO_V4,Legacy documents upload/metadata,Write immutable v4_document_versions on every upload/replacement
+backend/app/api/v1/extraction_review.py,LEGACY,13,"document, obligation",LEGACY_REUSE,RETAIN_VIA_V4_ADAPTER,"0009 AI extraction runs, facts & human review",Link extracted facts to v4_document_versions & v4_obligation_versions
+backend/app/api/v1/governance.py,LEGACY,4,"platform, configuration",LEGACY_REUSE,REPLACE_AFTER_PARITY,organization_settings + audit_logs,Migrate tolerances/approvals to v4_tolerance_profiles & v4_approval_matrices
+backend/app/api/v1/health.py,LEGACY,1,platform,LEGACY_REUSE,RETAIN_COMPATIBLE,PostgreSQL SELECT 1 health check,No V4 replacement needed
+backend/app/api/v1/ingestion_orchestration.py,LEGACY,11,integration,LEGACY_REUSE,RETAIN_VIA_V4_ADAPTER,0012 durable PG queue + R-01/R-03 fencing + build_production_ingestion_pipeline,Wire live worker loop to build_production_ingestion_pipeline
+backend/app/api/v1/integrations.py,LEGACY,35,"integration, mapping",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,"Source connections, unified mappings & sync",Add V4 webhook/tombstone event contract (D11)
+backend/app/api/v1/services_assurance.py,LEGACY,11,"assurance, maintenance, procurement",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,Services SLA/WorkOrder/SES assurance,Unify with v4_contract_lines + v4_work_order_task_results
+backend/app/api/v1/supplier_assurance_eval.py,LEGACY,10,assurance,PARTIAL,REPLACE_WITH_V4,InMemoryEvaluationRepository (GAP-03 legacy route),Replace InMemoryEvaluationRepository with v4_evaluation_runs & v4_findings
+backend/app/api/v1/suppliers.py,LEGACY,7,supplier,LEGACY_REUSE,ADAPT_TO_V4,Legacy flat suppliers CRUD & identity queue,Unify with /api/v1/v4/suppliers 3-tier MDM
+backend/app/api/v1/v4_contracts.py,V4,8,"contract, document",PARTIAL,CANONICAL_V4_TARGET,V4 Wave 3 Multi-party/Hybrid Lines/Pricing (8 endpoints),"Add require_permission(), audit_logs & wire into ContractsPage"
+backend/app/api/v1/v4_foundation.py,V4,7,"platform, organisation, configuration",COMPLETE,CANONICAL_V4_TARGET,V4 Wave 1 live PG router (7 endpoints),"Add require_permission(), audit_logs & RBAC CRUD"
+backend/app/api/v1/v4_global_automotive.py,V4,6,"maintenance, quality, trade, finance, risk",PARTIAL,CANONICAL_V4_TARGET,V4 Wave 5 EAM/Tariffs/FX/Sanctions (6 endpoints),Add Warranty Claim & PM Task Result endpoints + SoD on sanctions review
+backend/app/api/v1/v4_operations.py,V4,8,"assurance, finance, communication, monitoring, analytics",PARTIAL,CANONICAL_V4_TARGET,V4 Wave 4 Findings/A01 Credits/Comm/Monitoring/Spend (8 endpoints),"Add require_permission(), monitoring scheduler & outbound email transport"
+backend/app/api/v1/v4_suppliers.py,V4,7,"supplier, mapping",COMPLETE,CANONICAL_V4_TARGET,V4 Wave 2 3-tier Supplier MDM (7 endpoints),"Add require_permission(), SoD on merge review & identifier CRUD"
+backend/app/api/v1/workflows.py,LEGACY,4,"configuration, assurance",LEGACY_REUSE,REFACTOR_TO_V4_SERVICE,approval_workflows SoD,Drive from v4_approval_matrices

@@ -1,0 +1,25 @@
+route_path,page_component,v4_domains,frontend_status,uses_mock_or_legacy,required_v4_redesign
+/,DashboardPage,"analytics, assurance",LEGACY_REUSE,Yes,Migrate KPIs to v4_spend_facts & v4_findings
+/v4-command-center,V4CommandCenterPage,"platform, organisation, supplier, finance, assurance, monitoring, analytics, maintenance, trade, risk",COMPLETE,No,Live V4 workspace; add Contracts & Approvals inline tabs + Vitest tests
+/ai-assistant,ConversationalAiPage,"document, assurance",MISSING,Yes,Replace mock engine with controlled V4 RAG/evidence query service
+/suppliers,SuppliersPage,"supplier, mapping",LEGACY_REUSE,Yes,Switch to 3-tier /api/v1/v4/suppliers/hierarchy
+/suppliers/:supplierId,SupplierDetailPage,"supplier, quality, risk",LEGACY_REUSE,Yes,"Display legal entities, sites, site approvals & sanctions screenings"
+/contracts,ContractsPage,"contract, obligation",LEGACY_REUSE,Yes,Add V4 multi-party & unified hybrid contract_lines tabs
+/contracts/:contractId,ContractDetailPage,"contract, commercial, document",LEGACY_REUSE,Yes,"Surface v4_contract_parties, v4_contract_lines, half-open pricing & v4_document_versions"
+/goods-assurance,GoodsAssurancePage,"assurance, procurement, finance",PARTIAL,Yes,Remove mock fallback; consume unified v4_findings & v4_contract_lines
+/services-assurance,ServicesAssurancePage,"assurance, maintenance",LEGACY_REUSE,Yes,"Unify with v4_maintenance_assets, v4_pm_plans & v4_work_order_task_results"
+/obligations-recovery,ObligationsRecoveryPage,"obligation, finance",LEGACY_REUSE,Yes,Wire to v4_credit_entitlements & v4_credit_applications (A01)
+/assurance-cases,AssuranceCasesPage,"assurance, communication",LEGACY_REUSE,Yes,Show M:N v4_case_findings & v4_communication_threads
+/assurance-cases/:caseId,AssuranceCaseDetailPage,"assurance, communication, evidence",LEGACY_REUSE,Yes,Add outbound supplier email thread panel & linked v4_findings
+/documents,DocumentsPage,"document, evidence",LEGACY_REUSE,Yes,Show immutable v4_document_versions timeline (X12)
+/evidence-correlation,EvidenceCorrelationPage,"mapping, evidence",LEGACY_REUSE,Yes,Backed by 0013 PG; add v4_identity_merge_candidates review
+/integrations,IntegrationsPage,"integration, mapping",LEGACY_REUSE,Yes,Add V4 webhook/tombstone monitor & connector health
+/event-monitoring,EventMonitoringPage,monitoring,MISSING,Yes,Wire directly to /api/v1/v4/operations/summary monitoring rules & alerts
+/workflows,WorkflowsPage,"configuration, assurance",LEGACY_REUSE,Yes,Drive approval thresholds from /api/v1/v4/foundation/approval-matrices
+/audit-trail,AuditTrailPage,platform,LEGACY_REUSE,Yes,Retain append-only audit_logs + include V4 mutation audit events
+/settings,SettingsPage,"platform, configuration",LEGACY_REUSE,Yes,Switch tolerances/RBAC to v4_tolerance_profiles & v4_role_bindings
+/erp-simulator,ErpSimulatorPage,integration (external demo),NOT_APPLICABLE,Yes,Standalone demo simulator; keep isolated from native SCC
+/email-simulator,EmailSimulatorPage,communication (external demo),NOT_APPLICABLE,Yes,Standalone demo simulator; keep isolated from native SCC
+/qms-simulator,QmsSimulatorPage,quality (external demo),NOT_APPLICABLE,Yes,Standalone demo simulator; keep isolated from native SCC
+/document-simulator,DocumentSimulatorPage,document (external demo),NOT_APPLICABLE,Yes,Standalone demo simulator; keep isolated from native SCC
+*,Navigate to /,platform,NOT_APPLICABLE,Yes,Preserve

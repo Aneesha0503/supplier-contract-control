@@ -1,0 +1,24 @@
+stage_no,lifecycle_stage,data_source_type,tables_and_components,conformance_status,gap_summary
+1,Source document ingestion,Unstructured (DMS/CLM/Email PDF/DOCX),"documents, v4_document_versions, ingestion_jobs",PARTIAL,MinIO + ClamAV + 0012 queue built; auto-trigger from DMS pending
+2,Document classification,Unstructured (PDF/DOCX/EML),document_extraction_runs,LEGACY_REUSE,Task 7 deterministic/AI classifier implemented
+3,Document version identification,Structured (DMS metadata) + Unstructured (SHA-256),v4_document_versions (0016),PARTIAL,Immutable v4_document_versions deployed; wire upload pipeline
+4,Text extraction & OCR,Unstructured (PDF/Scanned images),"doc_intel/parsers.py, ocr.py",LEGACY_REUSE,Task 6 PyMuPDF/DOCX/OCR foundation complete
+5,Clause and obligation identification,Unstructured (Contract/Amendment text),"contract_clauses, document_obligation_candidates",LEGACY_REUSE,Task 7/8B extraction & persistence complete
+6,Obligation classification,Unstructured + Structured (Taxonomy),"obligations, document_obligation_candidates",LEGACY_REUSE,Category/type taxonomy exists; align with V4 reference sets
+7,Entity and party identification,Structured (CLM/MDM) + Unstructured (Signature block),"v4_contract_parties, v4_supplier_legal_entities",PARTIAL,V4 tables deployed (0015/0016); link extractor to v4_contract_parties
+8,Obligation owner identification,Structured (HR/RBAC/Org hierarchy),"users, v4_business_units, v4_role_bindings",PARTIAL,v4_role_bindings deployed; owner assignment workflow pending
+9,Effective date and deadline extraction,Unstructured (Clauses) + Structured (CLM dates),"contract_versions, v4_obligation_versions",PARTIAL,v4_obligation_versions deployed; wire extraction promotion
+10,Frequency and recurrence identification,Unstructured (SLA/PM clauses) + Structured (PM plans),"v4_pm_plans, v4_obligation_versions",PARTIAL,Recurrence JSON supported; structured calendar engine pending
+11,Trigger and condition extraction,Unstructured (Penalty/Rebate triggers),"v4_obligation_versions, v4_monitoring_rules",PARTIAL,Trigger evaluation rules partially implemented
+12,Financial and commercial obligation extraction,Structured (ERP/CLM pricing) + Unstructured (Rebates),"v4_contract_lines, v4_contract_pricing_terms",PARTIAL,Pricing terms deployed (0016); commercial rebates missing
+13,Evidence requirement identification,Unstructured (Audit/Cert clauses) + Structured (QMS),"v4_supplier_site_approvals, evidence_items",PARTIAL,Missing dedicated V4 evidence_requirements table
+14,Confidence scoring,Unstructured (AI extraction engine),"document_extracted_facts, document_obligation_candidates",LEGACY_REUSE,Implemented in 0009 (double precision confidence)
+15,Human validation and review,Structured (RBAC/SoD UI),"document_review_decisions, document_fact_corrections",LEGACY_REUSE,Task 8B PostgreSQL HITL review gate complete
+16,Canonical obligation creation,Structured (Promoted from HITL + CLM),"obligations, v4_obligation_versions",PARTIAL,Task 8B->13 promotion writes obligations; wire v4_obligation_versions
+17,Contract and supplier association,Structured (CLM + MDM),"contracts, v4_contract_parties, v4_supplier_legal_entities",PARTIAL,Linked to legacy contracts/suppliers; link v4_contract_lines
+18,Obligation lifecycle management,Structured (12-state FSM),"obligations, obligation_state_transitions",LEGACY_REUSE,Task 13B PG FSM & append-only transitions complete
+19,Monitoring and evaluation,Structured (ERP/QMS/EAM + Site calendars),"v4_monitoring_rules, v4_monitoring_alerts, v4_site_calendars",PARTIAL,Tables deployed (0014/0017); background scheduler worker pending
+20,Breach and exception identification,Structured (Deterministic Assurance Engines),"v4_findings, assurance_checks",PARTIAL,Goods/Services engines run; emit unified v4_findings
+21,Evidence correlation,Structured + Unstructured,"cross_source_correlations, correlation_links",LEGACY_REUSE,0013 PG deployed & Task 23B-R same-session atomicity proven
+22,Assurance and case creation,Structured (Case FSM),"assurance_cases, v4_case_findings, v4_credit_entitlements",PARTIAL,M:N v4_case_findings & A01 credits deployed (0017); wire escalation
+23,Audit and reporting,Structured (Append-only logs & Analytics),"audit_logs, v4_spend_facts",PARTIAL,Append-only audit_logs live; V4 obligation compliance dashboard pending

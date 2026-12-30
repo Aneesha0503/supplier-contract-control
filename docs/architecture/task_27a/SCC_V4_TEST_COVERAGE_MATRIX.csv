@@ -1,0 +1,18 @@
+test_category,existing_test_files,coverage_assessment,task_27a_execution_status
+Schema & ORM parity,"test_v4_wave1..5, test_privilege_parity_p1t13g.py",117/117 ORM == DB == db_privileges.py verified,Executed in Wave 5 (11/11 passed)
+Migration upgrades,"test_v4_wave1..5, test_ingestion_orchestration_pg_p1t15.py",Fresh 0001->0018 upgrade verified on disposable PG,Executed in Wave 5 (11/11 passed)
+Migration rollback,"test_v4_wave1..5, test_correlation_persistence_pg_18b.py",0018->0017->0016->0015->0014->0013 downgrade/re-upgrade verified,Executed in Wave 5 (11/11 passed)
+Cross-tenant isolation,"test_rls_session_hardening_2d34.py, test_v4_wave1..5",RLS ENABLE+FORCE under scc_app verified on all V4 waves,Executed in Wave 5 (11/11 passed)
+Domain service behaviour,"test_contract_knowledge_p1t13.py, test_v4_wave1..5",Core V4 domain logic tested; dedicated V4 service unit tests thin,Partial — expand unit tests for V4 services
+API contracts,"test_v4_wave1..5, test_evidence_correlation_p1t10.py",All 5 V4 routers tested via FastAPI TestClient,Partial — add negative RBAC/SoD contract tests on V4 routes
+Frontend workflows,12 Vitest files (59 tests),59/59 passed in Task 27A (2.70s); no dedicated Vitest test for V4CommandCenterPage yet,Executed in Task 27A (59/59 passed); add V4CommandCenterPage tests
+Integration mapping,"test_structured_normalization_p1t9.py, test_ingestion_orchestration_p1t12.py",10/10 non-DB tests passed in Task 27A (1.10s); V4 target upserts not yet tested,Executed in Task 27A (10/10 passed)
+Obligation extraction,"test_doc_intel_foundation_p1t6.py, test_semantic_extraction_p1t7.py, test_extraction_review_pg_p1t8b.py",Legacy 0009/0010 pipeline verified; v4_obligation_versions promotion untested,Not re-executed in Task 27A (prior green)
+Contract amendments,"test_contract_versioning_0007.py, 0008, step2, test_v4_wave3_contracts_docs_30.py",0007/0008 immutability & 0016 typed changes verified,Not re-executed in Task 27A (prior green)
+Pricing,"test_c01_temporal_price_and_case_escalation_16b.py, test_v4_wave3_contracts_docs_30.py",Both legacy C01 & V4 half-open pricing verified,Not re-executed in Task 27A (prior green)
+Evidence lineage,"test_correlation_persistence_pg_18b.py, test_persistent_correlation_atomicity_23br.py",Same-session correlation atomicity verified (5/5 passed in 23B-R),Not re-executed in Task 27A (prior green)
+Assurance workflows,"test_financial_assurance_2c3.py, test_services_assurance_e2e_2d33.py, test_supplier_assurance_eval_p1t11.py",Goods/Services/Eval tested; legacy-to-V4 finding bridge untested,Not re-executed in Task 27A (prior green)
+Financial calculations,"src/domain/__tests__/moneyMath.test.ts, test_v4_wave4_ops_analytics_34.py",Exact Decimal & A01 over-apply guards verified,moneyMath executed in Task 27A (5/5 passed)
+Monitoring & analytics,test_v4_wave4_ops_analytics_34.py,Monitoring rules & spend facts CRUD verified; alert trigger scheduler untested,Not re-executed in Task 27A (prior green)
+End-to-end scenarios,"test_c01_canonical_upsert_e2e_16c.py, test_evidence_correlation_p1t10.py",C01 E2E proven; G02/S07/E03/E04/E01/A03 full E2E not yet built,Partial — C01 only
+Legacy-to-V4 parity,None dedicated yet,GAP: No automated parity test suite comparing legacy vs V4 outputs before retirement,MISSING — mandatory before legacy retirement

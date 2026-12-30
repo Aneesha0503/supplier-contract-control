@@ -1,0 +1,25 @@
+route_path,page_component,frontend_service_files,backend_endpoints_called,v4_alignment_status,target_v4_api
+/,DashboardPage,src/services/dashboardService.ts,/api/v1/assurance/*,LEGACY_REUSE,Migrate KPIs to v4_spend_facts & v4_findings
+/v4-command-center,V4CommandCenterPage,"v4FoundationApi, v4SupplierMdmApi, v4OperationsApi, v4GlobalAutomotiveApi",/api/v1/v4/*,COMPLETE,Live V4 workspace; add Contracts & Approvals inline tabs + Vitest tests
+/ai-assistant,ConversationalAiPage,src/features/ai-assistant/aiMockEngine.ts,Mock only (no live backend),MISSING,Replace mock engine with controlled V4 RAG/evidence query service
+/suppliers,SuppliersPage,src/services/supplierService.ts,/api/v1/suppliers,LEGACY_REUSE,Switch to 3-tier /api/v1/v4/suppliers/hierarchy
+/suppliers/:supplierId,SupplierDetailPage,src/services/supplierService.ts,/api/v1/suppliers/{id},LEGACY_REUSE,"Display legal entities, sites, site approvals & sanctions screenings"
+/contracts,ContractsPage,"src/services/contractService.ts, contractKnowledgeApi.ts","/api/v1/contracts, /api/v1/contract-knowledge",LEGACY_REUSE,Add V4 multi-party & unified hybrid contract_lines tabs
+/contracts/:contractId,ContractDetailPage,src/services/contractService.ts,/api/v1/contracts/{id},LEGACY_REUSE,"Surface v4_contract_parties, v4_contract_lines, half-open pricing & v4_document_versions"
+/goods-assurance,GoodsAssurancePage,src/services/goodsAssuranceApi.ts,/api/v1/assurance/* (+ mock fallback),PARTIAL,Remove mock fallback; consume unified v4_findings & v4_contract_lines
+/services-assurance,ServicesAssurancePage,src/services/servicesAssuranceApi.ts,/api/v1/services-assurance/*,LEGACY_REUSE,"Unify with v4_maintenance_assets, v4_pm_plans & v4_work_order_task_results"
+/obligations-recovery,ObligationsRecoveryPage,src/services/assuranceService.ts,"/api/v1/cases, /api/v1/contract-knowledge",LEGACY_REUSE,Wire to v4_credit_entitlements & v4_credit_applications (A01)
+/assurance-cases,AssuranceCasesPage,src/services/assuranceService.ts,/api/v1/cases,LEGACY_REUSE,Show M:N v4_case_findings & v4_communication_threads
+/assurance-cases/:caseId,AssuranceCaseDetailPage,src/services/assuranceService.ts,/api/v1/cases/{id},LEGACY_REUSE,Add outbound supplier email thread panel & linked v4_findings
+/documents,DocumentsPage,"src/services/enterpriseService.ts, extractionReviewApi.ts","/api/v1/documents, /api/v1/extraction-review",LEGACY_REUSE,Show immutable v4_document_versions timeline (X12)
+/evidence-correlation,EvidenceCorrelationPage,src/services/correlationEngineApi.ts,/api/v1/correlation/*,LEGACY_REUSE,Backed by 0013 PG; add v4_identity_merge_candidates review
+/integrations,IntegrationsPage,"src/services/integrationsApi.ts, ingestionOrchestrationApi.ts",/api/v1/integrations/*,LEGACY_REUSE,Add V4 webhook/tombstone monitor & connector health
+/event-monitoring,EventMonitoringPage,src/services/enterpriseService.ts,Static/legacy metrics,MISSING,Wire directly to /api/v1/v4/operations/summary monitoring rules & alerts
+/workflows,WorkflowsPage,src/services/governanceService.ts,/api/v1/workflows,LEGACY_REUSE,Drive approval thresholds from /api/v1/v4/foundation/approval-matrices
+/audit-trail,AuditTrailPage,src/services/governanceService.ts,/api/v1/governance/audit-logs,LEGACY_REUSE,Retain append-only audit_logs + include V4 mutation audit events
+/settings,SettingsPage,src/services/rulesAndIntegrationsService.ts,/api/v1/governance/settings,LEGACY_REUSE,Switch tolerances/RBAC to v4_tolerance_profiles & v4_role_bindings
+/erp-simulator,ErpSimulatorPage,src/simulators/erp/erpStore.ts,Client-side demo simulator,NOT_APPLICABLE,Standalone demo simulator; keep isolated from native SCC
+/email-simulator,EmailSimulatorPage,src/simulators/email/emailStore.ts,Client-side demo simulator,NOT_APPLICABLE,Standalone demo simulator; keep isolated from native SCC
+/qms-simulator,QmsSimulatorPage,src/simulators/qms/qmsStore.ts,Client-side demo simulator,NOT_APPLICABLE,Standalone demo simulator; keep isolated from native SCC
+/document-simulator,DocumentSimulatorPage,src/simulators/documents/documentStore.ts,Client-side demo simulator,NOT_APPLICABLE,Standalone demo simulator; keep isolated from native SCC
+*,Navigate to /,None,Fallback redirect,NOT_APPLICABLE,Preserve
