@@ -36,8 +36,15 @@ def _assert_dedicated_test_database(url: str) -> None:
 
 
 def _metadata_truncate_sql() -> str:
-    """Build TRUNCATE statement strictly scoped to SQLAlchemy Base.metadata tables."""
-    table_names = sorted(Base.metadata.tables.keys())
+    """Build TRUNCATE statement strictly scoped to mutable SQLAlchemy Base.metadata tables (preserving static v4_ref_* seeds)."""
+    static_ref_tables = {
+        "v4_ref_countries",
+        "v4_ref_currencies",
+        "v4_ref_incoterms",
+        "v4_ref_languages",
+        "v4_ref_units_of_measure",
+    }
+    table_names = sorted(t for t in Base.metadata.tables.keys() if t not in static_ref_tables)
     assert len(table_names) >= 22, "Expected SQLAlchemy Base.metadata tables to be registered."
     quoted = ", ".join(f'public."{name}"' for name in table_names)
     return f"TRUNCATE TABLE {quoted} CASCADE"

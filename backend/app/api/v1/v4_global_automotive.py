@@ -16,9 +16,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.entities import AuditLog
 from app.models.v4_global_automotive import (
     V4FxRateSetORM,
     V4MaintenanceAssetORM,
@@ -137,7 +139,7 @@ class ReviewSanctionsRequest(BaseModel):
 @router.post("/assets", status_code=201)
 def api_create_v4_asset(
     payload: CreateAssetRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("org:manage")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -151,6 +153,17 @@ def api_create_v4_asset(
         criticality=payload.criticality.upper(),
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_GLOBAL_AUTOMOTIVE",
+        action="V4_ASSET_CREATED",
+        entity_type="v4_maintenance_assets",
+        entity_ref=row.asset_code,
+        details=f"Created maintenance asset {row.asset_code} ({row.name})",
+        after_state={"id": str(row.id), "asset_code": row.asset_code, "criticality": row.criticality},
+    )
     db.commit()
     return make_response({"id": str(row.id), "assetCode": row.asset_code, "name": row.name})
 
@@ -158,7 +171,7 @@ def api_create_v4_asset(
 @router.post("/tariffs", status_code=201)
 def api_create_v4_tariff_measure(
     payload: CreateTariffMeasureRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("rules:edit")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -176,6 +189,17 @@ def api_create_v4_tariff_measure(
         valid_to=payload.valid_to,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_GLOBAL_AUTOMOTIVE",
+        action="V4_TARIFF_MEASURE_CREATED",
+        entity_type="v4_tariff_measures",
+        entity_ref=row.measure_code,
+        details=f"Created tariff measure {row.measure_code} (HS {row.hs_code}, duty={row.duty_rate_pct}%)",
+        after_state={"id": str(row.id), "measure_code": row.measure_code, "duty_rate_pct": str(row.duty_rate_pct)},
+    )
     db.commit()
     return make_response(
         {"id": str(row.id), "measureCode": row.measure_code, "dutyRatePct": str(row.duty_rate_pct)}
@@ -185,7 +209,7 @@ def api_create_v4_tariff_measure(
 @router.post("/fx-rates", status_code=201)
 def api_record_v4_fx_rate(
     payload: RecordFxRateRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("recovery:record_settlement")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -201,6 +225,17 @@ def api_record_v4_fx_rate(
         source_version=payload.source_version,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_GLOBAL_AUTOMOTIVE",
+        action="V4_FX_RATE_RECORDED",
+        entity_type="v4_fx_rate_sets",
+        entity_ref=f"{row.base_currency_code}/{row.quote_currency_code}:{row.fixing_date.isoformat()}",
+        details=f"Recorded immutable FX rate {row.base_currency_code}/{row.quote_currency_code}={row.exchange_rate} ({row.provider_source})",
+        after_state={"id": str(row.id), "exchange_rate": str(row.exchange_rate)},
+    )
     db.commit()
     return make_response(
         {
@@ -216,7 +251,7 @@ def api_record_v4_fx_rate(
 @router.post("/sanctions/screenings", status_code=201)
 def api_record_v4_sanctions_screening(
     payload: CreateSanctionsScreeningRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("investigation:run_on_demand")),
     db: Session = Depends(get_db),
 ):
     """X10 invariant: always enters PENDING_HUMAN_REVIEW; never auto-determines guilt."""
@@ -233,6 +268,17 @@ def api_record_v4_sanctions_screening(
         review_status="PENDING_HUMAN_REVIEW",
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_GLOBAL_AUTOMOTIVE",
+        action="V4_SANCTIONS_SCREENING_RECORDED",
+        entity_type="v4_sanctions_screenings",
+        entity_ref=str(row.id),
+        details=f"Recorded sanctions screening {row.screening_code} (provider={row.list_provider}, status=PENDING_HUMAN_REVIEW)",
+        after_state={"id": str(row.id), "screening_code": row.screening_code, "review_status": row.review_status},
+    )
     db.commit()
     return make_response(
         {"id": str(row.id), "screeningCode": row.screening_code, "reviewStatus": row.review_status}
@@ -243,7 +289,7 @@ def api_record_v4_sanctions_screening(
 def api_review_v4_sanctions_screening(
     screening_id: UUID,
     payload: ReviewSanctionsRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:verify_mapping")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -255,9 +301,36 @@ def api_review_v4_sanctions_screening(
     )
     if row is None:
         raise ApiException(status_code=404, code="SCREENING_NOT_FOUND", message="Sanctions screening not found.")
+    # Maker-checker Separation of Duties (SoD): actor who recorded the screening cannot review/override it
+    recorder_audit = db.scalar(
+        select(AuditLog).where(
+            AuditLog.organization_id == current_user.organization_id,
+            AuditLog.action == "V4_SANCTIONS_SCREENING_RECORDED",
+            AuditLog.entity_ref == str(screening_id),
+        )
+    )
+    if recorder_audit is not None and recorder_audit.actor_id == current_user.id:
+        raise ApiException(
+            status_code=403,
+            code="SOD_VIOLATION",
+            message="Separation of Duties violation: the actor who recorded a sanctions screening cannot review or override it.",
+        )
+    prev_status = row.review_status
     row.review_status = payload.review_status
     row.reviewed_by_actor_id = current_user.id
     row.review_notes = payload.review_notes
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_GLOBAL_AUTOMOTIVE",
+        action="V4_SANCTIONS_SCREENING_REVIEWED",
+        entity_type="v4_sanctions_screenings",
+        entity_ref=str(row.id),
+        details=f"Reviewed sanctions screening {row.screening_code}: {prev_status} -> {row.review_status}",
+        before_state={"review_status": prev_status},
+        after_state={"review_status": row.review_status, "reviewed_by_actor_id": str(current_user.id)},
+    )
     db.commit()
     return make_response(
         {"id": str(row.id), "reviewStatus": row.review_status, "reviewedByActorId": str(row.reviewed_by_actor_id)}

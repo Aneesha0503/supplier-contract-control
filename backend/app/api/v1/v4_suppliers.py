@@ -14,9 +14,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models.v4_supplier_mdm import (
     V4IdentityMergeCandidateORM,
     V4SupplierGroupORM,
@@ -167,7 +168,7 @@ def api_get_v4_supplier_hierarchy(
 @router.post("/groups", status_code=201)
 def api_create_v4_supplier_group(
     payload: CreateSupplierGroupRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -179,6 +180,17 @@ def api_create_v4_supplier_group(
         headquarters_country_code=payload.headquarters_country_code.strip().upper(),
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_SUPPLIER_GROUP_CREATED",
+        entity_type="v4_supplier_groups",
+        entity_ref=row.group_code,
+        details=f"Created V4 supplier group {row.group_code} ({row.name})",
+        after_state={"id": str(row.id), "group_code": row.group_code, "name": row.name},
+    )
     db.commit()
     return make_response(
         {"id": str(row.id), "groupCode": row.group_code, "name": row.name, "status": row.status}
@@ -188,7 +200,7 @@ def api_create_v4_supplier_group(
 @router.post("/legal-entities", status_code=201)
 def api_create_v4_supplier_legal_entity(
     payload: CreateSupplierLegalEntityRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -204,6 +216,17 @@ def api_create_v4_supplier_legal_entity(
         duns_number=payload.duns_number,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_SUPPLIER_LEGAL_ENTITY_CREATED",
+        entity_type="v4_supplier_legal_entities",
+        entity_ref=row.entity_code,
+        details=f"Created V4 supplier legal entity {row.entity_code} ({row.legal_name})",
+        after_state={"id": str(row.id), "entity_code": row.entity_code, "legal_name": row.legal_name},
+    )
     db.commit()
     return make_response(
         {
@@ -219,7 +242,7 @@ def api_create_v4_supplier_legal_entity(
 @router.post("/sites", status_code=201)
 def api_create_v4_supplier_site(
     payload: CreateSupplierSiteRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -235,6 +258,17 @@ def api_create_v4_supplier_site(
         timezone=payload.timezone,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_SUPPLIER_SITE_CREATED",
+        entity_type="v4_supplier_sites",
+        entity_ref=row.site_code,
+        details=f"Created V4 supplier site {row.site_code} ({row.name})",
+        after_state={"id": str(row.id), "site_code": row.site_code, "site_type": row.site_type},
+    )
     db.commit()
     return make_response(
         {
@@ -250,7 +284,7 @@ def api_create_v4_supplier_site(
 @router.post("/site-approvals", status_code=201)
 def api_create_v4_site_approval(
     payload: CreateSiteApprovalRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -267,6 +301,17 @@ def api_create_v4_site_approval(
         status="APPROVED",
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_SITE_APPROVAL_CREATED",
+        entity_type="v4_supplier_site_approvals",
+        entity_ref=str(row.id),
+        details=f"Approved supplier site {row.supplier_site_id} ({row.certificate_type})",
+        after_state={"id": str(row.id), "certificate_type": row.certificate_type, "status": row.status},
+    )
     db.commit()
     return make_response(
         {
@@ -283,7 +328,7 @@ def api_create_v4_site_approval(
 @router.post("/merge-candidates", status_code=201)
 def api_create_v4_merge_candidate(
     payload: CreateMergeCandidateRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:review_identity_candidates")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -298,9 +343,20 @@ def api_create_v4_merge_candidate(
         match_score=payload.match_score,
         match_reasons_json=payload.match_reasons,
         status="PENDING_REVIEW",
-        proposed_by_actor=current_user.full_name,
+        proposed_by_actor=f"{current_user.id}|{current_user.full_name}",
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_MERGE_CANDIDATE_PROPOSED",
+        entity_type="v4_identity_merge_candidates",
+        entity_ref=str(row.id),
+        details=f"Proposed merge {row.source_entity_id} -> {row.target_entity_id} (score={row.match_score})",
+        after_state={"id": str(row.id), "status": row.status, "match_score": str(row.match_score)},
+    )
     db.commit()
     return make_response(
         {
@@ -315,7 +371,7 @@ def api_create_v4_merge_candidate(
 def api_review_v4_merge_candidate(
     candidate_id: UUID,
     payload: ReviewMergeCandidateRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("supplier:verify_mapping")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -327,10 +383,31 @@ def api_review_v4_merge_candidate(
     )
     if row is None:
         raise ApiException(status_code=404, code="MERGE_CANDIDATE_NOT_FOUND", message="Merge candidate not found.")
+    # Maker-checker Separation of Duties (SoD): proposer cannot review their own merge candidate
+    proposer = (row.proposed_by_actor or "").strip()
+    if proposer and (proposer == current_user.full_name or proposer.startswith(f"{current_user.id}|")):
+        raise ApiException(
+            status_code=403,
+            code="SOD_VIOLATION",
+            message="Separation of Duties violation: the actor who proposed a merge candidate cannot approve or reject it.",
+        )
+    prev_status = row.status
     row.status = payload.decision
     row.reviewed_by_actor_id = current_user.id
     row.reviewed_at = datetime.now(timezone.utc)
     row.decision_reason = payload.decision_reason
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_SUPPLIERS",
+        action="V4_MERGE_CANDIDATE_REVIEWED",
+        entity_type="v4_identity_merge_candidates",
+        entity_ref=str(row.id),
+        details=f"Reviewed merge candidate {row.id}: {prev_status} -> {row.status} ({row.decision_reason})",
+        before_state={"status": prev_status},
+        after_state={"status": row.status, "reviewed_by_actor_id": str(current_user.id)},
+    )
     db.commit()
     return make_response(
         {

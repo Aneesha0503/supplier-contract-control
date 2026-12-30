@@ -15,9 +15,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models.v4_contracts_docs import (
     V4AmendmentChangeORM,
     V4AmendmentSignatoryORM,
@@ -137,7 +138,7 @@ def api_get_v4_contract_overview(
 def api_add_v4_contract_party(
     contract_id: UUID,
     payload: CreateContractPartyRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -159,6 +160,17 @@ def api_add_v4_contract_party(
         effective_to=payload.effective_to,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_CONTRACTS",
+        action="V4_CONTRACT_PARTY_ADDED",
+        entity_type="v4_contract_parties",
+        entity_ref=str(row.id),
+        details=f"Added {row.party_role} party to contract {contract_id}",
+        after_state={"id": str(row.id), "contract_id": str(contract_id), "party_role": row.party_role},
+    )
     db.commit()
     return make_response({"id": str(row.id), "partyRole": row.party_role})
 
@@ -167,7 +179,7 @@ def api_add_v4_contract_party(
 def api_add_v4_contract_line(
     contract_id: UUID,
     payload: CreateContractLineRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -186,6 +198,17 @@ def api_add_v4_contract_line(
         line_cap_amount=payload.line_cap_amount,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_CONTRACTS",
+        action="V4_CONTRACT_LINE_ADDED",
+        entity_type="v4_contract_lines",
+        entity_ref=f"{contract_id}:{row.line_number}",
+        details=f"Added V4 contract line #{row.line_number} ({row.item_code}, unit_price={row.unit_price})",
+        after_state={"id": str(row.id), "line_number": row.line_number, "unit_price": str(row.unit_price)},
+    )
     db.commit()
     return make_response(
         {
@@ -202,7 +225,7 @@ def api_add_v4_contract_line(
 def api_add_v4_pricing_term(
     line_id: UUID,
     payload: CreatePricingTermRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -218,6 +241,17 @@ def api_add_v4_pricing_term(
         valid_to=payload.valid_to,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_CONTRACTS",
+        action="V4_PRICING_TERM_ADDED",
+        entity_type="v4_contract_pricing_terms",
+        entity_ref=str(row.id),
+        details=f"Added pricing term on line {line_id}: {row.unit_price} {row.currency_code} [{row.valid_from}, {row.valid_to})",
+        after_state={"id": str(row.id), "unit_price": str(row.unit_price), "valid_from": row.valid_from.isoformat()},
+    )
     db.commit()
     return make_response(
         {
@@ -267,7 +301,7 @@ def api_resolve_v4_line_price(
 def api_add_v4_amendment_change(
     amendment_id: UUID,
     payload: CreateAmendmentChangeRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("contract:amend")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -283,6 +317,17 @@ def api_add_v4_amendment_change(
         effective_date=payload.effective_date,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_CONTRACTS",
+        action="V4_AMENDMENT_CHANGE_ADDED",
+        entity_type="v4_amendment_changes",
+        entity_ref=str(row.id),
+        details=f"Recorded amendment change {row.change_type} on {row.field_path} (amendment={amendment_id})",
+        after_state={"id": str(row.id), "change_type": row.change_type, "field_path": row.field_path},
+    )
     db.commit()
     return make_response({"id": str(row.id), "changeType": row.change_type, "fieldPath": row.field_path})
 
@@ -291,7 +336,7 @@ def api_add_v4_amendment_change(
 def api_add_v4_amendment_signatory(
     amendment_id: UUID,
     payload: CreateAmendmentSignatoryRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("contract:amend")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -306,6 +351,17 @@ def api_add_v4_amendment_signatory(
         doa_limit_amount=payload.doa_limit_amount,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_CONTRACTS",
+        action="V4_AMENDMENT_SIGNATORY_ADDED",
+        entity_type="v4_amendment_signatories",
+        entity_ref=str(row.id),
+        details=f"Recorded signatory {row.signatory_name} ({row.party_side}, verified={row.authority_verified})",
+        after_state={"id": str(row.id), "signatory_name": row.signatory_name, "authority_verified": row.authority_verified},
+    )
     db.commit()
     return make_response(
         {"id": str(row.id), "signatoryName": row.signatory_name, "authorityVerified": row.authority_verified}

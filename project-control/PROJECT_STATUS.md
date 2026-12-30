@@ -10,9 +10,9 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Single V4 Database Baseline (`PO-07`) Hardened & Verified; Ready for `WP-27B` & `WP-27C`.**
-- **Current Application State:** **Hybrid Transitional Application on a Consolidated V4 Database Baseline** (`117` canonical/legacy application tables + `alembic_version` in one `0001_v4_baseline.py`; `17` legacy routers / `171` endpoints + `5` V4 routers / `36` endpoints; `18` legacy UI pages + `/v4-command-center`).
-- **Recommended Immediate Next Task (`Zero Schema Changes, Zero PO Gates`):** **`WP-27B`** — Enforce granular `require_permission()` RBAC, maker-checker SoD guards, and transactional `audit_logs` emission across all `36` `/api/v1/v4/*` endpoints, followed by **`WP-27C`** (retire `InMemoryEvaluationRepository` onto `v4_evaluation_runs`/`v4_findings`).
+- **Current Phase:** **Single V4 Database Baseline (`PO-07`) + `WP-27B` (V4 API RBAC, SoD & Audit Logging) Complete & Verified; Ready for `WP-27C`.**
+- **Current Application State:** **Hybrid Transitional Application on a Consolidated V4 Database Baseline** (`117` canonical/legacy application tables + `alembic_version` in one `0001_v4_baseline.py`; `17` legacy routers / `171` endpoints + `5` hardened V4 routers / `36` endpoints with granular RBAC, SoD & `audit_logs`; `18` legacy UI pages + `/v4-command-center`).
+- **Recommended Immediate Next Task (`Zero Schema Changes, Zero PO Gates`):** **`WP-27C`** — Retire `InMemoryEvaluationRepository` in `supplier_assurance_eval.py` onto existing `v4_evaluation_runs`/`v4_findings`/`v4_assurance_cases` tables and wire C01 end-to-end.
 
 ---
 
@@ -25,7 +25,7 @@
 | **Primary SCC App DB (`supplier_contract_control`)** | **`0001_v4_baseline`** (comprehensive catalog parity verified) | `117` app tables + `alembic_version`, `110` forced RLS (`0` unforced), `17` functions, `16` triggers, `0` `scc_app` grant mismatches, `correlation_links` intact |
 | **Automated Test DB (`supplier_contract_control_test`)** | **`0001_v4_baseline`** (comprehensive catalog parity verified) | Isolated test DB used by pytest |
 | **Synthetic Source DBs (`docker-compose.yml`)** | `apex_erp`, `apex_dms`, `apex_qms`, `apex_mail` | Separate mock source-system databases (distinct from SCC's single primary application DB) |
-| **Latest Verified Test Runs** | Green | Disposable PG baseline parity test (`test_single_v4_baseline_parity.py`): **`1/1 PASSED`**; Frontend Vitest: **`12` files / `59/59 PASSED`** |
+| **Latest Verified Test Runs** | Green | WP-27B V4 security suite (`test_v4_rbac_sod_audit_wp27b.py`): **`2/2 PASSED`**; Disposable PG baseline parity test (`test_single_v4_baseline_parity.py`): **`1/1 PASSED`**; Frontend Vitest: **`12` files / `59/59 PASSED`** |
 
 ---
 

@@ -1,7 +1,7 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `SINGLE_V4_BASELINE_HARDENED_PO_07_READY_FOR_WP_27B` *(All 18 historical migrations `0001`–`0018` retired into Git history `22cac78`; single canonical baseline `0001_v4_baseline.py` + PG16/PG18-compatible `v4_baseline_schema.sql` active; `reset_dev_db.py` hardened to read-only-by-default with explicit allowlist, auto-backup, and full catalog parity verification)*
+**Workflow State:** `WP_27B_COMPLETE_V4_RBAC_SOD_AUDIT_VERIFIED_READY_FOR_WP_27C` *(All 26 write endpoints across all 5 `/api/v1/v4/*` routers now enforce granular `require_permission()`, maker-checker SoD on merge & sanctions review, and transactional `audit_logs` emission; `SEC-02`, `SEC-05`, `SEC-10` CLOSED; `test_v4_rbac_sod_audit_wp27b.py` 2/2 PASSED)*
 
 ---
 

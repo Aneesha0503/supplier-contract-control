@@ -388,6 +388,12 @@ def reset_and_apply_baseline(admin_url: str, db_name: str, allow_dev_reset: bool
             conn.execute(text("DROP SCHEMA public CASCADE"))
             conn.execute(text("CREATE SCHEMA public"))
             conn.execute(text("REVOKE CREATE ON SCHEMA public FROM PUBLIC"))
+            if db_name == "supplier_contract_control_test":
+                role_exists = conn.execute(
+                    text("SELECT 1 FROM pg_roles WHERE rolname = 'scc_test_migrator'")
+                ).scalar()
+                if role_exists:
+                    conn.execute(text("ALTER SCHEMA public OWNER TO scc_test_migrator"))
     finally:
         engine.dispose()
 

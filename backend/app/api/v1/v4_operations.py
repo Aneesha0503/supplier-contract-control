@@ -16,9 +16,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models.v4_assurance_ops_analytics import (
     V4CaseFindingORM,
     V4CommunicationMessageORM,
@@ -172,7 +173,7 @@ class RecordSpendFactRequest(BaseModel):
 @router.post("/findings", status_code=201)
 def api_record_v4_finding(
     payload: CreateEvalRunAndFindingRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("investigation:run_on_demand")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -207,6 +208,17 @@ def api_record_v4_finding(
         explanation=payload.explanation,
     )
     db.add(finding)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_FINDING_RECORDED",
+        entity_type="v4_findings",
+        entity_ref=finding.finding_code,
+        details=f"Recorded V4 finding {finding.finding_code} ({finding.scenario_code}, exposure={finding.financial_exposure_amount} {finding.currency_code})",
+        after_state={"id": str(finding.id), "finding_code": finding.finding_code, "exposure": str(finding.financial_exposure_amount)},
+    )
     db.commit()
     return make_response(
         {
@@ -223,7 +235,7 @@ def api_record_v4_finding(
 def api_link_v4_finding_to_case(
     case_id: UUID,
     finding_id: UUID,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("case:verify_evidence")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -235,6 +247,17 @@ def api_link_v4_finding_to_case(
         linked_by_actor=current_user.full_name,
     )
     db.add(link)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_CASE_FINDING_LINKED",
+        entity_type="v4_case_findings",
+        entity_ref=str(link.id),
+        details=f"Linked finding {finding_id} to case {case_id}",
+        after_state={"id": str(link.id), "case_id": str(case_id), "finding_id": str(finding_id)},
+    )
     db.commit()
     return make_response({"id": str(link.id), "caseId": str(case_id), "findingId": str(finding_id)})
 
@@ -242,7 +265,7 @@ def api_link_v4_finding_to_case(
 @router.post("/credit-entitlements", status_code=201)
 def api_create_v4_credit_entitlement(
     payload: CreateCreditEntitlementRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("workflow:approve_recovery")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -260,6 +283,17 @@ def api_create_v4_credit_entitlement(
         status="OPEN",
     )
     db.add(ent)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_CREDIT_ENTITLEMENT_CREATED",
+        entity_type="v4_credit_entitlements",
+        entity_ref=ent.entitlement_code,
+        details=f"Created credit entitlement {ent.entitlement_code} ({ent.entitled_amount} {ent.currency_code})",
+        after_state={"id": str(ent.id), "entitled_amount": str(ent.entitled_amount), "status": ent.status},
+    )
     db.commit()
     return make_response(
         {
@@ -277,7 +311,7 @@ def api_create_v4_credit_entitlement(
 def api_apply_v4_credit_note(
     entitlement_id: UUID,
     payload: ApplyCreditNoteRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("recovery:record_settlement")),
     db: Session = Depends(get_db),
 ):
     """A01 / X15 deterministic partial/full credit application without double-counting."""
@@ -299,6 +333,7 @@ def api_apply_v4_credit_note(
             code="CREDIT_OVER_APPLICATION",
             message=f"Applied amount ({new_applied}) exceeds entitled amount ({ent.entitled_amount}).",
         )
+    prev_applied = str(ent.applied_amount)
     app_row = V4CreditApplicationORM(
         id=uuid4(),
         organization_id=current_user.organization_id,
@@ -311,6 +346,18 @@ def api_apply_v4_credit_note(
     ent.applied_amount = new_applied
     ent.status = "APPLIED" if new_applied == ent.entitled_amount else "PARTIALLY_APPLIED"
     db.add(app_row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_CREDIT_NOTE_APPLIED",
+        entity_type="v4_credit_applications",
+        entity_ref=payload.credit_note_number,
+        details=f"Applied {payload.applied_amount} to entitlement {ent.entitlement_code} ({ent.status})",
+        before_state={"applied_amount": prev_applied},
+        after_state={"applied_amount": str(ent.applied_amount), "status": ent.status},
+    )
     db.commit()
     return make_response(
         {
@@ -327,7 +374,7 @@ def api_apply_v4_credit_note(
 @router.post("/communications/outbound", status_code=201)
 def api_send_v4_outbound_communication(
     payload: CreateOutboundThreadRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("case:create")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -354,6 +401,17 @@ def api_send_v4_outbound_communication(
         delivery_status="QUEUED",
     )
     db.add(msg)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_OUTBOUND_COMMUNICATION_QUEUED",
+        entity_type="v4_communication_threads",
+        entity_ref=thread.thread_code,
+        details=f"Queued outbound communication {thread.thread_code} ({thread.subject})",
+        after_state={"thread_id": str(thread.id), "message_id": str(msg.id)},
+    )
     db.commit()
     return make_response(
         {"threadId": str(thread.id), "messageId": str(msg.id), "direction": msg.direction, "status": msg.delivery_status}
@@ -363,7 +421,7 @@ def api_send_v4_outbound_communication(
 @router.post("/monitoring/rules", status_code=201)
 def api_create_v4_monitoring_rule(
     payload: CreateMonitoringRuleRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("rules:edit")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -377,6 +435,17 @@ def api_create_v4_monitoring_rule(
         severity=payload.severity.upper(),
     )
     db.add(rule)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_MONITORING_RULE_CREATED",
+        entity_type="v4_monitoring_rules",
+        entity_ref=rule.rule_code,
+        details=f"Created monitoring rule {rule.rule_code} ({rule.monitor_type}, severity={rule.severity})",
+        after_state={"id": str(rule.id), "rule_code": rule.rule_code, "severity": rule.severity},
+    )
     db.commit()
     return make_response({"id": str(rule.id), "ruleCode": rule.rule_code, "monitorType": rule.monitor_type})
 
@@ -384,7 +453,7 @@ def api_create_v4_monitoring_rule(
 @router.post("/analytics/spend-facts", status_code=201)
 def api_record_v4_spend_fact(
     payload: RecordSpendFactRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("recovery:record_settlement")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -403,6 +472,17 @@ def api_record_v4_spend_fact(
         paid_amount=payload.paid_amount,
     )
     db.add(fact)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_OPERATIONS",
+        action="V4_SPEND_FACT_RECORDED",
+        entity_type="v4_spend_facts",
+        entity_ref=f"{fact.period_month}:{fact.id}",
+        details=f"Recorded spend fact for {fact.period_month} (invoiced={fact.invoiced_amount}, credited={fact.credited_amount})",
+        after_state={"id": str(fact.id), "period_month": fact.period_month, "invoiced": str(fact.invoiced_amount)},
+    )
     db.commit()
     net_spend = fact.invoiced_amount - fact.credited_amount
     return make_response(

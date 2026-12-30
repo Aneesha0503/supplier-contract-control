@@ -15,9 +15,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models.v4_platform_org_config import (
     V4ApprovalMatrixORM,
     V4BusinessUnitORM,
@@ -168,7 +169,7 @@ def api_get_v4_org_hierarchy(
 @router.post("/business-units", status_code=201)
 def api_create_v4_business_unit(
     payload: CreateBusinessUnitRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("org:manage")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -190,6 +191,17 @@ def api_create_v4_business_unit(
         status="ACTIVE",
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_FOUNDATION",
+        action="V4_BUSINESS_UNIT_CREATED",
+        entity_type="v4_business_units",
+        entity_ref=row.unit_code,
+        details=f"Created V4 business unit {row.unit_code} ({row.name})",
+        after_state={"id": str(row.id), "unit_code": row.unit_code, "name": row.name},
+    )
     db.commit()
     return make_response(
         {
@@ -237,7 +249,7 @@ def api_list_v4_tolerance_profiles(
 @router.post("/tolerance-profiles", status_code=201)
 def api_create_v4_tolerance_profile(
     payload: CreateToleranceProfileRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("rules:edit")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -256,6 +268,17 @@ def api_create_v4_tolerance_profile(
         is_active=True,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_FOUNDATION",
+        action="V4_TOLERANCE_PROFILE_CREATED",
+        entity_type="v4_tolerance_profiles",
+        entity_ref=row.profile_code,
+        details=f"Created V4 tolerance profile {row.profile_code} ({row.domain_scope})",
+        after_state={"id": str(row.id), "profile_code": row.profile_code, "amount_threshold": str(row.amount_threshold)},
+    )
     db.commit()
     return make_response(
         {
@@ -305,7 +328,7 @@ def api_list_v4_approval_matrices(
 @router.post("/approval-matrices", status_code=201)
 def api_create_v4_approval_matrix(
     payload: CreateApprovalMatrixRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: CurrentUser = Depends(require_permission("rules:edit")),
     db: Session = Depends(get_db),
 ):
     set_rls_org_context(db, current_user.organization_id)
@@ -324,6 +347,17 @@ def api_create_v4_approval_matrix(
         is_active=True,
     )
     db.add(row)
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="V4_FOUNDATION",
+        action="V4_APPROVAL_MATRIX_CREATED",
+        entity_type="v4_approval_matrices",
+        entity_ref=row.matrix_code,
+        details=f"Created V4 approval matrix {row.matrix_code} (role={row.required_role_key}, sod={row.require_sod})",
+        after_state={"id": str(row.id), "matrix_code": row.matrix_code, "required_role_key": row.required_role_key},
+    )
     db.commit()
     return make_response(
         {
