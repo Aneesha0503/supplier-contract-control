@@ -1,15 +1,15 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `V4_WAVE3_COMPLETE_READY_FOR_WAVE4_ASSURANCE_FINANCE_MONITORING` *(Migrations `0013`, `0014`, `0015`, and `0016_v4_contracts_docs` verified on disposable PG and applied cleanly to `supplier_contract_control`; `99` public tables / `98` classified ORM tables; zero regressions across existing logic)*
+**Workflow State:** `V4_WAVES_1_TO_4_COMPLETE_ALL_7_CAPABILITIES_PERSISTED_IN_PG` *(Migrations `0013`–`0017` verified on disposable PG and applied cleanly to `supplier_contract_control`; `109` public tables / `108` classified ORM tables; zero regressions across existing logic)*
 
 ---
 
-## 1. Just Completed — V4 Wave 3 (Task 30 / Migration `0016` Contracts, Docs & Obligations)
+## 1. Just Completed — V4 Wave 4 (Migration `0017`: Assurance, A01 Finance, Communication, Monitoring & Analytics)
 
-- **Migration Applied to `supplier_contract_control`:** `0016_v4_contracts_docs` (`7` new V4 tables: `v4_document_versions`, `v4_contract_parties`, `v4_contract_lines`, `v4_contract_pricing_terms`, `v4_amendment_changes`, `v4_amendment_signatories`, `v4_obligation_versions`), append-only triggers, V4 Rule 12 exclusive-arc CHECK, half-open `[valid_from, valid_to)` CHECK, RLS `ENABLE`+`FORCE`, `98/98` `db_privileges.py` parity.
-- **Backend & Frontend Code:** `backend/app/models/v4_contracts_docs.py`, `backend/app/api/v1/v4_contracts.py` (`/api/v1/v4/contracts/*`), `src/types/v4Contracts.ts`, `src/services/v4ContractsApi.ts`, `backend/tests/test_v4_wave3_contracts_docs_30.py` (`2/2 PASSED`).
-- **Next Wave Ready:** **Wave 4 (`0017`) — Durable V4 Assurance Evaluation (`GAP-03` closure + M:N `v4_case_findings`), `A01` Credit Entitlement Ledger (`v4_credit_entitlements`), Outbound Communication (`GAP-07`), Continuous Monitoring (`GAP-06`), and Governed Analytics (`GAP-08`).**
+- **Migration Applied to `supplier_contract_control`:** `0017_v4_assurance_ops_analytics` (`10` new V4 tables: `v4_evaluation_runs`, `v4_findings`, `v4_case_findings`, `v4_credit_entitlements`, `v4_credit_applications` [append-only trigger], `v4_communication_threads`, `v4_communication_messages`, `v4_monitoring_rules`, `v4_monitoring_alerts`, `v4_spend_facts`), RLS `ENABLE`+`FORCE`, `108/108` `db_privileges.py` parity.
+- **Backend & Frontend Code:** `backend/app/models/v4_assurance_ops_analytics.py`, `backend/app/api/v1/v4_operations.py` (`/api/v1/v4/operations/*`), `src/types/v4Operations.ts`, `src/services/v4OperationsApi.ts`, `backend/tests/test_v4_wave4_ops_analytics_34.py` (`2/2 PASSED`).
+- **Next Wave Ready:** **Wave 5 (`0018`) — Global Automotive & EAM Extension (`S07`/`M01` Maintenance Assets & PM Plans, `G02` Warranty Terms/Claims, `E03` Tariff Measures, `E04` FX Rate Sets, `E01`/`R02` Sanctions Screening & Exposure Graph).**
 
 ---
 

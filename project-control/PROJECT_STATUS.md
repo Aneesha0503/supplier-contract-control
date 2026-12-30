@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | V4 Wave 2 `dc232eb` | **V4 Wave 3 (`0016` Multi-Party Contracts, Unified Lines, Half-Open Pricing, Typed Amendments & Doc Versions) — this push**  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | V4 Wave 2 `dc232eb` | V4 Wave 3 `f236345` | **V4 Wave 4 (`0017` Assurance Findings/M:N Cases, A01 Credit Ledger, Outbound Comm, Continuous Monitoring & Governed Analytics) — this push**  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **V4 Migration Wave 3 (`0016_v4_contracts_docs`) Completed & Deployed to Dev DB** — Additive `v4_document_versions` (immutable + 1:1 backfill from `documents`), `v4_contract_parties` (V4 Rule 12 exclusive-arc CHECK), `v4_contract_lines` (`X03` hybrid), `v4_contract_pricing_terms` (half-open `[valid_from, valid_to)` `L-04`), `v4_amendment_changes` (`D05`), `v4_amendment_signatories` (`A03`), and `v4_obligation_versions` (immutable) (`98` classified ORM tables, `99` public tables on `supplier_contract_control`) deployed cleanly with RLS `ENABLE`+`FORCE`, live `/api/v1/v4/contracts/*` router, and TypeScript client. Ready for **Wave 4 (`0017`: Durable Assurance Evaluation Persistence, M:N `case_findings`, Credit Entitlement Ledger `A01`, Outbound Communication & Continuous Monitoring)** next.
+- **Current Phase:** **V4 Migration Waves 1–4 (`0013` → `0017`) Completed & Deployed to Dev DB** — All 7 core SCC product capabilities now have durable, RLS-enforced V4 PostgreSQL persistence alongside 100% preserved existing business logic (`109` public tables = `108` classified ORM tables + `alembic_version`; `0` unforced RLS tables). Wave 4 (`0017_v4_assurance_ops_analytics`) closed `GAP-03` (durable findings + M:N `v4_case_findings`), `A01`/`X15` (append-only credit entitlement/application ledger), `GAP-07` (outbound communication threads), `GAP-06` (continuous monitoring rules/alerts), and `GAP-08` (reconciled `v4_spend_facts`). Ready for **Wave 5 (`0018`: Global Automotive Phase 2C — Trade/Tariffs `E03`, FX `E04`, Sanctions/Risk `E01`/`R02`, Warranty `G02`, EAM Maintenance `S07`/`M01`)** or UI workspace integration next.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.

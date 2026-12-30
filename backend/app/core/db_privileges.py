@@ -123,6 +123,7 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _imm("source_retrieval_audit", "Append-only connector retrieval audit log protected by trg_source_retrieval_audit_immutable."),
     _imm("v4_document_versions", "Immutable V4 document version snapshots protected by trg_v4_doc_versions_immutable."),
     _imm("v4_obligation_versions", "Immutable V4 obligation version snapshots protected by trg_v4_obl_versions_immutable."),
+    _imm("v4_credit_applications", "Append-only A01/X15 credit note application ledger protected by trg_v4_credit_apps_immutable."),
     # ── Category B: Governed Business Entities (56) ──────────────────────────
     _gov("approval_workflows", "Governed multi-step approval workflow state; no application DELETE."),
     _gov("assurance_cases", "10-state supplier assurance case lifecycle; no application DELETE."),
@@ -212,6 +213,16 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _gov("v4_contract_lines", "V4 unified goods/services/hybrid contract lines (D04/X03); no application DELETE."),
     _gov("v4_contract_parties", "V4 Rule 12 exclusive-arc multi-party contract roles; no application DELETE."),
     _gov("v4_contract_pricing_terms", "V4 half-open effective-dated pricing terms (C01/L-04); no application DELETE."),
+    # ── V4 Wave 4: Assurance, Finance A01, Communication, Monitoring & Analytics (9) ─
+    _gov("v4_case_findings", "V4 many-to-many link table decoupling findings from assurance cases; no application DELETE."),
+    _gov("v4_communication_messages", "V4 outbound & inbound case-linked supplier messages (GAP-07); no application DELETE."),
+    _gov("v4_communication_threads", "V4 supplier communication threads (GAP-07); no application DELETE."),
+    _gov("v4_credit_entitlements", "V4 A01/X15 supplier credit entitlement ledger; no application DELETE."),
+    _gov("v4_evaluation_runs", "V4 durable supplier assurance evaluation runs (GAP-03); no application DELETE."),
+    _gov("v4_findings", "V4 decoupled durable assurance findings (GAP-03); no application DELETE."),
+    _gov("v4_monitoring_alerts", "V4 continuous monitoring alerts & expiry notifications (GAP-06); no application DELETE."),
+    _gov("v4_monitoring_rules", "V4 continuous monitoring rule definitions (GAP-06); no application DELETE."),
+    _gov("v4_spend_facts", "V4 governed reconciled spend facts preventing double-counting (GAP-08/D12); no application DELETE."),
     # ── Category C: Ephemeral Operational & Auth Tables (3) ──────────────────
     _eph("idempotency_keys", "API idempotency response cache; written once per key, no UPDATE or DELETE in app code."),
     _eph("login_attempts", "Authentication brute-force rate-limit log; append-only reads/inserts in app code."),

@@ -1,0 +1,344 @@
+"""FastAPI Router for SCC V4 Wave 4 — Durable Assurance Findings & M:N Cases (GAP-03),
+A01/X15 Credit Entitlements & Applications, Outbound Communication (GAP-07),
+Continuous Monitoring (GAP-06), and Governed Spend Facts (GAP-08/D12).
+
+Mounted at `/api/v1/v4/operations`. Backed 100% by PostgreSQL with tenant RLS (`app.current_org_id`).
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from typing import Optional
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db, set_rls_org_context
+from app.core.schemas import ApiException, make_response
+from app.core.security import CurrentUser, get_current_user
+from app.models.v4_assurance_ops_analytics import (
+    V4CaseFindingORM,
+    V4CommunicationMessageORM,
+    V4CommunicationThreadORM,
+    V4CreditApplicationORM,
+    V4CreditEntitlementORM,
+    V4EvaluationRunORM,
+    V4FindingORM,
+    V4MonitoringAlertORM,
+    V4MonitoringRuleORM,
+    V4SpendFactORM,
+)
+
+router = APIRouter(
+    prefix="/v4/operations",
+    tags=["V4 Assurance Findings, A01 Credit Recovery, Comm, Monitoring & Analytics"],
+)
+
+
+class CreateEvalRunAndFindingRequest(BaseModel):
+    run_code: str = Field(..., min_length=2, max_length=80)
+    finding_code: str = Field(..., min_length=2, max_length=80)
+    rule_id: str = Field(..., min_length=2, max_length=64)
+    scenario_code: str = Field(default="C01", max_length=32)
+    severity: str = Field(default="HIGH", max_length=24)
+    financial_exposure_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    currency_code: str = Field(default="USD", min_length=3, max_length=3)
+    explanation: str = Field(..., min_length=3)
+    supplier_legal_entity_id: Optional[UUID] = None
+    contract_id: Optional[UUID] = None
+
+
+class CreateCreditEntitlementRequest(BaseModel):
+    entitlement_code: str = Field(..., min_length=2, max_length=80)
+    entitled_amount: Decimal = Field(..., gt=0)
+    currency_code: str = Field(default="USD", min_length=3, max_length=3)
+    due_date: date
+    finding_id: Optional[UUID] = None
+    supplier_legal_entity_id: Optional[UUID] = None
+    contract_id: Optional[UUID] = None
+
+
+class ApplyCreditNoteRequest(BaseModel):
+    credit_note_number: str = Field(..., min_length=2, max_length=80)
+    applied_amount: Decimal = Field(..., gt=0)
+    payment_reference: Optional[str] = None
+
+
+class CreateOutboundThreadRequest(BaseModel):
+    thread_code: str = Field(..., min_length=2, max_length=80)
+    subject: str = Field(..., min_length=2, max_length=240)
+    case_id: Optional[UUID] = None
+    supplier_legal_entity_id: Optional[UUID] = None
+    recipient_addresses: list[str] = Field(..., min_length=1)
+    body_text: str = Field(..., min_length=2)
+
+
+class CreateMonitoringRuleRequest(BaseModel):
+    rule_code: str = Field(..., min_length=2, max_length=64)
+    name: str = Field(..., min_length=2, max_length=160)
+    monitor_type: str = Field(..., pattern="^(CONTRACT_EXPIRY|CERT_EXPIRY|CREDIT_OVERDUE|DELIVERY_DELAY|OBLIGATION_DEADLINE)$")
+    lead_time_days: int = Field(default=30, ge=0)
+    severity: str = Field(default="MEDIUM", max_length=24)
+
+
+class RecordSpendFactRequest(BaseModel):
+    period_month: str = Field(..., pattern="^\\d{4}-\\d{2}$")
+    currency_code: str = Field(default="USD", min_length=3, max_length=3)
+    po_committed_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    grn_accepted_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    invoiced_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    credited_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    paid_amount: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    corporate_org_id: Optional[UUID] = None
+    supplier_legal_entity_id: Optional[UUID] = None
+    contract_id: Optional[UUID] = None
+
+
+@router.post("/findings", status_code=201)
+def api_record_v4_finding(
+    payload: CreateEvalRunAndFindingRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    run = db.scalar(
+        select(V4EvaluationRunORM).where(
+            V4EvaluationRunORM.organization_id == current_user.organization_id,
+            V4EvaluationRunORM.run_code == payload.run_code,
+        )
+    )
+    if run is None:
+        run = V4EvaluationRunORM(
+            id=uuid4(),
+            organization_id=current_user.organization_id,
+            run_code=payload.run_code,
+            status="COMPLETED",
+            completed_at=datetime.now(timezone.utc),
+        )
+        db.add(run)
+        db.flush()
+    finding = V4FindingORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        evaluation_run_id=run.id,
+        finding_code=payload.finding_code,
+        rule_id=payload.rule_id,
+        scenario_code=payload.scenario_code,
+        severity=payload.severity,
+        supplier_legal_entity_id=payload.supplier_legal_entity_id,
+        contract_id=payload.contract_id,
+        financial_exposure_amount=payload.financial_exposure_amount,
+        currency_code=payload.currency_code.upper(),
+        explanation=payload.explanation,
+    )
+    db.add(finding)
+    db.commit()
+    return make_response(
+        {
+            "id": str(finding.id),
+            "evaluationRunId": str(run.id),
+            "findingCode": finding.finding_code,
+            "scenarioCode": finding.scenario_code,
+            "financialExposureAmount": str(finding.financial_exposure_amount),
+        }
+    )
+
+
+@router.post("/cases/{case_id}/findings/{finding_id}", status_code=201)
+def api_link_v4_finding_to_case(
+    case_id: UUID,
+    finding_id: UUID,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    link = V4CaseFindingORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        case_id=case_id,
+        finding_id=finding_id,
+        linked_by_actor=current_user.full_name,
+    )
+    db.add(link)
+    db.commit()
+    return make_response({"id": str(link.id), "caseId": str(case_id), "findingId": str(finding_id)})
+
+
+@router.post("/credit-entitlements", status_code=201)
+def api_create_v4_credit_entitlement(
+    payload: CreateCreditEntitlementRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    ent = V4CreditEntitlementORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        entitlement_code=payload.entitlement_code,
+        supplier_legal_entity_id=payload.supplier_legal_entity_id,
+        contract_id=payload.contract_id,
+        finding_id=payload.finding_id,
+        entitled_amount=payload.entitled_amount,
+        applied_amount=Decimal("0.0000"),
+        currency_code=payload.currency_code.upper(),
+        due_date=payload.due_date,
+        status="OPEN",
+    )
+    db.add(ent)
+    db.commit()
+    return make_response(
+        {
+            "id": str(ent.id),
+            "entitlementCode": ent.entitlement_code,
+            "entitledAmount": str(ent.entitled_amount),
+            "appliedAmount": str(ent.applied_amount),
+            "remainingAmount": str(ent.entitled_amount - ent.applied_amount),
+            "status": ent.status,
+        }
+    )
+
+
+@router.post("/credit-entitlements/{entitlement_id}/apply", status_code=201)
+def api_apply_v4_credit_note(
+    entitlement_id: UUID,
+    payload: ApplyCreditNoteRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """A01 / X15 deterministic partial/full credit application without double-counting."""
+    set_rls_org_context(db, current_user.organization_id)
+    ent = db.scalar(
+        select(V4CreditEntitlementORM)
+        .where(
+            V4CreditEntitlementORM.organization_id == current_user.organization_id,
+            V4CreditEntitlementORM.id == entitlement_id,
+        )
+        .with_for_update()
+    )
+    if ent is None:
+        raise ApiException(status_code=404, code="ENTITLEMENT_NOT_FOUND", message="Credit entitlement not found.")
+    new_applied = ent.applied_amount + payload.applied_amount
+    if new_applied > ent.entitled_amount:
+        raise ApiException(
+            status_code=422,
+            code="CREDIT_OVER_APPLICATION",
+            message=f"Applied amount ({new_applied}) exceeds entitled amount ({ent.entitled_amount}).",
+        )
+    app_row = V4CreditApplicationORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        credit_entitlement_id=ent.id,
+        credit_note_number=payload.credit_note_number,
+        applied_amount=payload.applied_amount,
+        payment_reference=payload.payment_reference,
+        recorded_by_actor=current_user.full_name,
+    )
+    ent.applied_amount = new_applied
+    ent.status = "APPLIED" if new_applied == ent.entitled_amount else "PARTIALLY_APPLIED"
+    db.add(app_row)
+    db.commit()
+    return make_response(
+        {
+            "applicationId": str(app_row.id),
+            "entitlementId": str(ent.id),
+            "entitledAmount": str(ent.entitled_amount),
+            "appliedAmount": str(ent.applied_amount),
+            "remainingAmount": str(ent.entitled_amount - ent.applied_amount),
+            "status": ent.status,
+        }
+    )
+
+
+@router.post("/communications/outbound", status_code=201)
+def api_send_v4_outbound_communication(
+    payload: CreateOutboundThreadRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    thread = V4CommunicationThreadORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        thread_code=payload.thread_code,
+        case_id=payload.case_id,
+        supplier_legal_entity_id=payload.supplier_legal_entity_id,
+        subject=payload.subject,
+        channel="EMAIL",
+        status="OPEN",
+    )
+    db.add(thread)
+    db.flush()
+    msg = V4CommunicationMessageORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        thread_id=thread.id,
+        direction="OUTBOUND",
+        sender_address=current_user.email,
+        recipient_addresses_json=payload.recipient_addresses,
+        body_text=payload.body_text,
+        delivery_status="QUEUED",
+    )
+    db.add(msg)
+    db.commit()
+    return make_response(
+        {"threadId": str(thread.id), "messageId": str(msg.id), "direction": msg.direction, "status": msg.delivery_status}
+    )
+
+
+@router.post("/monitoring/rules", status_code=201)
+def api_create_v4_monitoring_rule(
+    payload: CreateMonitoringRuleRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    rule = V4MonitoringRuleORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        rule_code=payload.rule_code.upper(),
+        name=payload.name,
+        monitor_type=payload.monitor_type,
+        lead_time_days=payload.lead_time_days,
+        severity=payload.severity.upper(),
+    )
+    db.add(rule)
+    db.commit()
+    return make_response({"id": str(rule.id), "ruleCode": rule.rule_code, "monitorType": rule.monitor_type})
+
+
+@router.post("/analytics/spend-facts", status_code=201)
+def api_record_v4_spend_fact(
+    payload: RecordSpendFactRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    fact = V4SpendFactORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        period_month=payload.period_month,
+        corporate_org_id=payload.corporate_org_id,
+        supplier_legal_entity_id=payload.supplier_legal_entity_id,
+        contract_id=payload.contract_id,
+        currency_code=payload.currency_code.upper(),
+        po_committed_amount=payload.po_committed_amount,
+        grn_accepted_amount=payload.grn_accepted_amount,
+        invoiced_amount=payload.invoiced_amount,
+        credited_amount=payload.credited_amount,
+        paid_amount=payload.paid_amount,
+    )
+    db.add(fact)
+    db.commit()
+    net_spend = fact.invoiced_amount - fact.credited_amount
+    return make_response(
+        {
+            "id": str(fact.id),
+            "periodMonth": fact.period_month,
+            "invoicedAmount": str(fact.invoiced_amount),
+            "creditedAmount": str(fact.credited_amount),
+            "netReconciledSpend": str(net_spend),
+        }
+    )
