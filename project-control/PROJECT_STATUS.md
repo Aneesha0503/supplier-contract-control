@@ -21,8 +21,9 @@
 | Component | Current State | Notes |
 |---|---|---|
 | **Git Repository (`origin/main`)** | Starting commit `c0e1108756bdd4a884f32ac02b56e7891fb59d21` → Task 27A docs (this push) | Synced with GitHub via `PO-06` (docs-only); `azure/main` untouched |
-| **Alembic Code Head** | `0018_v4_global_auto_eam_trade` (single head) | Verified via `alembic heads` |
-| **Dev DB (`supplier_contract_control`)** | `0018_v4_global_auto_eam_trade` (UNMODIFIED in Task 27A) | `118` public tables (`67` legacy + `50` `v4_*` + `1` `alembic_version`), `110` RLS policies (`0` unforced), `31` triggers, `468` FKs |
+| **Alembic Code Head** | `0001_v4_baseline` (single file, single head) | Replaced 18 legacy files (`0001`–`0018`, preserved in Git history `22cac78`) under `PO-07` |
+| **Dev DB (`supplier_contract_control`)** | `0001_v4_baseline` (100% parity verified; pre-transition `pg_dump -Fc` backup verified) | `118` public tables (`117` app + `alembic_version`), `110` forced RLS (`0` unforced), `17` functions, `16` triggers, `correlation_links` intact |
+| **Shared Test DB (`supplier_contract_control_test`)** | `0001_v4_baseline` (100% parity verified) | Refreshed via `backend/scripts/reset_dev_db.py --db supplier_contract_control_test` |
 | **Mock Source Systems (`sources/`)** | Operational & reused (zero modifications) | `ApexERP:8101`, `ApexDMS:8102`, `ApexQMS:8103`, `ApexMail:8104`, `Lab:8100`; MockEnv V4 (`Aneesha0503/MockEnv_SCC`) used as architecture reference only |
 | **Latest Verified Test Runs (Task 27A Non-Mutating)** | Green | Frontend Vitest: **`12` files / `59/59 PASSED`** (`2.70s`); Backend non-DB unit tests (`test_evidence_correlation_p1t10.py` + `test_ingestion_orchestration_p1t12.py`): **`10/10 PASSED`** (`1` deselected, `1.10s`); `alembic heads`: single head `0018` |
 

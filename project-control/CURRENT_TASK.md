@@ -1,7 +1,7 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_27B_COMPLETE_OPTION_C_RECOMMENDED_AWAITING_PO_APPROVAL` *(Strictly read-only V4 Migration Baseline Consolidation & Future Schema Evolution Architecture completed; 11 deliverables published under `docs/architecture/task_27b/`; zero code, ORM, migration, or database changes)*
+**Workflow State:** `SINGLE_V4_BASELINE_EXECUTED_PO_07_READY_FOR_WP_27B` *(Under explicit Product Owner approval `PO-07`, all 18 historical migrations `0001`–`0018` were replaced with ONE canonical `0001_v4_baseline.py` + `backend/alembic/baseline/v4_baseline_schema.sql` + `backend/scripts/reset_dev_db.py`; verified on disposable PG + Dev DB + Test DB with `117/117` ORM/DB/privilege parity, `110/110` forced RLS, `17` functions, `16` triggers, and `correlation_links` intact)*
 
 ---
 
