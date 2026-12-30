@@ -1,0 +1,206 @@
+"""FastAPI Router for SCC V4 Wave 5 — Global Automotive & EAM Extension:
+Maintenance/Assets (`S07`/`M01`), Warranty (`G02`), Trade Tariffs (`E03`),
+Append-Only FX Rates (`E04`/`X11`), and Human-Reviewed Sanctions (`E01`/`R02`/`X10`).
+
+Mounted at `/api/v1/v4/global-automotive`.
+"""
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Optional
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db, set_rls_org_context
+from app.core.schemas import ApiException, make_response
+from app.core.security import CurrentUser, get_current_user
+from app.models.v4_global_automotive import (
+    V4FxRateSetORM,
+    V4MaintenanceAssetORM,
+    V4SanctionsScreeningORM,
+    V4TariffMeasureORM,
+)
+
+router = APIRouter(
+    prefix="/v4/global-automotive",
+    tags=["V4 Global Automotive: EAM, Warranty, Trade, FX & Sanctions"],
+)
+
+
+class CreateAssetRequest(BaseModel):
+    asset_code: str = Field(..., min_length=2, max_length=64)
+    name: str = Field(..., min_length=2, max_length=200)
+    plant_id: Optional[UUID] = None
+    asset_category: str = Field(default="PRODUCTION_LINE", max_length=64)
+    criticality: str = Field(default="HIGH", max_length=24)
+
+
+class CreateTariffMeasureRequest(BaseModel):
+    measure_code: str = Field(..., min_length=2, max_length=80)
+    hs_code: str = Field(..., min_length=4, max_length=24)
+    origin_country_code: str = Field(..., min_length=2, max_length=2)
+    destination_country_code: str = Field(..., min_length=2, max_length=2)
+    duty_rate_pct: Decimal = Field(..., ge=0)
+    provider_source: str = Field(..., min_length=2, max_length=80)
+    source_version: str = Field(..., min_length=1, max_length=64)
+    valid_from: date
+    valid_to: Optional[date] = None
+
+
+class RecordFxRateRequest(BaseModel):
+    provider_source: str = Field(..., min_length=2, max_length=80)
+    rate_type: str = Field(default="SPOT_FIXING", max_length=32)
+    base_currency_code: str = Field(..., min_length=3, max_length=3)
+    quote_currency_code: str = Field(..., min_length=3, max_length=3)
+    fixing_date: date
+    exchange_rate: Decimal = Field(..., gt=0)
+    source_version: str = Field(..., min_length=1, max_length=64)
+
+
+class CreateSanctionsScreeningRequest(BaseModel):
+    screening_code: str = Field(..., min_length=2, max_length=80)
+    supplier_legal_entity_id: UUID
+    list_provider: str = Field(..., min_length=2, max_length=80)
+    list_version: str = Field(..., min_length=1, max_length=64)
+    match_score: Decimal = Field(..., ge=0, le=1)
+    matched_name: str = Field(..., min_length=2, max_length=240)
+
+
+class ReviewSanctionsRequest(BaseModel):
+    review_status: str = Field(..., pattern="^(CONFIRMED_MATCH|FALSE_POSITIVE|ESCALATED)$")
+    review_notes: str = Field(..., min_length=3)
+
+
+@router.post("/assets", status_code=201)
+def api_create_v4_asset(
+    payload: CreateAssetRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    row = V4MaintenanceAssetORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        asset_code=payload.asset_code.upper(),
+        name=payload.name,
+        plant_id=payload.plant_id,
+        asset_category=payload.asset_category.upper(),
+        criticality=payload.criticality.upper(),
+    )
+    db.add(row)
+    db.commit()
+    return make_response({"id": str(row.id), "assetCode": row.asset_code, "name": row.name})
+
+
+@router.post("/tariffs", status_code=201)
+def api_create_v4_tariff_measure(
+    payload: CreateTariffMeasureRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    row = V4TariffMeasureORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        measure_code=payload.measure_code.upper(),
+        hs_code=payload.hs_code,
+        origin_country_code=payload.origin_country_code.upper(),
+        destination_country_code=payload.destination_country_code.upper(),
+        duty_rate_pct=payload.duty_rate_pct,
+        provider_source=payload.provider_source,
+        source_version=payload.source_version,
+        valid_from=payload.valid_from,
+        valid_to=payload.valid_to,
+    )
+    db.add(row)
+    db.commit()
+    return make_response(
+        {"id": str(row.id), "measureCode": row.measure_code, "dutyRatePct": str(row.duty_rate_pct)}
+    )
+
+
+@router.post("/fx-rates", status_code=201)
+def api_record_v4_fx_rate(
+    payload: RecordFxRateRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    row = V4FxRateSetORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        provider_source=payload.provider_source,
+        rate_type=payload.rate_type.upper(),
+        base_currency_code=payload.base_currency_code.upper(),
+        quote_currency_code=payload.quote_currency_code.upper(),
+        fixing_date=payload.fixing_date,
+        exchange_rate=payload.exchange_rate,
+        source_version=payload.source_version,
+    )
+    db.add(row)
+    db.commit()
+    return make_response(
+        {
+            "id": str(row.id),
+            "pair": f"{row.base_currency_code}/{row.quote_currency_code}",
+            "fixingDate": row.fixing_date.isoformat(),
+            "exchangeRate": str(row.exchange_rate),
+            "sourceVersion": row.source_version,
+        }
+    )
+
+
+@router.post("/sanctions/screenings", status_code=201)
+def api_record_v4_sanctions_screening(
+    payload: CreateSanctionsScreeningRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """X10 invariant: always enters PENDING_HUMAN_REVIEW; never auto-determines guilt."""
+    set_rls_org_context(db, current_user.organization_id)
+    row = V4SanctionsScreeningORM(
+        id=uuid4(),
+        organization_id=current_user.organization_id,
+        screening_code=payload.screening_code.upper(),
+        supplier_legal_entity_id=payload.supplier_legal_entity_id,
+        list_provider=payload.list_provider,
+        list_version=payload.list_version,
+        match_score=payload.match_score,
+        matched_name=payload.matched_name,
+        review_status="PENDING_HUMAN_REVIEW",
+    )
+    db.add(row)
+    db.commit()
+    return make_response(
+        {"id": str(row.id), "screeningCode": row.screening_code, "reviewStatus": row.review_status}
+    )
+
+
+@router.post("/sanctions/screenings/{screening_id}/review")
+def api_review_v4_sanctions_screening(
+    screening_id: UUID,
+    payload: ReviewSanctionsRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    row = db.scalar(
+        select(V4SanctionsScreeningORM).where(
+            V4SanctionsScreeningORM.organization_id == current_user.organization_id,
+            V4SanctionsScreeningORM.id == screening_id,
+        )
+    )
+    if row is None:
+        raise ApiException(status_code=404, code="SCREENING_NOT_FOUND", message="Sanctions screening not found.")
+    row.review_status = payload.review_status
+    row.reviewed_by_actor_id = current_user.id
+    row.review_notes = payload.review_notes
+    db.commit()
+    return make_response(
+        {"id": str(row.id), "reviewStatus": row.review_status, "reviewedByActorId": str(row.reviewed_by_actor_id)}
+    )

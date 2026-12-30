@@ -124,6 +124,7 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _imm("v4_document_versions", "Immutable V4 document version snapshots protected by trg_v4_doc_versions_immutable."),
     _imm("v4_obligation_versions", "Immutable V4 obligation version snapshots protected by trg_v4_obl_versions_immutable."),
     _imm("v4_credit_applications", "Append-only A01/X15 credit note application ledger protected by trg_v4_credit_apps_immutable."),
+    _imm("v4_fx_rate_sets", "Append-only E04/X11 FX fixing rates protected by trg_v4_fx_rates_immutable."),
     # ── Category B: Governed Business Entities (56) ──────────────────────────
     _gov("approval_workflows", "Governed multi-step approval workflow state; no application DELETE."),
     _gov("assurance_cases", "10-state supplier assurance case lifecycle; no application DELETE."),
@@ -223,6 +224,15 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _gov("v4_monitoring_alerts", "V4 continuous monitoring alerts & expiry notifications (GAP-06); no application DELETE."),
     _gov("v4_monitoring_rules", "V4 continuous monitoring rule definitions (GAP-06); no application DELETE."),
     _gov("v4_spend_facts", "V4 governed reconciled spend facts preventing double-counting (GAP-08/D12); no application DELETE."),
+    # ── V4 Wave 5: Global Automotive — EAM, Warranty, Trade & Sanctions (8) ──
+    _gov("v4_maintenance_assets", "V4 EAM maintenance asset registry (S07/M01); no application DELETE."),
+    _gov("v4_pm_plans", "V4 preventive maintenance plans (S07/M01); no application DELETE."),
+    _gov("v4_risk_exposure_snapshots", "V4 sanctions/affiliate risk exposure snapshots (E01/R02); no application DELETE."),
+    _gov("v4_sanctions_screenings", "V4 human-reviewed sanctions screening matches (E01/X10); no application DELETE."),
+    _gov("v4_tariff_measures", "V4 effective-dated tariff duty measures (E03); no application DELETE."),
+    _gov("v4_warranty_claims", "V4 warranty replacement claims & duplicate-charge detection (G02); no application DELETE."),
+    _gov("v4_warranty_terms", "V4 contract line warranty coverage terms (G02); no application DELETE."),
+    _gov("v4_work_order_task_results", "V4 work-order task technical vs contractual acceptance (S07/M01); no application DELETE."),
     # ── Category C: Ephemeral Operational & Auth Tables (3) ──────────────────
     _eph("idempotency_keys", "API idempotency response cache; written once per key, no UPDATE or DELETE in app code."),
     _eph("login_attempts", "Authentication brute-force rate-limit log; append-only reads/inserts in app code."),

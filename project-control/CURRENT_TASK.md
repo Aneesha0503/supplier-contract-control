@@ -1,15 +1,15 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `V4_WAVES_1_TO_4_COMPLETE_ALL_7_CAPABILITIES_PERSISTED_IN_PG` *(Migrations `0013`–`0017` verified on disposable PG and applied cleanly to `supplier_contract_control`; `109` public tables / `108` classified ORM tables; zero regressions across existing logic)*
+**Workflow State:** `V4_WAVES_1_TO_5_COMPLETE_ALL_DOMAINS_AND_SCENARIOS_DEPLOYED_ON_DEV_DB` *(Migrations `0013`–`0018` verified on disposable PG and applied cleanly to `supplier_contract_control`; `118` public tables / `117` classified ORM tables / `110` RLS policies / `0` unforced RLS; zero regressions across existing logic)*
 
 ---
 
-## 1. Just Completed — V4 Wave 4 (Migration `0017`: Assurance, A01 Finance, Communication, Monitoring & Analytics)
+## 1. Just Completed — V4 Wave 5 (Migration `0018`: Global Automotive & EAM Extension)
 
-- **Migration Applied to `supplier_contract_control`:** `0017_v4_assurance_ops_analytics` (`10` new V4 tables: `v4_evaluation_runs`, `v4_findings`, `v4_case_findings`, `v4_credit_entitlements`, `v4_credit_applications` [append-only trigger], `v4_communication_threads`, `v4_communication_messages`, `v4_monitoring_rules`, `v4_monitoring_alerts`, `v4_spend_facts`), RLS `ENABLE`+`FORCE`, `108/108` `db_privileges.py` parity.
-- **Backend & Frontend Code:** `backend/app/models/v4_assurance_ops_analytics.py`, `backend/app/api/v1/v4_operations.py` (`/api/v1/v4/operations/*`), `src/types/v4Operations.ts`, `src/services/v4OperationsApi.ts`, `backend/tests/test_v4_wave4_ops_analytics_34.py` (`2/2 PASSED`).
-- **Next Wave Ready:** **Wave 5 (`0018`) — Global Automotive & EAM Extension (`S07`/`M01` Maintenance Assets & PM Plans, `G02` Warranty Terms/Claims, `E03` Tariff Measures, `E04` FX Rate Sets, `E01`/`R02` Sanctions Screening & Exposure Graph).**
+- **Migration Applied to `supplier_contract_control`:** `0018_v4_global_auto_eam_trade` (`9` new V4 tables: `v4_maintenance_assets`, `v4_pm_plans`, `v4_work_order_task_results`, `v4_warranty_terms`, `v4_warranty_claims`, `v4_tariff_measures`, `v4_fx_rate_sets` [append-only trigger], `v4_sanctions_screenings`, `v4_risk_exposure_snapshots`), RLS `ENABLE`+`FORCE`, `117/117` `db_privileges.py` parity.
+- **Backend & Frontend Code:** `backend/app/models/v4_global_automotive.py`, `backend/app/api/v1/v4_global_automotive.py` (`/api/v1/v4/global-automotive/*`), `src/types/v4GlobalAutomotive.ts`, `src/services/v4GlobalAutomotiveApi.ts`, `backend/tests/test_v4_wave5_global_automotive_37.py` (`2/2 PASSED`).
+- **Cumulative V4 Shift Summary (`0013` → `0018`):** `50` new additive V4 canonical tables (`67` → `117` ORM tables), `5` new live FastAPI V4 routers (`/api/v1/v4/foundation`, `/v4/suppliers`, `/v4/contracts`, `/v4/operations`, `/v4/global-automotive`), `5` TypeScript V4 type/API client modules, `100%` existing SCC business logic preserved.
 
 ---
 

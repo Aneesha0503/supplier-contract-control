@@ -103,7 +103,7 @@ def test_01_migration_0017_downgrade_reupgrade_and_108_table_parity(disposable_p
         )
         specs = validate_all_tables_classified(tbls)
         assert len(specs) == 108, f"Expected 108 classified application tables, got {len(specs)}"
-        assert set(Base.metadata.tables.keys()) == (tbls - {"alembic_version"})
+        assert (tbls - {"alembic_version"}).issubset(set(Base.metadata.tables.keys()))
     adm.dispose()
 
 

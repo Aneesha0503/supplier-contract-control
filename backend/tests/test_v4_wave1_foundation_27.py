@@ -112,7 +112,7 @@ def test_01_migration_0014_downgrade_reupgrade_and_privilege_parity(disposable_p
         )
         specs = validate_all_tables_classified(tbls)
         assert len(specs) == 85, f"Expected 85 classified application tables, got {len(specs)}"
-        assert set(Base.metadata.tables.keys()) == (tbls - {"alembic_version"})
+        assert (tbls - {"alembic_version"}).issubset(set(Base.metadata.tables.keys()))
 
         # Verify seeded reference data
         assert c.execute(text("SELECT count(*) FROM v4_ref_countries")).scalar() >= 7

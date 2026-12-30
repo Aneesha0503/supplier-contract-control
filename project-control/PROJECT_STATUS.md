@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | V4 Wave 2 `dc232eb` | V4 Wave 3 `f236345` | **V4 Wave 4 (`0017` Assurance Findings/M:N Cases, A01 Credit Ledger, Outbound Comm, Continuous Monitoring & Governed Analytics) — this push**  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | V4 Wave 2 `dc232eb` | V4 Wave 3 `f236345` | V4 Wave 4 `1c068b3` | **V4 Wave 5 (`0018` Global Automotive EAM, Warranty, Tariffs, Append-Only FX & Human-Reviewed Sanctions) — this push**  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **V4 Migration Waves 1–4 (`0013` → `0017`) Completed & Deployed to Dev DB** — All 7 core SCC product capabilities now have durable, RLS-enforced V4 PostgreSQL persistence alongside 100% preserved existing business logic (`109` public tables = `108` classified ORM tables + `alembic_version`; `0` unforced RLS tables). Wave 4 (`0017_v4_assurance_ops_analytics`) closed `GAP-03` (durable findings + M:N `v4_case_findings`), `A01`/`X15` (append-only credit entitlement/application ledger), `GAP-07` (outbound communication threads), `GAP-06` (continuous monitoring rules/alerts), and `GAP-08` (reconciled `v4_spend_facts`). Ready for **Wave 5 (`0018`: Global Automotive Phase 2C — Trade/Tariffs `E03`, FX `E04`, Sanctions/Risk `E01`/`R02`, Warranty `G02`, EAM Maintenance `S07`/`M01`)** or UI workspace integration next.
+- **Current Phase:** **SCC V4 Complete Schema & Backend/Frontend Foundation Shift (Waves 1–5: Migrations `0013` → `0018`) Completed & Deployed to Dev DB** — All 7 core product capabilities AND all 7 critical Global Automotive scenarios (`C01`, `G02`, `S07`, `A01`, `E03`, `E04`, `E01`) now have additive, RLS-enforced PostgreSQL persistence, SQLAlchemy ORM models, live FastAPI `/api/v1/v4/*` routers, and TypeScript clients while preserving 100% of existing SCC business logic (`118` public tables = `117` classified ORM tables + `alembic_version`, `110` PostgreSQL RLS policies, `0` unforced RLS tables).
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.
