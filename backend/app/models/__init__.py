@@ -7,5 +7,6 @@ from app.models import (  # noqa: F401
     entities,
     ingestion_orchestration,
     services,
+    v4_platform_org_config,
 )
 

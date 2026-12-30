@@ -1,19 +1,17 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_26A_GATE_CLOSURE_PACKS_READY_FOR_PO_AND_RISK_DECISIONS` *(All 19 Task 26 conditions packaged into Risk Closure, Product Owner, and Schema-Blocking Decision Packs; Dev DB strictly untouched at `0012_ingestion_orchestration`; `R-01`/`R-03` formally `OPEN`; `PO-02`–`PO-05` `PENDING_PO_APPROVAL`; Task 27 NOT started)*
+**Workflow State:** `V4_WAVE1_COMPLETE_READY_FOR_WAVE2_SUPPLIER_MDM` *(Migrations `0013_correlation_persistence` and `0014_v4_platform_org_config` verified on disposable PG and applied cleanly to `supplier_contract_control`; `86` public tables / `85` classified ORM tables; zero regressions across existing logic)*
 
 ---
 
-## 1. Just Completed — Task 26A (V4 Migration Gate-Closure Preparation)
+## 1. Just Completed — V4 Wave 1 (Task 18C + Task 27 Foundation)
 
-- **Recommendation:** **`READY FOR PRODUCT OWNER / RISK GOVERNANCE DECISIONS`** (strictly documentation/governance; zero code, migration, or DB changes).
-- **Deliverables (`docs/architecture/task_26a/`):**
-  1. `SCC_TASK_26A_V4_MIGRATION_GATE_CLOSURE_READINESS.md` (Master 19-condition gate-closure checklist & decision sequence)
-  2. `SCC_V4_RISK_CLOSURE_EVIDENCE_PACK.md` (`R-01` & `R-03` separate closure-readiness packs; neither risk closed)
-  3. `SCC_V4_PRODUCT_OWNER_DECISION_PACK.md` (`PO-02`, `PO-03`, `PO-04`, `PO-05` options, implications & exact approvals required)
-  4. `SCC_V4_SCHEMA_BLOCKING_DECISION_PACK.md` (`D02`–`D12`, `D15-SCH`, `D16-REF`, `L-01`–`L-04` gate classification & required stakeholder input)
-- **Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW`); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; Dev DB remains at `0012_ingestion_orchestration`; Task 27 NOT started.
+- **Migrations Applied to `supplier_contract_control` (with verified `pg_dump -Fc` backup):**
+  - `0013_correlation_persistence` (closes `GAP-02` on Dev DB)
+  - `0014_v4_platform_org_config` (18 new V4 tables across `platform`, `organisation`, and `configuration`, deterministic ISO reference seeds, backfill of `v4_tenants` & `v4_corporate_organisations`, V4 Rule 12 exclusive-arc CHECK on `v4_role_bindings`, RLS `ENABLE`+`FORCE`, `85/85` `db_privileges.py` parity)
+- **Backend & Frontend Code:** `backend/app/models/v4_platform_org_config.py`, `backend/app/api/v1/v4_foundation.py` (`/api/v1/v4/foundation/*`), `src/types/v4Foundation.ts`, `src/services/v4FoundationApi.ts`, `backend/tests/test_v4_wave1_foundation_27.py` (`3/3 PASSED`).
+- **Next Wave Ready:** **Wave 2 (Task 28 / Migration `0015`) — 3-Tier Supplier Identity & MDM (`v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_identity_merge_candidates`) + Wave 3/4 Contract Authority & Unified Lines (`0016`) + Assurance Evaluation Persistence (`0017`).**
 
 ---
 
