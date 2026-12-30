@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | **V4 Wave 1 (`0013` + `0014` Platform/Org/Reference/Config) — this push**  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | **V4 Wave 2 (`0015` 3-Tier Supplier Identity & MDM) — this push**  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **V4 Migration Wave 1 (`0013` Task 18C + `0014` Task 27 Platform, Organisation Hierarchy, Reference Data & Configuration) Completed & Deployed to Dev DB** — Product Owner authorized full additive shift to V4 preserving existing business logic. Pre-migration backup verified (`backend/backups/scc_dev_pre_0013_v4.dump`, `1058` objects); `0013_correlation_persistence` (`GAP-02` closed) and `0014_v4_platform_org_config` (`18` new V4 tables, `85` total classified ORM tables, `86` public tables on `supplier_contract_control`) deployed cleanly with V4 Rule 12 exclusive-arc constraints, RLS `ENABLE`+`FORCE`, live `/api/v1/v4/foundation/*` router, and TypeScript client. Ready for **Wave 2 (`0015` 3-Tier Supplier Identity & MDM)** next.
+- **Current Phase:** **V4 Migration Wave 2 (`0015_v4_supplier_mdm` — 3-Tier Supplier Identity, Site Approvals & Human Merge Queue) Completed & Deployed to Dev DB** — Additive `v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_supplier_site_approvals`, `v4_supplier_identifiers`, and `v4_identity_merge_candidates` (`91` classified ORM tables, `92` public tables on `supplier_contract_control`) deployed cleanly with 1:1 deterministic backfill from existing `suppliers`, RLS `ENABLE`+`FORCE`, live `/api/v1/v4/suppliers/*` router, and TypeScript client. Ready for **Wave 3 (`0016`: V4 Document Versions, Contract Parties, Unified `contract_lines`, Typed `amendment_changes`, Obligation Versions)** next.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.

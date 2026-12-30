@@ -197,6 +197,13 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _gov("v4_site_holidays", "V4 site holiday schedules; no application DELETE."),
     _gov("v4_tenants", "V4 platform tenant security/commercial boundary bridged to organizations; no application DELETE."),
     _gov("v4_tolerance_profiles", "V4 configurable Decimal tolerance profiles; no application DELETE."),
+    # ── V4 Wave 2: 3-Tier Supplier Identity, Site Approvals & Merge Queue (6) ─
+    _gov("v4_identity_merge_candidates", "V4 human-reviewed canonical identity merge queue; no application DELETE."),
+    _gov("v4_supplier_groups", "V4 top-tier global supplier group hierarchy; no application DELETE."),
+    _gov("v4_supplier_identifiers", "V4 jurisdictional supplier identifiers; no application DELETE."),
+    _gov("v4_supplier_legal_entities", "V4 regional supplier legal entities bridged to suppliers; no application DELETE."),
+    _gov("v4_supplier_site_approvals", "V4 site/category/plant quality approvals & certifications; no application DELETE."),
+    _gov("v4_supplier_sites", "V4 supplier manufacturing/service sites; no application DELETE."),
     # ── Category C: Ephemeral Operational & Auth Tables (3) ──────────────────
     _eph("idempotency_keys", "API idempotency response cache; written once per key, no UPDATE or DELETE in app code."),
     _eph("login_attempts", "Authentication brute-force rate-limit log; append-only reads/inserts in app code."),

@@ -23,6 +23,7 @@ from app.api.v1 import (
     supplier_assurance_eval,
     suppliers,
     v4_foundation,
+    v4_suppliers,
     workflows,
 )
 from app.core.config import settings
@@ -117,6 +118,7 @@ def create_app() -> FastAPI:
     app.include_router(supplier_assurance_eval.router, prefix=prefix)
     app.include_router(services_assurance.router, prefix=prefix)
     app.include_router(v4_foundation.router, prefix=prefix)
+    app.include_router(v4_suppliers.router, prefix=prefix)
 
     return app
 

@@ -8,5 +8,6 @@ from app.models import (  # noqa: F401
     ingestion_orchestration,
     services,
     v4_platform_org_config,
+    v4_supplier_mdm,
 )
 

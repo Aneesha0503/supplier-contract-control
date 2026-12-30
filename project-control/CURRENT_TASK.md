@@ -1,17 +1,15 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `V4_WAVE1_COMPLETE_READY_FOR_WAVE2_SUPPLIER_MDM` *(Migrations `0013_correlation_persistence` and `0014_v4_platform_org_config` verified on disposable PG and applied cleanly to `supplier_contract_control`; `86` public tables / `85` classified ORM tables; zero regressions across existing logic)*
+**Workflow State:** `V4_WAVE2_COMPLETE_READY_FOR_WAVE3_CONTRACTS_AND_LINES` *(Migrations `0013`, `0014`, and `0015_v4_supplier_mdm` verified on disposable PG and applied cleanly to `supplier_contract_control`; `92` public tables / `91` classified ORM tables; zero regressions across existing logic)*
 
 ---
 
-## 1. Just Completed — V4 Wave 1 (Task 18C + Task 27 Foundation)
+## 1. Just Completed — V4 Wave 2 (Task 28 / Migration `0015` 3-Tier Supplier Identity & MDM)
 
-- **Migrations Applied to `supplier_contract_control` (with verified `pg_dump -Fc` backup):**
-  - `0013_correlation_persistence` (closes `GAP-02` on Dev DB)
-  - `0014_v4_platform_org_config` (18 new V4 tables across `platform`, `organisation`, and `configuration`, deterministic ISO reference seeds, backfill of `v4_tenants` & `v4_corporate_organisations`, V4 Rule 12 exclusive-arc CHECK on `v4_role_bindings`, RLS `ENABLE`+`FORCE`, `85/85` `db_privileges.py` parity)
-- **Backend & Frontend Code:** `backend/app/models/v4_platform_org_config.py`, `backend/app/api/v1/v4_foundation.py` (`/api/v1/v4/foundation/*`), `src/types/v4Foundation.ts`, `src/services/v4FoundationApi.ts`, `backend/tests/test_v4_wave1_foundation_27.py` (`3/3 PASSED`).
-- **Next Wave Ready:** **Wave 2 (Task 28 / Migration `0015`) — 3-Tier Supplier Identity & MDM (`v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_identity_merge_candidates`) + Wave 3/4 Contract Authority & Unified Lines (`0016`) + Assurance Evaluation Persistence (`0017`).**
+- **Migration Applied to `supplier_contract_control`:** `0015_v4_supplier_mdm` (`6` new V4 tables: `v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_supplier_site_approvals`, `v4_supplier_identifiers`, `v4_identity_merge_candidates`), 1:1 deterministic backfill from existing `suppliers`, RLS `ENABLE`+`FORCE`, `91/91` `db_privileges.py` parity.
+- **Backend & Frontend Code:** `backend/app/models/v4_supplier_mdm.py`, `backend/app/api/v1/v4_suppliers.py` (`/api/v1/v4/suppliers/*`), `src/types/v4SupplierMdm.ts`, `src/services/v4SupplierMdmApi.ts`, `backend/tests/test_v4_wave2_supplier_mdm_28.py` (`2/2 PASSED`).
+- **Next Wave Ready:** **Wave 3 (`0016`) — V4 Document Versions (`X12`), Contract Parties (`D15-SCH`), Unified `contract_lines` (`D04`/`X03`), Typed `amendment_changes` (`D05`), and Obligation Versions.**
 
 ---
 
