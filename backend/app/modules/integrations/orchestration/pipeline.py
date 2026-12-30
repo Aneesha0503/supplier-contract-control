@@ -331,28 +331,43 @@ class IngestionProcessingPipeline:
             if not cursor.has_more:
                 break
 
-        # Hand off eligible normalized records to Task 10 correlation engine (never creates cases!)
-        if normalized_batch:
-            corr_batch = self.correlation_engine.correlate(
-                tenant_id=tenant_id,
-                normalized_records=normalized_batch,
-                actor_name=job.claimed_by_worker_id or "ingestion-worker",
-                actor_role="SYSTEM",
-            )
-            job = job.model_copy(update={"correlations_created": corr_batch.created_count})
-
+        # Final fenced atomic boundary: validate active lease under FOR UPDATE BEFORE
+        # correlation handoff (prevents stale workers from invoking persistent correlation repos
+        # or committing correlations after lease loss), then transition to COMPLETED atomically.
         final_state = (
             IngestionJobState.COMPLETED_WITH_WARNINGS
             if had_warnings
             else IngestionJobState.COMPLETED
         )
-        return self.store.transition_job(
-            tenant_id=tenant_id,
-            job_id=job.job_id,
-            target_state=final_state,
-            claimed_by_worker_id=None,
-            lease_expires_at_utc=None,
-            correlations_created=job.correlations_created,
-            completed_at_utc=_now_iso(),
-            **fence_kwargs,
+        final_batch_ctx = (
+            self.store.atomic_batch(tenant_id=tenant_id)
+            if hasattr(self.store, "atomic_batch")
+            else nullcontext()
         )
+        with final_batch_ctx:
+            if fence_kwargs and hasattr(self.store, "assert_active_lease"):
+                self.store.assert_active_lease(
+                    tenant_id=tenant_id,
+                    job_id=job.job_id,
+                    expected_worker_id=fence_kwargs["expected_worker_id"],
+                    expected_attempt_count=fence_kwargs["expected_attempt_count"],
+                )
+            if normalized_batch:
+                corr_batch = self.correlation_engine.correlate(
+                    tenant_id=tenant_id,
+                    normalized_records=normalized_batch,
+                    actor_name=job.claimed_by_worker_id or "ingestion-worker",
+                    actor_role="SYSTEM",
+                )
+                job = job.model_copy(update={"correlations_created": corr_batch.created_count})
+
+            return self.store.transition_job(
+                tenant_id=tenant_id,
+                job_id=job.job_id,
+                target_state=final_state,
+                claimed_by_worker_id=None,
+                lease_expires_at_utc=None,
+                correlations_created=job.correlations_created,
+                completed_at_utc=_now_iso(),
+                **fence_kwargs,
+            )

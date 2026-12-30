@@ -1,17 +1,17 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_23A_COMPLETE_AWAITING_R01_R03_CLOSURE_REVIEW_AND_NEXT_GO_AHEAD` *(Complete R-01 fencing across all worker-owned persistence surfaces verified on disposable PG `0012` with zero schema changes; `R-01` & `R-03` remain formally OPEN pending governance review; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_23B_FINAL_VERIFICATION_COMPLETE_AWAITING_R01_R03_GOVERNANCE_CLOSURE` *(Final R-01 persistence boundary including correlation handoff verified on disposable PG `0012` with zero schema changes; `R-01` & `R-03` recommended READY_FOR_CLOSURE_REVIEW; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 23A (Complete R-01 Worker Lease Fencing Remediation)
+## 1. Just Completed — Task 23B (Final Worker Persistence Boundary Verification)
 
-- **Status:** **`PASS`** — zero Alembic migrations, zero schema changes, zero frontend changes, zero Dev DB modifications.
-- **Remediated Findings (`F-23A-01`–`F-23A-04`):** Added atomic `SELECT ... FOR UPDATE` `_assert_fenced_job_lock()` validation to `save_attempt()`, `append_audit()`, and `append_dead_letter()` in `postgres_store.py` (mirrored in `store.py`), fenced initial & final attempt writes in `worker.py`, fenced post-`fetch_page()` audit, post-`fetch_file()` DLQ, quarantine audit, and page-level DLQ writes in `pipeline.py`, and documented the complete 21-operation persistence-surface audit.
-- **Verification:** `test_worker_fencing_complete_persistence_23a.py` (**4 / 4 PASSED** on disposable PG `0012`); full 10-suite backend regression (**44 / 44 PASSED**, `0` failed, `0` skipped).
-- **Deliverables:** `docs/architecture/task_23a/SCC_TASK_23A_R01_COMPLETE_WORKER_FENCING_IMPLEMENTATION.md`, `SCC_TASK_23A_PERSISTENCE_SURFACE_AUDIT.md`, `SCC_TASK_23A_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
-- **Risk Governance:** `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` until independent review sign-off); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`.
+- **Conclusion:** **`COMPLETE WITH DOCUMENTED LIMITATIONS`** (zero remaining material R-01 or R-03 technical gaps; zero migrations or schema changes).
+- **Remediation (`F-23B-01`):** Added `assert_active_lease()` (`SELECT ... FOR UPDATE` + DB `clock_timestamp()`) on `PostgresOrchestrationStore` & `InMemoryOrchestrationStore` and wrapped correlation handoff + final `transition_job(COMPLETED)` inside one fenced `atomic_batch()` in `pipeline.py`.
+- **Verification:** `test_worker_correlation_handoff_boundary_23b.py` (**3 / 3 PASSED** on disposable PG `0012`); full 11-suite backend regression (**47 / 47 PASSED**, `0` failed, `0` skipped).
+- **Deliverables:** `docs/architecture/task_23b/SCC_TASK_23B_CORRELATION_HANDOFF_VERIFICATION.md`, `SCC_TASK_23B_COMPLETE_PERSISTENCE_BOUNDARY_AUDIT.md`, `SCC_TASK_23B_FINAL_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
+- **Risk Governance:** `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` pending independent governance closure); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`.
 
 ---
 

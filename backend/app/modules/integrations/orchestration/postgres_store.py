@@ -725,6 +725,28 @@ class PostgresOrchestrationStore:
             ts=ts,
         )
 
+    def assert_active_lease(
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        expected_worker_id: str,
+        expected_attempt_count: int,
+        now: Optional[datetime] = None,
+    ) -> None:
+        """Public fenced lease guard: locks parent ingestion_jobs row FOR UPDATE and validates
+        active worker ownership, attempt_count, active state, and DB-time lease expiry (Task 23B).
+        """
+        org_uuid = self._bind_rls(tenant_id)
+        self._assert_fenced_job_lock(
+            org_uuid=org_uuid,
+            job_id=job_id,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=True,
+            now=now,
+        )
+
     # ── Attempts ─────────────────────────────────────────────────────────────
 
     def save_attempt(

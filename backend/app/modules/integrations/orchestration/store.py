@@ -368,6 +368,26 @@ class InMemoryOrchestrationStore:
             ts=now or _now_dt(),
         )
 
+    def assert_active_lease(
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        expected_worker_id: str,
+        expected_attempt_count: int,
+        now: Optional[datetime] = None,
+    ) -> None:
+        """Public fenced lease guard mirroring PostgresOrchestrationStore.assert_active_lease()."""
+        with self._lock:
+            self._assert_fenced_job(
+                tenant_id=tenant_id,
+                job_id=job_id,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=True,
+                now=now,
+            )
+
     # ── Attempts, Checkpoints, Idempotency, Dead Letters, Audits ─────────────
 
     def save_attempt(
