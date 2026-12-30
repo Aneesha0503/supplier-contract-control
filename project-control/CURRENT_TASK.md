@@ -1,22 +1,19 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_26_V4_BASELINE_AUDIT_COMPLETE_READY_WITH_CONDITIONS` *(Strictly read-only V4 baseline & 21-domain/225-entity conformance audit completed; Dev DB strictly untouched at `0012_ingestion_orchestration`; Task 27 NOT started pending Product Owner & Stakeholder sign-off on `PO-02`–`PO-05`, `D01`–`D16`, `L-01`–`L-04`, and `R-01`/`R-03` closure)*
+**Workflow State:** `TASK_26A_GATE_CLOSURE_PACKS_READY_FOR_PO_AND_RISK_DECISIONS` *(All 19 Task 26 conditions packaged into Risk Closure, Product Owner, and Schema-Blocking Decision Packs; Dev DB strictly untouched at `0012_ingestion_orchestration`; `R-01`/`R-03` formally `OPEN`; `PO-02`–`PO-05` `PENDING_PO_APPROVAL`; Task 27 NOT started)*
 
 ---
 
-## 1. Just Completed — Task 26 (V4 Baseline, Repository Audit & Conformance Gap Assessment)
+## 1. Just Completed — Task 26A (V4 Migration Gate-Closure Preparation)
 
-- **Recommendation:** **`READY WITH CONDITIONS`** (strictly read-only; zero code, migration, or database mutations).
-- **Entity Conformance (21 Domains / 225 Entities):** `15 EXISTING` (6.7%) · `39 PARTIAL` (17.3%) · `11 BLOCKED` (4.9%) · `121 MISSING` (53.8%) · `39 DEFERRED` (17.3%).
-- **Deliverables (`docs/architecture/task_26/`):**
-  1. `SCC_TASK_26_V4_BASELINE_AND_CONFORMANCE_AUDIT.md`
-  2. `SCC_V4_DOMAIN_ENTITY_CONFORMANCE_MATRIX.csv` (225 rows)
-  3. `SCC_V4_ARCHITECTURE_GAP_REGISTER.csv` (22 gaps)
-  4. `SCC_V4_OPEN_DECISION_CONSOLIDATED_REGISTER.csv` (24 reconciled decisions)
-  5. `SCC_V4_MIGRATION_DEPENDENCY_MAP.md`
-- **Non-Mutating Verification:** Frontend Vitest (`59/59 PASSED`, `2.69s`), Backend non-DB unit tests (`10/10 PASSED`, `1.30s`), `alembic heads` (`0013_correlation_persistence`), Dev DB read-only verified at `0012_ingestion_orchestration` (`65` public tables).
-- **Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW`); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; Task 27 NOT started.
+- **Recommendation:** **`READY FOR PRODUCT OWNER / RISK GOVERNANCE DECISIONS`** (strictly documentation/governance; zero code, migration, or DB changes).
+- **Deliverables (`docs/architecture/task_26a/`):**
+  1. `SCC_TASK_26A_V4_MIGRATION_GATE_CLOSURE_READINESS.md` (Master 19-condition gate-closure checklist & decision sequence)
+  2. `SCC_V4_RISK_CLOSURE_EVIDENCE_PACK.md` (`R-01` & `R-03` separate closure-readiness packs; neither risk closed)
+  3. `SCC_V4_PRODUCT_OWNER_DECISION_PACK.md` (`PO-02`, `PO-03`, `PO-04`, `PO-05` options, implications & exact approvals required)
+  4. `SCC_V4_SCHEMA_BLOCKING_DECISION_PACK.md` (`D02`–`D12`, `D15-SCH`, `D16-REF`, `L-01`–`L-04` gate classification & required stakeholder input)
+- **Governance:** `R-01` & `R-03` remain formally `OPEN` (`READY_FOR_CLOSURE_REVIEW`); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; Dev DB remains at `0012_ingestion_orchestration`; Task 27 NOT started.
 
 ---
 
