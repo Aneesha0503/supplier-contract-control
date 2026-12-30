@@ -1,17 +1,16 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_21A_CSV_CORRECTION_VALIDATED_AWAITING_PO_DIRECTION` *(Task 21A documentation-only CSV correction & validation passed; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_22_WAVE_0A_PLAN_COMPLETE_AWAITING_PO_GO_AHEAD` *(Read-only Wave 0A readiness assessment & implementation plan complete; awaiting explicit Product Owner go-ahead before any Wave 0A implementation; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 21A (V4 Canonical Schema Alignment CSV Correction & Validation)
+## 1. Just Completed — Task 22 (Wave 0A Readiness Assessment & Implementation Plan)
 
-- **Status:** **`PASS` (Documentation-Only Correction)** — zero code, ORM, migration, or database modifications.
-- **Defect Resolved:** Corrected `60` malformed `existing_fields` rows (`psycopg` v3 `sql_identifier` `array_agg` stringification bug) in `docs/architecture/task_21/SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv` using verified read-only Dev DB (`0012`) + SQLAlchemy `Base.metadata` (`67` tables) column inventories; confirmed `165` `None` rows (`126 MISSING` + `39 DEFERRED`) as intentional.
-- **Validation Report:** `docs/architecture/task_21/SCC_TASK_21A_DOCUMENTATION_CORRECTION_REPORT.md`
-- **Refreshed 225-Entity Alignment (Unchanged):** **`22 EXISTING` | `38 PARTIAL` | `126 MISSING` | `39 DEFERRED`** (`supplier_contract_control` verified untouched at `0012_ingestion_orchestration`, `64` app tables + `alembic_version`).
-- **Governance Preserved:** `PO-02`, `PO-03`, `PO-04`, `PO-05` remain `PENDING_PO_APPROVAL`; `R-01` and `R-03` remain explicitly `OPEN`.
+- **Status:** **`PASS` (Read-Only Assessment & Planning)** — zero application code, ORM, migration, or database modifications.
+- **Readiness Verdict:** Wave 0A (C01 Contract Price Amendment Assurance Workbench `WP-01`–`WP-06` + `R-01`/`R-03` backend hardening `WP-07A`/`WP-07B`) is **technically ready to implement on Migration `0012`** with **zero schema migrations** and **zero dependencies on Migration `0013`**, strictly subject to explicit Product Owner go-ahead.
+- **Deliverables:** `docs/architecture/task_22/SCC_TASK_22_WAVE_0A_READINESS_ASSESSMENT.md`, `SCC_TASK_22_WAVE_0A_IMPLEMENTATION_PLAN.md`, `SCC_TASK_22_R01_R03_HARDENING_PLAN.md`.
+- **Verified Baseline:** `supplier_contract_control` untouched at `0012_ingestion_orchestration` (`65` public tables); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`; `R-01` and `R-03` remain explicitly `OPEN`.
 
 ---
 

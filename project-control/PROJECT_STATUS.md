@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B `49f9a9a` | Task 21 `899f955` | Task 21A CSV Correction (this push)  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 16A `d6fa8e9` | Task 16B `491a5f2` | Task 16C `bd6dadb` | Task 17A `e06fce5` | Task 17B `4ca86dc` | Task 18A `10faaea` | Task 18B `49f9a9a` | Task 21 `899f955` | Task 21A `46e5cef` | Task 22 Wave 0A Plan (this push)  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **Task 21A (V4 Canonical Schema Alignment CSV Correction & Independent Validation) Completed — `PASS`** — corrected 60 malformed `existing_fields` rows in `SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv` using verified Dev DB `0012` + ORM `Base.metadata` evidence; preserved `22 EXISTING / 38 PARTIAL / 126 MISSING / 39 DEFERRED` totals.
+- **Current Phase:** **Task 22 (Wave 0A Readiness Assessment & Implementation Plan) Completed — `PASS` (Read-Only Planning)** — verified Wave 0A (C01 Workbench + `R-01`/`R-03` hardening) is technically ready to implement on Migration `0012` with **zero schema migrations**, subject to explicit Product Owner go-ahead. Plans published under `docs/architecture/task_22/`.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.
