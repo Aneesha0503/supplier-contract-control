@@ -97,7 +97,14 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Drop all baseline objects in public schema (intended for disposable/dev databases only)."""
+    """Drop all baseline objects in public schema (explicitly guarded for disposable/dev DBs only)."""
+    import os
+
+    if os.environ.get("SCC_ALLOW_BASELINE_DOWNGRADE") != "1":
+        raise RuntimeError(
+            "Refusing to run destructive baseline downgrade without SCC_ALLOW_BASELINE_DOWNGRADE=1. "
+            "Persistent databases must use verified pg_dump -Fc backups for recovery."
+        )
     conn = op.get_bind()
     conn.execute(text("DROP SCHEMA public CASCADE"))
     conn.execute(text("CREATE SCHEMA public"))
