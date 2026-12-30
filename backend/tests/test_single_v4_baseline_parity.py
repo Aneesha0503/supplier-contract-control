@@ -94,16 +94,16 @@ def test_single_v4_baseline_fresh_disposable_postgres() -> None:
         summary = verify_schema_parity(admin_url)
         assert summary["errors"] == [], f"Schema parity errors: {summary['errors']}"
         assert summary["alembic_version"] == ["0001_v4_baseline"]
-        assert summary["app_tables"] == 117
-        assert summary["rls_forced"] == 110
+        assert summary["app_tables"] == 247
+        assert summary["rls_forced"] == 240
         assert summary["rls_unforced"] == 0
-        assert summary["rls_policy_tables"] == 110
-        assert summary["foreign_keys"] >= 450
-        assert summary["unique_constraints"] > 0
+        assert summary["rls_policy_tables"] == 240
+        assert summary["foreign_keys"] >= 580
+        assert summary["unique_constraints"] >= 300
         assert summary["check_constraints"] > 0
-        assert summary["indexes"] >= 200
+        assert summary["indexes"] >= 400
         assert summary["functions"] == 17
-        assert summary["triggers"] == 16
+        assert summary["triggers"] >= 34
         assert summary["grant_mismatches"] == 0
         assert summary["correlation_links_present"] is True
 

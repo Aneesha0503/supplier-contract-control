@@ -1,7 +1,7 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `WP_27B_COMPLETE_V4_RBAC_SOD_AUDIT_VERIFIED_READY_FOR_WP_27C` *(All 26 write endpoints across all 5 `/api/v1/v4/*` routers now enforce granular `require_permission()`, maker-checker SoD on merge & sanctions review, and transactional `audit_logs` emission; `SEC-02`, `SEC-05`, `SEC-10` CLOSED; `test_v4_rbac_sod_audit_wp27b.py` 2/2 PASSED)*
+**Workflow State:** `SCC_V4_100PCT_CANONICAL_SCHEMA_AND_BACKEND_COMPLETE` *(All 225/225 canonical V4 entities across all 21 domains now exist in PostgreSQL `0001_v4_baseline.py` [`247` app tables, `240` forced RLS, `0` unforced, `0` `scc_app` grant mismatches, `correlation_links` preserved]; `WP-27B` V4 RBAC/SoD/`audit_logs` complete; `WP-27C` `PostgresV4EvaluationRepository` wired into `supplier_assurance_eval.py`; unified `/api/v1/v4/domains` router & `v4DomainsApi.ts` client live)*
 
 ---
 

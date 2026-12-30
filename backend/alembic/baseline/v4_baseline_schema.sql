@@ -1180,7 +1180,7 @@ CREATE TABLE public.assurance_checks (
     severity character varying(16) DEFAULT 'MEDIUM'::character varying NOT NULL,
     explanation text DEFAULT ''::text NOT NULL,
     evidence_refs jsonb DEFAULT '[]'::jsonb NOT NULL,
-    CONSTRAINT ck_assurance_checks_severity CHECK (((severity)::text = ANY ((ARRAY['INFO'::character varying, 'LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])))
+    CONSTRAINT ck_assurance_checks_severity CHECK (((severity)::text = ANY (ARRAY[('INFO'::character varying)::text, ('LOW'::character varying)::text, ('MEDIUM'::character varying)::text, ('HIGH'::character varying)::text, ('CRITICAL'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.assurance_checks FORCE ROW LEVEL SECURITY;
@@ -1219,7 +1219,7 @@ CREATE TABLE public.assurance_runs (
     work_order_id uuid,
     service_entry_sheet_id uuid,
     contract_version_id uuid,
-    CONSTRAINT ck_assurance_runs_scope CHECK (((evaluation_scope)::text = ANY ((ARRAY['CONTRACT'::character varying, 'PURCHASE_ORDER'::character varying, 'INVOICE'::character varying, 'PO_INVOICES'::character varying, 'SERVICE_WORK_ORDER'::character varying, 'SERVICE_ENTRY_SHEET'::character varying, 'SERVICE_PERIOD'::character varying, 'SERVICE_INVOICE'::character varying])::text[])))
+    CONSTRAINT ck_assurance_runs_scope CHECK (((evaluation_scope)::text = ANY (ARRAY[('CONTRACT'::character varying)::text, ('PURCHASE_ORDER'::character varying)::text, ('INVOICE'::character varying)::text, ('PO_INVOICES'::character varying)::text, ('SERVICE_WORK_ORDER'::character varying)::text, ('SERVICE_ENTRY_SHEET'::character varying)::text, ('SERVICE_PERIOD'::character varying)::text, ('SERVICE_INVOICE'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.assurance_runs FORCE ROW LEVEL SECURITY;
@@ -1293,12 +1293,12 @@ CREATE TABLE public.contract_amendments (
     decision_reason text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_amd_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_amd_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_amd_dates CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
-    CONSTRAINT ck_amd_kind CHECK (((amendment_kind)::text = ANY ((ARRAY['AMENDMENT'::character varying, 'RENEWAL'::character varying, 'TERMINATION'::character varying, 'CORRECTION'::character varying])::text[]))),
-    CONSTRAINT ck_amd_origin_type CHECK (((origin_type)::text = ANY ((ARRAY['INTEGRATION'::character varying, 'AI_EXTRACTED'::character varying, 'MANUAL_FALLBACK'::character varying])::text[]))),
+    CONSTRAINT ck_amd_kind CHECK (((amendment_kind)::text = ANY (ARRAY[('AMENDMENT'::character varying)::text, ('RENEWAL'::character varying)::text, ('TERMINATION'::character varying)::text, ('CORRECTION'::character varying)::text]))),
+    CONSTRAINT ck_amd_origin_type CHECK (((origin_type)::text = ANY (ARRAY[('INTEGRATION'::character varying)::text, ('AI_EXTRACTED'::character varying)::text, ('MANUAL_FALLBACK'::character varying)::text]))),
     CONSTRAINT ck_amd_sod_exec_submitter CHECK (((executed_by_id IS NULL) OR (submitted_by_id IS NULL) OR ((origin_type)::text <> 'MANUAL_FALLBACK'::text) OR (executed_by_id <> submitted_by_id))),
-    CONSTRAINT ck_amd_state CHECK (((amendment_state)::text = ANY ((ARRAY['DRAFT'::character varying, 'RECEIVED'::character varying, 'UNDER_REVIEW'::character varying, 'APPROVED'::character varying, 'EXECUTED'::character varying, 'SCHEDULED'::character varying, 'EFFECTIVE'::character varying, 'SUPERSEDED'::character varying, 'REJECTED'::character varying, 'WITHDRAWN'::character varying])::text[])))
+    CONSTRAINT ck_amd_state CHECK (((amendment_state)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('RECEIVED'::character varying)::text, ('UNDER_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('EXECUTED'::character varying)::text, ('SCHEDULED'::character varying)::text, ('EFFECTIVE'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('REJECTED'::character varying)::text, ('WITHDRAWN'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.contract_amendments FORCE ROW LEVEL SECURITY;
@@ -1321,7 +1321,7 @@ CREATE TABLE public.contract_authority_resolutions (
     reasoning_json jsonb DEFAULT '[]'::jsonb NOT NULL,
     evidence_references_json jsonb DEFAULT '[]'::jsonb CONSTRAINT contract_authority_resolution_evidence_references_json_not_null NOT NULL,
     resolved_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ctr_auth_res_status CHECK (((overall_authority_status)::text = ANY ((ARRAY['AUTHORITATIVE'::character varying, 'PENDING_EXECUTION'::character varying, 'PENDING_EFFECTIVE_DATE'::character varying, 'PENDING_REVIEW'::character varying, 'CONFLICTED'::character varying, 'SUPERSEDED'::character varying, 'EXPIRED'::character varying, 'UNVERIFIED'::character varying])::text[])))
+    CONSTRAINT ck_ctr_auth_res_status CHECK (((overall_authority_status)::text = ANY (ARRAY[('AUTHORITATIVE'::character varying)::text, ('PENDING_EXECUTION'::character varying)::text, ('PENDING_EFFECTIVE_DATE'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('CONFLICTED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('EXPIRED'::character varying)::text, ('UNVERIFIED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.contract_authority_resolutions FORCE ROW LEVEL SECURITY;
@@ -1349,8 +1349,8 @@ CREATE TABLE public.contract_clauses (
     reviewed_by_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_contract_clauses_authority CHECK (((authority_status)::text = ANY ((ARRAY['AUTHORITATIVE'::character varying, 'PENDING_EXECUTION'::character varying, 'PENDING_EFFECTIVE_DATE'::character varying, 'PENDING_REVIEW'::character varying, 'CONFLICTED'::character varying, 'SUPERSEDED'::character varying, 'EXPIRED'::character varying, 'UNVERIFIED'::character varying])::text[]))),
-    CONSTRAINT ck_contract_clauses_category CHECK (((clause_category)::text = ANY ((ARRAY['PAYMENT_TERMS'::character varying, 'DELIVERY_SCHEDULE'::character varying, 'LEAD_TIME'::character varying, 'MIN_ORDER_QUANTITY'::character varying, 'MAX_ORDER_QUANTITY'::character varying, 'PRICING_ADJUSTMENT'::character varying, 'QUALITY_ACCEPTANCE'::character varying, 'REJECTION_THRESHOLD'::character varying, 'WARRANTY'::character varying, 'SERVICE_LEVEL_AGREEMENT'::character varying, 'PENALTY_LIQUIDATED_DAMAGES'::character varying, 'CERTIFICATION'::character varying, 'RENEWAL'::character varying, 'TERMINATION'::character varying])::text[])))
+    CONSTRAINT ck_contract_clauses_authority CHECK (((authority_status)::text = ANY (ARRAY[('AUTHORITATIVE'::character varying)::text, ('PENDING_EXECUTION'::character varying)::text, ('PENDING_EFFECTIVE_DATE'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('CONFLICTED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('EXPIRED'::character varying)::text, ('UNVERIFIED'::character varying)::text]))),
+    CONSTRAINT ck_contract_clauses_category CHECK (((clause_category)::text = ANY (ARRAY[('PAYMENT_TERMS'::character varying)::text, ('DELIVERY_SCHEDULE'::character varying)::text, ('LEAD_TIME'::character varying)::text, ('MIN_ORDER_QUANTITY'::character varying)::text, ('MAX_ORDER_QUANTITY'::character varying)::text, ('PRICING_ADJUSTMENT'::character varying)::text, ('QUALITY_ACCEPTANCE'::character varying)::text, ('REJECTION_THRESHOLD'::character varying)::text, ('WARRANTY'::character varying)::text, ('SERVICE_LEVEL_AGREEMENT'::character varying)::text, ('PENALTY_LIQUIDATED_DAMAGES'::character varying)::text, ('CERTIFICATION'::character varying)::text, ('RENEWAL'::character varying)::text, ('TERMINATION'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.contract_clauses FORCE ROW LEVEL SECURITY;
@@ -1376,7 +1376,7 @@ CREATE TABLE public.contract_conflicts (
     resolved_at timestamp with time zone,
     evidence_references_json jsonb DEFAULT '[]'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ctr_conflicts_status CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'UNDER_REVIEW'::character varying, 'RESOLVED'::character varying, 'DISMISSED'::character varying])::text[])))
+    CONSTRAINT ck_ctr_conflicts_status CHECK (((status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('UNDER_REVIEW'::character varying)::text, ('RESOLVED'::character varying)::text, ('DISMISSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.contract_conflicts FORCE ROW LEVEL SECURITY;
@@ -1427,15 +1427,15 @@ CREATE TABLE public.contract_versions (
     source_payload_sha256 character varying(64),
     ingested_event_id uuid,
     created_by_id uuid,
-    CONSTRAINT ck_cv_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_cv_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_cv_current_must_be_effective CHECK (((NOT is_current) OR ((version_status)::text = 'EFFECTIVE'::text))),
     CONSTRAINT ck_cv_dates CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
-    CONSTRAINT ck_cv_record_origin CHECK (((record_origin)::text = ANY ((ARRAY['MANUAL'::character varying, 'INTEGRATED'::character varying, 'SEED'::character varying])::text[]))),
+    CONSTRAINT ck_cv_record_origin CHECK (((record_origin)::text = ANY (ARRAY[('MANUAL'::character varying)::text, ('INTEGRATED'::character varying)::text, ('SEED'::character varying)::text]))),
     CONSTRAINT ck_cv_sequence_pos CHECK ((sequence_number >= 1)),
-    CONSTRAINT ck_cv_snapshot_provenance CHECK (((snapshot_provenance)::text = ANY ((ARRAY['SOURCE_VERIFIED'::character varying, 'BASELINE_CAPTURED'::character varying, 'INFERRED_UNVERIFIED'::character varying])::text[]))),
+    CONSTRAINT ck_cv_snapshot_provenance CHECK (((snapshot_provenance)::text = ANY (ARRAY[('SOURCE_VERIFIED'::character varying)::text, ('BASELINE_CAPTURED'::character varying)::text, ('INFERRED_UNVERIFIED'::character varying)::text]))),
     CONSTRAINT ck_cv_tcv_nonneg CHECK ((total_contract_value_snapshot >= (0)::numeric)),
-    CONSTRAINT ck_cv_version_kind CHECK (((version_kind)::text = ANY ((ARRAY['BASE'::character varying, 'AMENDMENT'::character varying, 'RENEWAL'::character varying, 'TERMINATION'::character varying, 'CORRECTION'::character varying])::text[]))),
-    CONSTRAINT ck_cv_version_status CHECK (((version_status)::text = ANY ((ARRAY['SCHEDULED'::character varying, 'EFFECTIVE'::character varying, 'SUPERSEDED'::character varying, 'TERMINATED'::character varying])::text[])))
+    CONSTRAINT ck_cv_version_kind CHECK (((version_kind)::text = ANY (ARRAY[('BASE'::character varying)::text, ('AMENDMENT'::character varying)::text, ('RENEWAL'::character varying)::text, ('TERMINATION'::character varying)::text, ('CORRECTION'::character varying)::text]))),
+    CONSTRAINT ck_cv_version_status CHECK (((version_status)::text = ANY (ARRAY[('SCHEDULED'::character varying)::text, ('EFFECTIVE'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('TERMINATED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.contract_versions FORCE ROW LEVEL SECURITY;
@@ -1483,8 +1483,8 @@ CREATE TABLE public.contracts (
     sync_status character varying(24) DEFAULT 'UNSYNCED'::character varying NOT NULL,
     provenance_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_contracts_record_origin CHECK (((record_origin)::text = ANY ((ARRAY['MANUAL'::character varying, 'INTEGRATED'::character varying, 'SEED'::character varying])::text[]))),
-    CONSTRAINT ck_contracts_sync_status CHECK (((sync_status)::text = ANY ((ARRAY['UNSYNCED'::character varying, 'SYNCED'::character varying, 'STALE_IGNORED'::character varying, 'PENDING_REVIEW'::character varying, 'CONFLICT'::character varying, 'ERROR'::character varying])::text[]))),
+    CONSTRAINT ck_contracts_record_origin CHECK (((record_origin)::text = ANY (ARRAY[('MANUAL'::character varying)::text, ('INTEGRATED'::character varying)::text, ('SEED'::character varying)::text]))),
+    CONSTRAINT ck_contracts_sync_status CHECK (((sync_status)::text = ANY (ARRAY[('UNSYNCED'::character varying)::text, ('SYNCED'::character varying)::text, ('STALE_IGNORED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('CONFLICT'::character varying)::text, ('ERROR'::character varying)::text]))),
     CONSTRAINT ck_contracts_tcv_nonneg CHECK ((total_contract_value >= (0)::numeric)),
     CONSTRAINT ck_contracts_ytd_nonneg CHECK ((ytd_invoiced_spend >= (0)::numeric))
 );
@@ -1516,11 +1516,11 @@ CREATE TABLE public.correlation_links (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     anchor_work_order_id uuid,
     CONSTRAINT ck_corr_links_confidence_bounds CHECK (((confidence_score >= (0)::numeric) AND (confidence_score <= (1)::numeric))),
-    CONSTRAINT ck_corr_links_entity_types CHECK ((((from_entity_type)::text = ANY ((ARRAY['CONTRACT'::character varying, 'OBLIGATION'::character varying, 'PURCHASE_ORDER'::character varying, 'PO_LINE'::character varying, 'GOODS_RECEIPT'::character varying, 'GRN_LINE'::character varying, 'QUALITY_INSPECTION'::character varying, 'NCR'::character varying, 'SUPPLIER_INVOICE'::character varying, 'INVOICE_LINE'::character varying, 'PAYMENT_REFERENCE'::character varying, 'EMAIL_MESSAGE'::character varying, 'DOCUMENT'::character varying, 'ASSURANCE_CASE'::character varying, 'SERVICE_RATE_CARD'::character varying, 'SERVICE_SLA_DEFINITION'::character varying, 'SERVICE_WORK_ORDER'::character varying, 'SERVICE_ENTRY_SHEET'::character varying, 'SERVICE_ENTRY_LINE'::character varying, 'SERVICE_MILESTONE'::character varying, 'SERVICE_TIMESHEET'::character varying, 'SERVICE_INCIDENT'::character varying, 'SERVICE_SLA_MEASUREMENT'::character varying])::text[])) AND ((to_entity_type)::text = ANY ((ARRAY['CONTRACT'::character varying, 'OBLIGATION'::character varying, 'PURCHASE_ORDER'::character varying, 'PO_LINE'::character varying, 'GOODS_RECEIPT'::character varying, 'GRN_LINE'::character varying, 'QUALITY_INSPECTION'::character varying, 'NCR'::character varying, 'SUPPLIER_INVOICE'::character varying, 'INVOICE_LINE'::character varying, 'PAYMENT_REFERENCE'::character varying, 'EMAIL_MESSAGE'::character varying, 'DOCUMENT'::character varying, 'ASSURANCE_CASE'::character varying, 'SERVICE_RATE_CARD'::character varying, 'SERVICE_SLA_DEFINITION'::character varying, 'SERVICE_WORK_ORDER'::character varying, 'SERVICE_ENTRY_SHEET'::character varying, 'SERVICE_ENTRY_LINE'::character varying, 'SERVICE_MILESTONE'::character varying, 'SERVICE_TIMESHEET'::character varying, 'SERVICE_INCIDENT'::character varying, 'SERVICE_SLA_MEASUREMENT'::character varying])::text[])))),
-    CONSTRAINT ck_corr_links_match_method CHECK (((match_method)::text = ANY ((ARRAY['EXACT_REF_ID'::character varying, 'PO_NUMBER_MATCH'::character varying, 'GRN_NUMBER_MATCH'::character varying, 'WO_NUMBER_MATCH'::character varying, 'SES_NUMBER_MATCH'::character varying, 'HUMAN_VERIFIED'::character varying, 'AI_PROPOSED'::character varying])::text[]))),
+    CONSTRAINT ck_corr_links_entity_types CHECK ((((from_entity_type)::text = ANY (ARRAY[('CONTRACT'::character varying)::text, ('OBLIGATION'::character varying)::text, ('PURCHASE_ORDER'::character varying)::text, ('PO_LINE'::character varying)::text, ('GOODS_RECEIPT'::character varying)::text, ('GRN_LINE'::character varying)::text, ('QUALITY_INSPECTION'::character varying)::text, ('NCR'::character varying)::text, ('SUPPLIER_INVOICE'::character varying)::text, ('INVOICE_LINE'::character varying)::text, ('PAYMENT_REFERENCE'::character varying)::text, ('EMAIL_MESSAGE'::character varying)::text, ('DOCUMENT'::character varying)::text, ('ASSURANCE_CASE'::character varying)::text, ('SERVICE_RATE_CARD'::character varying)::text, ('SERVICE_SLA_DEFINITION'::character varying)::text, ('SERVICE_WORK_ORDER'::character varying)::text, ('SERVICE_ENTRY_SHEET'::character varying)::text, ('SERVICE_ENTRY_LINE'::character varying)::text, ('SERVICE_MILESTONE'::character varying)::text, ('SERVICE_TIMESHEET'::character varying)::text, ('SERVICE_INCIDENT'::character varying)::text, ('SERVICE_SLA_MEASUREMENT'::character varying)::text])) AND ((to_entity_type)::text = ANY (ARRAY[('CONTRACT'::character varying)::text, ('OBLIGATION'::character varying)::text, ('PURCHASE_ORDER'::character varying)::text, ('PO_LINE'::character varying)::text, ('GOODS_RECEIPT'::character varying)::text, ('GRN_LINE'::character varying)::text, ('QUALITY_INSPECTION'::character varying)::text, ('NCR'::character varying)::text, ('SUPPLIER_INVOICE'::character varying)::text, ('INVOICE_LINE'::character varying)::text, ('PAYMENT_REFERENCE'::character varying)::text, ('EMAIL_MESSAGE'::character varying)::text, ('DOCUMENT'::character varying)::text, ('ASSURANCE_CASE'::character varying)::text, ('SERVICE_RATE_CARD'::character varying)::text, ('SERVICE_SLA_DEFINITION'::character varying)::text, ('SERVICE_WORK_ORDER'::character varying)::text, ('SERVICE_ENTRY_SHEET'::character varying)::text, ('SERVICE_ENTRY_LINE'::character varying)::text, ('SERVICE_MILESTONE'::character varying)::text, ('SERVICE_TIMESHEET'::character varying)::text, ('SERVICE_INCIDENT'::character varying)::text, ('SERVICE_SLA_MEASUREMENT'::character varying)::text])))),
+    CONSTRAINT ck_corr_links_match_method CHECK (((match_method)::text = ANY (ARRAY[('EXACT_REF_ID'::character varying)::text, ('PO_NUMBER_MATCH'::character varying)::text, ('GRN_NUMBER_MATCH'::character varying)::text, ('WO_NUMBER_MATCH'::character varying)::text, ('SES_NUMBER_MATCH'::character varying)::text, ('HUMAN_VERIFIED'::character varying)::text, ('AI_PROPOSED'::character varying)::text]))),
     CONSTRAINT ck_corr_links_no_self_loop CHECK ((NOT (((from_entity_type)::text = (to_entity_type)::text) AND (from_entity_id = to_entity_id)))),
-    CONSTRAINT ck_corr_links_relationship_type CHECK (((relationship_type)::text = ANY ((ARRAY['GOVERNS'::character varying, 'FULFILLS'::character varying, 'INSPECTS'::character varying, 'REJECTS'::character varying, 'BILLS'::character varying, 'CREDITS'::character varying, 'PAYS'::character varying, 'REFERENCES'::character varying, 'SUPPORTS'::character varying, 'CONTRADICTS'::character varying, 'EXECUTES'::character varying, 'CERTIFIES'::character varying, 'ACCEPTS'::character varying, 'MEASURES'::character varying, 'LOGS_TIME'::character varying, 'REPORTS_INCIDENT'::character varying, 'TRIGGERS_CREDIT'::character varying])::text[]))),
-    CONSTRAINT ck_corr_links_verification_status CHECK (((verification_status)::text = ANY ((ARRAY['VERIFIED'::character varying, 'UNVERIFIED'::character varying, 'DISPUTED'::character varying, 'SUPERSEDED'::character varying])::text[])))
+    CONSTRAINT ck_corr_links_relationship_type CHECK (((relationship_type)::text = ANY (ARRAY[('GOVERNS'::character varying)::text, ('FULFILLS'::character varying)::text, ('INSPECTS'::character varying)::text, ('REJECTS'::character varying)::text, ('BILLS'::character varying)::text, ('CREDITS'::character varying)::text, ('PAYS'::character varying)::text, ('REFERENCES'::character varying)::text, ('SUPPORTS'::character varying)::text, ('CONTRADICTS'::character varying)::text, ('EXECUTES'::character varying)::text, ('CERTIFIES'::character varying)::text, ('ACCEPTS'::character varying)::text, ('MEASURES'::character varying)::text, ('LOGS_TIME'::character varying)::text, ('REPORTS_INCIDENT'::character varying)::text, ('TRIGGERS_CREDIT'::character varying)::text]))),
+    CONSTRAINT ck_corr_links_verification_status CHECK (((verification_status)::text = ANY (ARRAY[('VERIFIED'::character varying)::text, ('UNVERIFIED'::character varying)::text, ('DISPUTED'::character varying)::text, ('SUPERSEDED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.correlation_links FORCE ROW LEVEL SECURITY;
@@ -1541,7 +1541,7 @@ CREATE TABLE public.cross_source_correlation_audit (
     outcome character varying(16) DEFAULT 'SUCCESS'::character varying NOT NULL,
     details text DEFAULT ''::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_cs_corr_audit_outcome CHECK (((outcome)::text = ANY ((ARRAY['SUCCESS'::character varying, 'DENIED'::character varying, 'CONFLICT'::character varying])::text[])))
+    CONSTRAINT ck_cs_corr_audit_outcome CHECK (((outcome)::text = ANY (ARRAY[('SUCCESS'::character varying)::text, ('DENIED'::character varying)::text, ('CONFLICT'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.cross_source_correlation_audit FORCE ROW LEVEL SECURITY;
@@ -1565,8 +1565,8 @@ CREATE TABLE public.cross_source_correlation_history (
     audit_reference character varying(64) NOT NULL,
     idempotency_key_snapshot character varying(64),
     decided_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_cs_corr_hist_new_state CHECK (((new_state)::text = ANY ((ARRAY['VERIFIED'::character varying, 'AI_PROPOSED'::character varying, 'PENDING_REVIEW'::character varying, 'AMBIGUOUS'::character varying, 'REJECTED'::character varying, 'REVOKED'::character varying])::text[]))),
-    CONSTRAINT ck_cs_corr_hist_prev_state CHECK (((previous_state IS NULL) OR ((previous_state)::text = ANY ((ARRAY['VERIFIED'::character varying, 'AI_PROPOSED'::character varying, 'PENDING_REVIEW'::character varying, 'AMBIGUOUS'::character varying, 'REJECTED'::character varying, 'REVOKED'::character varying])::text[])))),
+    CONSTRAINT ck_cs_corr_hist_new_state CHECK (((new_state)::text = ANY (ARRAY[('VERIFIED'::character varying)::text, ('AI_PROPOSED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('AMBIGUOUS'::character varying)::text, ('REJECTED'::character varying)::text, ('REVOKED'::character varying)::text]))),
+    CONSTRAINT ck_cs_corr_hist_prev_state CHECK (((previous_state IS NULL) OR ((previous_state)::text = ANY (ARRAY[('VERIFIED'::character varying)::text, ('AI_PROPOSED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('AMBIGUOUS'::character varying)::text, ('REJECTED'::character varying)::text, ('REVOKED'::character varying)::text])))),
     CONSTRAINT ck_cs_corr_hist_seq_pos CHECK ((sequence_no >= 1))
 );
 
@@ -1612,12 +1612,12 @@ CREATE TABLE public.cross_source_correlations (
     version_stamp integer DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_cs_corr_change_status CHECK (((change_status)::text = ANY ((ARRAY['NEW'::character varying, 'UNCHANGED_DUPLICATE'::character varying, 'VERSION_UPDATED'::character varying])::text[]))),
+    CONSTRAINT ck_cs_corr_change_status CHECK (((change_status)::text = ANY (ARRAY[('NEW'::character varying)::text, ('UNCHANGED_DUPLICATE'::character varying)::text, ('VERSION_UPDATED'::character varying)::text]))),
     CONSTRAINT ck_cs_corr_conf_bounds CHECK (((confidence_score >= (0)::numeric) AND (confidence_score <= (1)::numeric))),
     CONSTRAINT ck_cs_corr_no_self_edge CHECK ((NOT (((source_entity_type)::text = (target_entity_type)::text) AND ((source_canonical_id)::text = (target_canonical_id)::text)))),
-    CONSTRAINT ck_cs_corr_rel_type CHECK (((relationship_type)::text = ANY ((ARRAY['SUPPLIER_CONTRACT'::character varying, 'CONTRACT_AMENDMENT'::character varying, 'CONTRACT_VERSION'::character varying, 'CONTRACT_PURCHASE_ORDER'::character varying, 'OBLIGATION_PO_LINE'::character varying, 'PURCHASE_ORDER_GOODS_RECEIPT'::character varying, 'PURCHASE_ORDER_INVOICE'::character varying, 'PO_LINE_INVOICE_LINE'::character varying, 'GOODS_RECEIPT_INVOICE'::character varying, 'GRN_LINE_INVOICE_LINE'::character varying, 'INVOICE_CREDIT_NOTE'::character varying, 'INVOICE_DEBIT_NOTE'::character varying, 'INVOICE_PAYMENT'::character varying, 'GOODS_RECEIPT_QUALITY_INSPECTION'::character varying, 'QUALITY_INSPECTION_DEFECT'::character varying, 'DEFECT_NCR'::character varying, 'NCR_CAPA'::character varying, 'QUALITY_CERTIFICATE_SUPPLIER'::character varying, 'QUALITY_CERTIFICATE_CONTRACT_OR_PO'::character varying, 'SUPPLIER_EMAIL_THREAD'::character varying, 'EMAIL_THREAD_MESSAGE'::character varying, 'EMAIL_MESSAGE_CONTRACT'::character varying, 'EMAIL_MESSAGE_PO'::character varying, 'EMAIL_MESSAGE_INVOICE'::character varying, 'EMAIL_ATTACHMENT_SUPPORTING_DOC'::character varying, 'EMAIL_ATTACHMENT_BUSINESS_RECORD'::character varying])::text[]))),
+    CONSTRAINT ck_cs_corr_rel_type CHECK (((relationship_type)::text = ANY (ARRAY[('SUPPLIER_CONTRACT'::character varying)::text, ('CONTRACT_AMENDMENT'::character varying)::text, ('CONTRACT_VERSION'::character varying)::text, ('CONTRACT_PURCHASE_ORDER'::character varying)::text, ('OBLIGATION_PO_LINE'::character varying)::text, ('PURCHASE_ORDER_GOODS_RECEIPT'::character varying)::text, ('PURCHASE_ORDER_INVOICE'::character varying)::text, ('PO_LINE_INVOICE_LINE'::character varying)::text, ('GOODS_RECEIPT_INVOICE'::character varying)::text, ('GRN_LINE_INVOICE_LINE'::character varying)::text, ('INVOICE_CREDIT_NOTE'::character varying)::text, ('INVOICE_DEBIT_NOTE'::character varying)::text, ('INVOICE_PAYMENT'::character varying)::text, ('GOODS_RECEIPT_QUALITY_INSPECTION'::character varying)::text, ('QUALITY_INSPECTION_DEFECT'::character varying)::text, ('DEFECT_NCR'::character varying)::text, ('NCR_CAPA'::character varying)::text, ('QUALITY_CERTIFICATE_SUPPLIER'::character varying)::text, ('QUALITY_CERTIFICATE_CONTRACT_OR_PO'::character varying)::text, ('SUPPLIER_EMAIL_THREAD'::character varying)::text, ('EMAIL_THREAD_MESSAGE'::character varying)::text, ('EMAIL_MESSAGE_CONTRACT'::character varying)::text, ('EMAIL_MESSAGE_PO'::character varying)::text, ('EMAIL_MESSAGE_INVOICE'::character varying)::text, ('EMAIL_ATTACHMENT_SUPPORTING_DOC'::character varying)::text, ('EMAIL_ATTACHMENT_BUSINESS_RECORD'::character varying)::text]))),
     CONSTRAINT ck_cs_corr_sod_no_self_verify CHECK ((((state)::text <> 'VERIFIED'::text) OR (proposed_by_actor_id IS NULL) OR ((reviewed_by_id IS NOT NULL) AND (proposed_by_actor_id <> reviewed_by_id)))),
-    CONSTRAINT ck_cs_corr_state CHECK (((state)::text = ANY ((ARRAY['VERIFIED'::character varying, 'AI_PROPOSED'::character varying, 'PENDING_REVIEW'::character varying, 'AMBIGUOUS'::character varying, 'REJECTED'::character varying, 'REVOKED'::character varying])::text[]))),
+    CONSTRAINT ck_cs_corr_state CHECK (((state)::text = ANY (ARRAY[('VERIFIED'::character varying)::text, ('AI_PROPOSED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('AMBIGUOUS'::character varying)::text, ('REJECTED'::character varying)::text, ('REVOKED'::character varying)::text]))),
     CONSTRAINT ck_cs_corr_ver_pos CHECK ((version_stamp >= 1))
 );
 
@@ -1650,7 +1650,7 @@ CREATE TABLE public.document_extracted_facts (
     last_submitted_correction_by_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_doc_ext_facts_conf CHECK (((confidence >= (0.0)::double precision) AND (confidence <= (1.0)::double precision))),
-    CONSTRAINT ck_doc_ext_facts_reviewer_status CHECK (((reviewer_status)::text = ANY ((ARRAY['PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'NEEDS_CORRECTION'::character varying, 'ESCALATED'::character varying])::text[])))
+    CONSTRAINT ck_doc_ext_facts_reviewer_status CHECK (((reviewer_status)::text = ANY (ARRAY[('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('NEEDS_CORRECTION'::character varying)::text, ('ESCALATED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.document_extracted_facts FORCE ROW LEVEL SECURITY;
@@ -1690,8 +1690,8 @@ CREATE TABLE public.document_extraction_runs (
     obligation_candidate_count integer DEFAULT 0 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_doc_ext_runs_cls_conf CHECK (((classification_confidence >= (0.0)::double precision) AND (classification_confidence <= (1.0)::double precision))),
-    CONSTRAINT ck_doc_ext_runs_extraction_status CHECK (((extraction_status)::text = ANY ((ARRAY['SUCCEEDED'::character varying, 'PARTIAL'::character varying, 'FAILED'::character varying])::text[]))),
-    CONSTRAINT ck_doc_ext_runs_review_status CHECK (((review_status)::text = ANY ((ARRAY['PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'NEEDS_CORRECTION'::character varying, 'ESCALATED'::character varying])::text[])))
+    CONSTRAINT ck_doc_ext_runs_extraction_status CHECK (((extraction_status)::text = ANY (ARRAY[('SUCCEEDED'::character varying)::text, ('PARTIAL'::character varying)::text, ('FAILED'::character varying)::text]))),
+    CONSTRAINT ck_doc_ext_runs_review_status CHECK (((review_status)::text = ANY (ARRAY[('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('NEEDS_CORRECTION'::character varying)::text, ('ESCALATED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.document_extraction_runs FORCE ROW LEVEL SECURITY;
@@ -1721,7 +1721,7 @@ CREATE TABLE public.document_fact_corrections (
     approved_at timestamp with time zone,
     approval_note text,
     audit_reference character varying(64) NOT NULL,
-    CONSTRAINT ck_doc_fact_corr_approval_status CHECK (((approval_status)::text = ANY ((ARRAY['PENDING_APPROVAL'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[]))),
+    CONSTRAINT ck_doc_fact_corr_approval_status CHECK (((approval_status)::text = ANY (ARRAY[('PENDING_APPROVAL'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text]))),
     CONSTRAINT ck_doc_fact_corr_sod_approver CHECK (((approved_by_id IS NULL) OR (approved_by_id <> reviewer_id)))
 );
 
@@ -1757,7 +1757,7 @@ CREATE TABLE public.document_obligation_candidates (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_doc_obl_cand_conf CHECK (((confidence >= (0.0)::double precision) AND (confidence <= (1.0)::double precision))),
     CONSTRAINT ck_doc_obl_cand_promoted_gate CHECK (((promoted_obligation_id IS NULL) OR ((review_status)::text = 'PROMOTED_TO_OBLIGATION'::text))),
-    CONSTRAINT ck_doc_obl_cand_review_status CHECK (((review_status)::text = ANY ((ARRAY['PENDING_REVIEW'::character varying, 'APPROVED_CANDIDATE'::character varying, 'PROMOTED_TO_OBLIGATION'::character varying, 'REJECTED'::character varying, 'ESCALATED'::character varying])::text[])))
+    CONSTRAINT ck_doc_obl_cand_review_status CHECK (((review_status)::text = ANY (ARRAY[('PENDING_REVIEW'::character varying)::text, ('APPROVED_CANDIDATE'::character varying)::text, ('PROMOTED_TO_OBLIGATION'::character varying)::text, ('REJECTED'::character varying)::text, ('ESCALATED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.document_obligation_candidates FORCE ROW LEVEL SECURITY;
@@ -1780,7 +1780,7 @@ CREATE TABLE public.document_review_decisions (
     reason text NOT NULL,
     decided_at timestamp with time zone DEFAULT now() NOT NULL,
     audit_reference character varying(64) NOT NULL,
-    CONSTRAINT ck_doc_rev_dec_target_type CHECK (((target_type)::text = ANY ((ARRAY['EXTRACTION_RUN'::character varying, 'EXTRACTED_FACT'::character varying, 'OBLIGATION_CANDIDATE'::character varying, 'CORRECTION'::character varying])::text[])))
+    CONSTRAINT ck_doc_rev_dec_target_type CHECK (((target_type)::text = ANY (ARRAY[('EXTRACTION_RUN'::character varying)::text, ('EXTRACTED_FACT'::character varying)::text, ('OBLIGATION_CANDIDATE'::character varying)::text, ('CORRECTION'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.document_review_decisions FORCE ROW LEVEL SECURITY;
@@ -1831,8 +1831,8 @@ CREATE TABLE public.documents (
     contract_amendment_id uuid,
     document_role character varying(32) DEFAULT 'SUPPORTING_EVIDENCE'::character varying NOT NULL,
     extraction_provenance character varying(32) DEFAULT 'UNEXTRACTED'::character varying NOT NULL,
-    CONSTRAINT ck_documents_extraction_provenance CHECK (((extraction_provenance)::text = ANY ((ARRAY['UNEXTRACTED'::character varying, 'AI_EXTRACTED_UNVERIFIED'::character varying, 'HUMAN_VERIFIED'::character varying, 'SOURCE_STRUCTURED'::character varying])::text[]))),
-    CONSTRAINT ck_documents_role CHECK (((document_role)::text = ANY ((ARRAY['EXECUTED_CONTRACT'::character varying, 'EXECUTED_AMENDMENT'::character varying, 'PROPOSED_AMENDMENT'::character varying, 'COMMERCIAL_SCHEDULE'::character varying, 'SIGNATURE_CERTIFICATE'::character varying, 'SUPPORTING_EVIDENCE'::character varying])::text[])))
+    CONSTRAINT ck_documents_extraction_provenance CHECK (((extraction_provenance)::text = ANY (ARRAY[('UNEXTRACTED'::character varying)::text, ('AI_EXTRACTED_UNVERIFIED'::character varying)::text, ('HUMAN_VERIFIED'::character varying)::text, ('SOURCE_STRUCTURED'::character varying)::text]))),
+    CONSTRAINT ck_documents_role CHECK (((document_role)::text = ANY (ARRAY[('EXECUTED_CONTRACT'::character varying)::text, ('EXECUTED_AMENDMENT'::character varying)::text, ('PROPOSED_AMENDMENT'::character varying)::text, ('COMMERCIAL_SCHEDULE'::character varying)::text, ('SIGNATURE_CERTIFICATE'::character varying)::text, ('SUPPORTING_EVIDENCE'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.documents FORCE ROW LEVEL SECURITY;
@@ -1857,7 +1857,7 @@ CREATE TABLE public.email_attachments (
     storage_key character varying(512) NOT NULL,
     ingestion_status character varying(32) DEFAULT 'DISCOVERED'::character varying NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_email_att_ingestion_status CHECK (((ingestion_status)::text = ANY ((ARRAY['DISCOVERED'::character varying, 'PROMOTED_TO_DMS'::character varying, 'IGNORED'::character varying, 'FAILED'::character varying])::text[]))),
+    CONSTRAINT ck_email_att_ingestion_status CHECK (((ingestion_status)::text = ANY (ARRAY[('DISCOVERED'::character varying)::text, ('PROMOTED_TO_DMS'::character varying)::text, ('IGNORED'::character varying)::text, ('FAILED'::character varying)::text]))),
     CONSTRAINT ck_email_att_size_nonneg CHECK ((file_size_kb >= 0))
 );
 
@@ -1904,7 +1904,7 @@ CREATE TABLE public.evidence_items (
     timesheet_id uuid,
     incident_id uuid,
     sla_measurement_id uuid,
-    CONSTRAINT ck_evidence_role_valid CHECK (((evidence_role)::text = ANY ((ARRAY['SUPPORTING'::character varying, 'CONTRADICTING'::character varying, 'CONTEXTUAL'::character varying])::text[]))),
+    CONSTRAINT ck_evidence_role_valid CHECK (((evidence_role)::text = ANY (ARRAY[('SUPPORTING'::character varying)::text, ('CONTRADICTING'::character varying)::text, ('CONTEXTUAL'::character varying)::text]))),
     CONSTRAINT ck_evidence_single_canonical_target CHECK ((num_nonnulls(purchase_order_id, purchase_order_line_id, goods_receipt_id, goods_receipt_line_id, quality_inspection_id, ncr_id, invoice_id, invoice_line_id, email_message_id, work_order_id, service_entry_sheet_id, service_entry_line_id, milestone_id, timesheet_id, incident_id, sla_measurement_id) <= 1))
 );
 
@@ -1941,7 +1941,7 @@ CREATE TABLE public.external_entity_mappings (
     deactivation_reason text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ext_mapping_status CHECK (((mapping_status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying, 'DEPRECATED'::character varying, 'MERGED'::character varying])::text[])))
+    CONSTRAINT ck_ext_mapping_status CHECK (((mapping_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('INACTIVE'::character varying)::text, ('DEPRECATED'::character varying)::text, ('MERGED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.external_entity_mappings FORCE ROW LEVEL SECURITY;
@@ -1976,8 +1976,8 @@ CREATE TABLE public.external_master_mappings (
     deactivated_by_id uuid,
     deactivation_reason text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ext_master_map_entity_type CHECK (((entity_type)::text = ANY ((ARRAY['CONTRACT'::character varying, 'PLANT'::character varying, 'LEGAL_ENTITY'::character varying, 'MATERIAL_SKU'::character varying, 'SERVICE_CODE'::character varying])::text[]))),
-    CONSTRAINT ck_ext_master_map_status CHECK (((mapping_status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying, 'DEPRECATED'::character varying, 'MERGED'::character varying])::text[]))),
+    CONSTRAINT ck_ext_master_map_entity_type CHECK (((entity_type)::text = ANY (ARRAY[('CONTRACT'::character varying)::text, ('PLANT'::character varying)::text, ('LEGAL_ENTITY'::character varying)::text, ('MATERIAL_SKU'::character varying)::text, ('SERVICE_CODE'::character varying)::text]))),
+    CONSTRAINT ck_ext_master_map_status CHECK (((mapping_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('INACTIVE'::character varying)::text, ('DEPRECATED'::character varying)::text, ('MERGED'::character varying)::text]))),
     CONSTRAINT ck_ext_master_map_target_arc CHECK (((((entity_type)::text = 'CONTRACT'::text) AND (contract_id IS NOT NULL) AND (plant_id IS NULL) AND (legal_entity_id IS NULL) AND (internal_sku_code IS NULL) AND (internal_service_code IS NULL)) OR (((entity_type)::text = 'PLANT'::text) AND (plant_id IS NOT NULL) AND (contract_id IS NULL) AND (legal_entity_id IS NULL) AND (internal_sku_code IS NULL) AND (internal_service_code IS NULL)) OR (((entity_type)::text = 'LEGAL_ENTITY'::text) AND (legal_entity_id IS NOT NULL) AND (contract_id IS NULL) AND (plant_id IS NULL) AND (internal_sku_code IS NULL) AND (internal_service_code IS NULL)) OR (((entity_type)::text = 'MATERIAL_SKU'::text) AND (internal_sku_code IS NOT NULL) AND (contract_id IS NULL) AND (plant_id IS NULL) AND (legal_entity_id IS NULL) AND (internal_service_code IS NULL)) OR (((entity_type)::text = 'SERVICE_CODE'::text) AND (internal_service_code IS NOT NULL) AND (contract_id IS NULL) AND (plant_id IS NULL) AND (legal_entity_id IS NULL) AND (internal_sku_code IS NULL))))
 );
 
@@ -2040,8 +2040,8 @@ CREATE TABLE public.goods_receipts (
     last_synced_at timestamp with time zone DEFAULT now() NOT NULL,
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
-    CONSTRAINT ck_grn_receipt_status CHECK (((receipt_status)::text = ANY ((ARRAY['POSTED'::character varying, 'REVERSED'::character varying, 'CANCELLED'::character varying])::text[]))),
-    CONSTRAINT ck_grn_source_insp_status CHECK (((source_inspection_status)::text = ANY ((ARRAY['PENDING_INSPECTION'::character varying, 'PASSED'::character varying, 'QUALITY_HOLD'::character varying, 'INSPECTION_FAILED'::character varying, 'NOT_REQUIRED'::character varying])::text[])))
+    CONSTRAINT ck_grn_receipt_status CHECK (((receipt_status)::text = ANY (ARRAY[('POSTED'::character varying)::text, ('REVERSED'::character varying)::text, ('CANCELLED'::character varying)::text]))),
+    CONSTRAINT ck_grn_source_insp_status CHECK (((source_inspection_status)::text = ANY (ARRAY[('PENDING_INSPECTION'::character varying)::text, ('PASSED'::character varying)::text, ('QUALITY_HOLD'::character varying)::text, ('INSPECTION_FAILED'::character varying)::text, ('NOT_REQUIRED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.goods_receipts FORCE ROW LEVEL SECURITY;
@@ -2089,8 +2089,8 @@ CREATE TABLE public.ingestion_batches (
     started_at timestamp with time zone DEFAULT now() NOT NULL,
     completed_at timestamp with time zone,
     CONSTRAINT ck_ingestion_batches_counts_nonneg CHECK (((records_received >= 0) AND (records_applied >= 0) AND (records_skipped_duplicate >= 0) AND (records_quarantined >= 0) AND (records_failed >= 0))),
-    CONSTRAINT ck_ingestion_batches_mode CHECK (((ingestion_mode)::text = ANY ((ARRAY['WEBHOOK_MICROBATCH'::character varying, 'SCHEDULED_POLL'::character varying, 'HISTORICAL_BACKFILL'::character varying, 'MANUAL_UPLOAD'::character varying, 'QUARANTINE_REPLAY'::character varying])::text[]))),
-    CONSTRAINT ck_ingestion_batches_status CHECK (((status)::text = ANY ((ARRAY['QUEUED'::character varying, 'RUNNING'::character varying, 'SUCCEEDED'::character varying, 'PARTIAL_SUCCESS'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_ingestion_batches_mode CHECK (((ingestion_mode)::text = ANY (ARRAY[('WEBHOOK_MICROBATCH'::character varying)::text, ('SCHEDULED_POLL'::character varying)::text, ('HISTORICAL_BACKFILL'::character varying)::text, ('MANUAL_UPLOAD'::character varying)::text, ('QUARANTINE_REPLAY'::character varying)::text]))),
+    CONSTRAINT ck_ingestion_batches_status CHECK (((status)::text = ANY (ARRAY[('QUEUED'::character varying)::text, ('RUNNING'::character varying)::text, ('SUCCEEDED'::character varying)::text, ('PARTIAL_SUCCESS'::character varying)::text, ('FAILED'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_batches FORCE ROW LEVEL SECURITY;
@@ -2121,7 +2121,7 @@ CREATE TABLE public.ingestion_dead_letters (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_ing_dlq_attempts_nonneg CHECK ((attempt_count >= 0)),
-    CONSTRAINT ck_ing_dlq_state CHECK (((resolution_state)::text = ANY ((ARRAY['OPEN'::character varying, 'REPLAYED'::character varying, 'RESOLVED'::character varying, 'DISMISSED'::character varying])::text[])))
+    CONSTRAINT ck_ing_dlq_state CHECK (((resolution_state)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('REPLAYED'::character varying)::text, ('RESOLVED'::character varying)::text, ('DISMISSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_dead_letters FORCE ROW LEVEL SECURITY;
@@ -2154,9 +2154,9 @@ CREATE TABLE public.ingestion_events (
     envelope_schema_version character varying(16) DEFAULT '1.0'::character varying NOT NULL,
     trace_id character varying(64) DEFAULT ''::character varying NOT NULL,
     processing_outcome character varying(32),
-    CONSTRAINT ck_ingestion_events_outcome CHECK (((processing_outcome IS NULL) OR ((processing_outcome)::text = ANY ((ARRAY['INSERTED'::character varying, 'UPDATED'::character varying, 'STALE_UPDATE_IGNORED'::character varying, 'DUPLICATE_IGNORED'::character varying, 'QUARANTINED'::character varying, 'NO_OP'::character varying])::text[])))),
+    CONSTRAINT ck_ingestion_events_outcome CHECK (((processing_outcome IS NULL) OR ((processing_outcome)::text = ANY (ARRAY[('INSERTED'::character varying)::text, ('UPDATED'::character varying)::text, ('STALE_UPDATE_IGNORED'::character varying)::text, ('DUPLICATE_IGNORED'::character varying)::text, ('QUARANTINED'::character varying)::text, ('NO_OP'::character varying)::text])))),
     CONSTRAINT ck_ingestion_events_retry_nonneg CHECK ((retry_count >= 0)),
-    CONSTRAINT ck_ingestion_events_status CHECK (((processing_status)::text = ANY ((ARRAY['RECEIVED'::character varying, 'PROCESSING'::character varying, 'PROCESSED'::character varying, 'DUPLICATE_IGNORED'::character varying, 'QUARANTINED'::character varying, 'FAILED'::character varying])::text[])))
+    CONSTRAINT ck_ingestion_events_status CHECK (((processing_status)::text = ANY (ARRAY[('RECEIVED'::character varying)::text, ('PROCESSING'::character varying)::text, ('PROCESSED'::character varying)::text, ('DUPLICATE_IGNORED'::character varying)::text, ('QUARANTINED'::character varying)::text, ('FAILED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_events FORCE ROW LEVEL SECURITY;
@@ -2184,7 +2184,7 @@ CREATE TABLE public.ingestion_idempotency_receipts (
     status character varying(32) DEFAULT 'APPLIED'::character varying NOT NULL,
     first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
     last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ing_idemp_status CHECK (((status)::text = ANY ((ARRAY['APPLIED'::character varying, 'SUPERSEDED_VERSION'::character varying, 'OUT_OF_ORDER_IGNORED'::character varying])::text[])))
+    CONSTRAINT ck_ing_idemp_status CHECK (((status)::text = ANY (ARRAY[('APPLIED'::character varying)::text, ('SUPERSEDED_VERSION'::character varying)::text, ('OUT_OF_ORDER_IGNORED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_idempotency_receipts FORCE ROW LEVEL SECURITY;
@@ -2212,7 +2212,7 @@ CREATE TABLE public.ingestion_job_attempts (
     error_code character varying(64),
     error_message text,
     CONSTRAINT ck_ing_attempts_num_pos CHECK ((attempt_number >= 1)),
-    CONSTRAINT ck_ing_attempts_outcome CHECK (((outcome)::text = ANY ((ARRAY['RUNNING'::character varying, 'SUCCEEDED'::character varying, 'SUCCEEDED_WITH_WARNINGS'::character varying, 'FAILED'::character varying, 'RETRY_SCHEDULED'::character varying, 'CANCELLED'::character varying, 'ABANDONED_LEASE_EXPIRED'::character varying])::text[])))
+    CONSTRAINT ck_ing_attempts_outcome CHECK (((outcome)::text = ANY (ARRAY[('RUNNING'::character varying)::text, ('SUCCEEDED'::character varying)::text, ('SUCCEEDED_WITH_WARNINGS'::character varying)::text, ('FAILED'::character varying)::text, ('RETRY_SCHEDULED'::character varying)::text, ('CANCELLED'::character varying)::text, ('ABANDONED_LEASE_EXPIRED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_job_attempts FORCE ROW LEVEL SECURITY;
@@ -2257,9 +2257,9 @@ CREATE TABLE public.ingestion_jobs (
     completed_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_ing_jobs_mode CHECK (((mode)::text = ANY ((ARRAY['INCREMENTAL_SYNC'::character varying, 'MANUAL_SYNC'::character varying, 'BACKFILL'::character varying, 'WEBHOOK_EVENT'::character varying])::text[]))),
+    CONSTRAINT ck_ing_jobs_mode CHECK (((mode)::text = ANY (ARRAY[('INCREMENTAL_SYNC'::character varying)::text, ('MANUAL_SYNC'::character varying)::text, ('BACKFILL'::character varying)::text, ('WEBHOOK_EVENT'::character varying)::text]))),
     CONSTRAINT ck_ing_jobs_retry_nonneg CHECK (((attempt_count >= 0) AND (max_retries >= 0))),
-    CONSTRAINT ck_ing_jobs_state CHECK (((state)::text = ANY ((ARRAY['CREATED'::character varying, 'QUEUED'::character varying, 'RUNNING'::character varying, 'RETRIEVING'::character varying, 'VALIDATING'::character varying, 'NORMALIZING'::character varying, 'PERSISTING'::character varying, 'COMPLETED'::character varying, 'COMPLETED_WITH_WARNINGS'::character varying, 'FAILED'::character varying, 'RETRY_PENDING'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_ing_jobs_state CHECK (((state)::text = ANY (ARRAY[('CREATED'::character varying)::text, ('QUEUED'::character varying)::text, ('RUNNING'::character varying)::text, ('RETRIEVING'::character varying)::text, ('VALIDATING'::character varying)::text, ('NORMALIZING'::character varying)::text, ('PERSISTING'::character varying)::text, ('COMPLETED'::character varying)::text, ('COMPLETED_WITH_WARNINGS'::character varying)::text, ('FAILED'::character varying)::text, ('RETRY_PENDING'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.ingestion_jobs FORCE ROW LEVEL SECURITY;
@@ -2330,11 +2330,11 @@ CREATE TABLE public.non_conformance_reports (
     last_synced_at timestamp with time zone DEFAULT now() NOT NULL,
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
-    CONSTRAINT ck_ncr_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_ncr_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_ncr_rejected_nonneg CHECK ((rejected_qty >= (0)::numeric)),
     CONSTRAINT ck_ncr_scrap_nonneg CHECK ((source_estimated_scrap_amount >= (0)::numeric)),
-    CONSTRAINT ck_ncr_severity CHECK (((severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[]))),
-    CONSTRAINT ck_ncr_status CHECK (((ncr_status)::text = ANY ((ARRAY['OPEN'::character varying, 'UNDER_INVESTIGATION'::character varying, 'AWAITING_SUPPLIER'::character varying, 'CAPA_IN_PROGRESS'::character varying, 'RESOLVED'::character varying, 'CLOSED'::character varying])::text[])))
+    CONSTRAINT ck_ncr_severity CHECK (((severity)::text = ANY (ARRAY[('LOW'::character varying)::text, ('MEDIUM'::character varying)::text, ('HIGH'::character varying)::text, ('CRITICAL'::character varying)::text]))),
+    CONSTRAINT ck_ncr_status CHECK (((ncr_status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('UNDER_INVESTIGATION'::character varying)::text, ('AWAITING_SUPPLIER'::character varying)::text, ('CAPA_IN_PROGRESS'::character varying)::text, ('RESOLVED'::character varying)::text, ('CLOSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.non_conformance_reports FORCE ROW LEVEL SECURITY;
@@ -2356,8 +2356,8 @@ CREATE TABLE public.obligation_state_transitions (
     comments text DEFAULT ''::text NOT NULL,
     evidence_references_json jsonb DEFAULT '[]'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_obl_trans_new_state CHECK (((new_state)::text = ANY ((ARRAY['DETECTED'::character varying, 'EXTRACTED'::character varying, 'PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'ACTIVE'::character varying, 'SUSPENDED'::character varying, 'FULFILLED'::character varying, 'BREACHED'::character varying, 'EXPIRED'::character varying, 'SUPERSEDED'::character varying, 'REJECTED'::character varying, 'WITHDRAWN'::character varying])::text[]))),
-    CONSTRAINT ck_obl_trans_prev_state CHECK (((previous_state)::text = ANY ((ARRAY['DETECTED'::character varying, 'EXTRACTED'::character varying, 'PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'ACTIVE'::character varying, 'SUSPENDED'::character varying, 'FULFILLED'::character varying, 'BREACHED'::character varying, 'EXPIRED'::character varying, 'SUPERSEDED'::character varying, 'REJECTED'::character varying, 'WITHDRAWN'::character varying])::text[])))
+    CONSTRAINT ck_obl_trans_new_state CHECK (((new_state)::text = ANY (ARRAY[('DETECTED'::character varying)::text, ('EXTRACTED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('ACTIVE'::character varying)::text, ('SUSPENDED'::character varying)::text, ('FULFILLED'::character varying)::text, ('BREACHED'::character varying)::text, ('EXPIRED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('REJECTED'::character varying)::text, ('WITHDRAWN'::character varying)::text]))),
+    CONSTRAINT ck_obl_trans_prev_state CHECK (((previous_state)::text = ANY (ARRAY[('DETECTED'::character varying)::text, ('EXTRACTED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('ACTIVE'::character varying)::text, ('SUSPENDED'::character varying)::text, ('FULFILLED'::character varying)::text, ('BREACHED'::character varying)::text, ('EXPIRED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('REJECTED'::character varying)::text, ('WITHDRAWN'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.obligation_state_transitions FORCE ROW LEVEL SECURITY;
@@ -2414,9 +2414,9 @@ CREATE TABLE public.obligations (
     approval_rationale text,
     version_stamp integer DEFAULT 1 NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_obligations_authority_status CHECK (((authority_status)::text = ANY ((ARRAY['AUTHORITATIVE'::character varying, 'PENDING_EXECUTION'::character varying, 'PENDING_EFFECTIVE_DATE'::character varying, 'PENDING_REVIEW'::character varying, 'CONFLICTED'::character varying, 'SUPERSEDED'::character varying, 'EXPIRED'::character varying, 'UNVERIFIED'::character varying])::text[]))),
+    CONSTRAINT ck_obligations_authority_status CHECK (((authority_status)::text = ANY (ARRAY[('AUTHORITATIVE'::character varying)::text, ('PENDING_EXECUTION'::character varying)::text, ('PENDING_EFFECTIVE_DATE'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('CONFLICTED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('EXPIRED'::character varying)::text, ('UNVERIFIED'::character varying)::text]))),
     CONSTRAINT ck_obligations_exposure_nonneg CHECK ((estimated_exposure >= (0)::numeric)),
-    CONSTRAINT ck_obligations_lifecycle_state CHECK (((lifecycle_state)::text = ANY ((ARRAY['DETECTED'::character varying, 'EXTRACTED'::character varying, 'PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'ACTIVE'::character varying, 'SUSPENDED'::character varying, 'FULFILLED'::character varying, 'BREACHED'::character varying, 'EXPIRED'::character varying, 'SUPERSEDED'::character varying, 'REJECTED'::character varying, 'WITHDRAWN'::character varying])::text[]))),
+    CONSTRAINT ck_obligations_lifecycle_state CHECK (((lifecycle_state)::text = ANY (ARRAY[('DETECTED'::character varying)::text, ('EXTRACTED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('ACTIVE'::character varying)::text, ('SUSPENDED'::character varying)::text, ('FULFILLED'::character varying)::text, ('BREACHED'::character varying)::text, ('EXPIRED'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('REJECTED'::character varying)::text, ('WITHDRAWN'::character varying)::text]))),
     CONSTRAINT ck_obligations_sod_proposer_verifier CHECK (((verified_by_id IS NULL) OR (proposed_by_id IS NULL) OR (verified_by_id <> proposed_by_id)))
 );
 
@@ -2485,8 +2485,8 @@ CREATE TABLE public.payment_references (
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT ck_pay_ref_amount_nonneg CHECK ((paid_amount >= (0)::numeric)),
-    CONSTRAINT ck_pay_ref_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
-    CONSTRAINT ck_pay_ref_status CHECK (((payment_status)::text = ANY ((ARRAY['SCHEDULED'::character varying, 'HELD'::character varying, 'PROCESSING'::character varying, 'PAID'::character varying, 'REVERSED'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_pay_ref_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
+    CONSTRAINT ck_pay_ref_status CHECK (((payment_status)::text = ANY (ARRAY[('SCHEDULED'::character varying)::text, ('HELD'::character varying)::text, ('PROCESSING'::character varying)::text, ('PAID'::character varying)::text, ('REVERSED'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.payment_references FORCE ROW LEVEL SECURITY;
@@ -2535,13 +2535,13 @@ CREATE TABLE public.purchase_order_lines (
     line_type character varying(16) DEFAULT 'GOODS'::character varying NOT NULL,
     billing_model character varying(32),
     service_code character varying(100),
-    CONSTRAINT ck_po_lines_billing_model CHECK (((billing_model IS NULL) OR ((billing_model)::text = ANY ((ARRAY['FIXED_FEE'::character varying, 'TIME_AND_MATERIALS'::character varying, 'MILESTONE'::character varying, 'RECURRING_AMC'::character varying, 'UNIT_RATE'::character varying])::text[])))),
-    CONSTRAINT ck_po_lines_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_po_lines_billing_model CHECK (((billing_model IS NULL) OR ((billing_model)::text = ANY (ARRAY[('FIXED_FEE'::character varying)::text, ('TIME_AND_MATERIALS'::character varying)::text, ('MILESTONE'::character varying)::text, ('RECURRING_AMC'::character varying)::text, ('UNIT_RATE'::character varying)::text])))),
+    CONSTRAINT ck_po_lines_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_po_lines_price_nonneg CHECK ((po_unit_price >= (0)::numeric)),
     CONSTRAINT ck_po_lines_qty_pos CHECK ((ordered_qty > (0)::numeric)),
-    CONSTRAINT ck_po_lines_status CHECK (((line_status)::text = ANY ((ARRAY['OPEN'::character varying, 'PARTIALLY_DELIVERED'::character varying, 'DELIVERED'::character varying, 'CLOSED'::character varying, 'CANCELLED'::character varying])::text[]))),
+    CONSTRAINT ck_po_lines_status CHECK (((line_status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('PARTIALLY_DELIVERED'::character varying)::text, ('DELIVERED'::character varying)::text, ('CLOSED'::character varying)::text, ('CANCELLED'::character varying)::text]))),
     CONSTRAINT ck_po_lines_total_nonneg CHECK ((source_line_total >= (0)::numeric)),
-    CONSTRAINT ck_po_lines_type CHECK (((line_type)::text = ANY ((ARRAY['GOODS'::character varying, 'SERVICE'::character varying])::text[]))),
+    CONSTRAINT ck_po_lines_type CHECK (((line_type)::text = ANY (ARRAY[('GOODS'::character varying)::text, ('SERVICE'::character varying)::text]))),
     CONSTRAINT ck_po_lines_uom_factor_pos CHECK ((uom_conversion_factor > (0)::numeric))
 );
 
@@ -2577,9 +2577,9 @@ CREATE TABLE public.purchase_orders (
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     order_category character varying(16) DEFAULT 'GOODS'::character varying NOT NULL,
-    CONSTRAINT ck_po_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
-    CONSTRAINT ck_po_order_category CHECK (((order_category)::text = ANY ((ARRAY['GOODS'::character varying, 'SERVICE'::character varying, 'MIXED'::character varying])::text[]))),
-    CONSTRAINT ck_po_status CHECK (((po_status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying, 'PARTIALLY_DELIVERED'::character varying, 'DELIVERED'::character varying, 'DELAYED'::character varying, 'CLOSED'::character varying, 'CANCELLED'::character varying])::text[]))),
+    CONSTRAINT ck_po_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
+    CONSTRAINT ck_po_order_category CHECK (((order_category)::text = ANY (ARRAY[('GOODS'::character varying)::text, ('SERVICE'::character varying)::text, ('MIXED'::character varying)::text]))),
+    CONSTRAINT ck_po_status CHECK (((po_status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('ACKNOWLEDGED'::character varying)::text, ('PARTIALLY_DELIVERED'::character varying)::text, ('DELIVERED'::character varying)::text, ('DELAYED'::character varying)::text, ('CLOSED'::character varying)::text, ('CANCELLED'::character varying)::text]))),
     CONSTRAINT ck_po_total_nonneg CHECK ((source_total_amount >= (0)::numeric))
 );
 
@@ -2622,7 +2622,7 @@ CREATE TABLE public.quality_inspections (
     last_synced_at timestamp with time zone DEFAULT now() NOT NULL,
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
-    CONSTRAINT ck_qms_insp_disposition CHECK (((disposition)::text = ANY ((ARRAY['PENDING_INSPECTION'::character varying, 'PASSED'::character varying, 'QUALITY_HOLD'::character varying, 'INSPECTION_FAILED'::character varying, 'SUPERSEDED'::character varying])::text[]))),
+    CONSTRAINT ck_qms_insp_disposition CHECK (((disposition)::text = ANY (ARRAY[('PENDING_INSPECTION'::character varying)::text, ('PASSED'::character varying)::text, ('QUALITY_HOLD'::character varying)::text, ('INSPECTION_FAILED'::character varying)::text, ('SUPERSEDED'::character varying)::text]))),
     CONSTRAINT ck_qms_insp_no_self_supersede CHECK (((supersedes_inspection_id IS NULL) OR (supersedes_inspection_id <> id))),
     CONSTRAINT ck_qms_insp_qty_bounds CHECK (((inspected_qty >= (0)::numeric) AND (accepted_qty >= (0)::numeric) AND (rejected_qty >= (0)::numeric) AND ((accepted_qty + rejected_qty) <= inspected_qty)))
 );
@@ -2653,7 +2653,7 @@ CREATE TABLE public.quarantined_records (
     reprocessed_batch_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     resolution_note text,
-    CONSTRAINT ck_quarantined_resolution_status CHECK (((resolution_status)::text = ANY ((ARRAY['OPEN'::character varying, 'MAPPED_PENDING_REPLAY'::character varying, 'REPROCESSED'::character varying, 'SUPPRESSED'::character varying])::text[])))
+    CONSTRAINT ck_quarantined_resolution_status CHECK (((resolution_status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('MAPPED_PENDING_REPLAY'::character varying)::text, ('REPROCESSED'::character varying)::text, ('SUPPRESSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.quarantined_records FORCE ROW LEVEL SECURITY;
@@ -2733,7 +2733,7 @@ CREATE TABLE public.service_entry_lines (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_svc_ses_line_amounts_nonneg CHECK (((source_unit_rate >= (0)::numeric) AND (source_line_amount >= (0)::numeric) AND (normalized_line_amount >= (0)::numeric))),
-    CONSTRAINT ck_svc_ses_line_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ses_line_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_ses_line_disjoint_qty_sum CHECK ((((accepted_qty + rejected_qty) + pending_qty) = submitted_qty)),
     CONSTRAINT ck_svc_ses_line_qtys_nonneg CHECK (((accepted_qty >= (0)::numeric) AND (rejected_qty >= (0)::numeric) AND (pending_qty >= (0)::numeric))),
     CONSTRAINT ck_svc_ses_line_sub_pos CHECK ((submitted_qty > (0)::numeric)),
@@ -2782,10 +2782,10 @@ CREATE TABLE public.service_entry_sheets (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_ses_acceptance_status CHECK (((acceptance_status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'PENDING_ACCEPTANCE'::character varying, 'PARTIALLY_ACCEPTED'::character varying, 'ACCEPTED'::character varying, 'REJECTED'::character varying, 'REVERSED'::character varying, 'SUPERSEDED'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ses_acceptance_status CHECK (((acceptance_status)::text = ANY (ARRAY[('SUBMITTED'::character varying)::text, ('PENDING_ACCEPTANCE'::character varying)::text, ('PARTIALLY_ACCEPTED'::character varying)::text, ('ACCEPTED'::character varying)::text, ('REJECTED'::character varying)::text, ('REVERSED'::character varying)::text, ('SUPERSEDED'::character varying)::text]))),
     CONSTRAINT ck_svc_ses_accepted_requires_ts CHECK ((((acceptance_status)::text <> 'ACCEPTED'::text) OR (accepted_at IS NOT NULL))),
     CONSTRAINT ck_svc_ses_amounts_nonneg CHECK (((source_submitted_amount >= (0)::numeric) AND (source_accepted_amount >= (0)::numeric) AND (source_rejected_amount >= (0)::numeric) AND (source_pending_amount >= (0)::numeric))),
-    CONSTRAINT ck_svc_ses_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ses_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_ses_no_self_supersede CHECK (((supersedes_ses_id IS NULL) OR (supersedes_ses_id <> id))),
     CONSTRAINT ck_svc_ses_period_bounds CHECK ((service_period_end >= service_period_start))
 );
@@ -2831,12 +2831,12 @@ CREATE TABLE public.service_incidents (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_inc_attribution CHECK (((fault_attribution)::text = ANY ((ARRAY['SUPPLIER_ATTRIBUTABLE'::character varying, 'CUSTOMER_ATTRIBUTABLE'::character varying, 'THIRD_PARTY'::character varying, 'FORCE_MAJEURE'::character varying, 'UNASSIGNED'::character varying])::text[]))),
+    CONSTRAINT ck_svc_inc_attribution CHECK (((fault_attribution)::text = ANY (ARRAY[('SUPPLIER_ATTRIBUTABLE'::character varying)::text, ('CUSTOMER_ATTRIBUTABLE'::character varying)::text, ('THIRD_PARTY'::character varying)::text, ('FORCE_MAJEURE'::character varying)::text, ('UNASSIGNED'::character varying)::text]))),
     CONSTRAINT ck_svc_inc_downtime_bounds CHECK (((downtime_minutes >= (0)::numeric) AND (excused_downtime_minutes >= (0)::numeric) AND (excused_downtime_minutes <= downtime_minutes))),
     CONSTRAINT ck_svc_inc_no_self_repeat CHECK (((repeat_of_incident_id IS NULL) OR (repeat_of_incident_id <> id))),
     CONSTRAINT ck_svc_inc_reopen_nonneg CHECK ((reopen_count >= 0)),
-    CONSTRAINT ck_svc_inc_severity CHECK (((severity)::text = ANY ((ARRAY['P1_CRITICAL'::character varying, 'P2_HIGH'::character varying, 'P3_MEDIUM'::character varying, 'P4_LOW'::character varying])::text[]))),
-    CONSTRAINT ck_svc_inc_status CHECK (((incident_status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying, 'RESPONDED'::character varying, 'RESOLVED'::character varying, 'REOPENED'::character varying, 'CLOSED'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_svc_inc_severity CHECK (((severity)::text = ANY (ARRAY[('P1_CRITICAL'::character varying)::text, ('P2_HIGH'::character varying)::text, ('P3_MEDIUM'::character varying)::text, ('P4_LOW'::character varying)::text]))),
+    CONSTRAINT ck_svc_inc_status CHECK (((incident_status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('ACKNOWLEDGED'::character varying)::text, ('RESPONDED'::character varying)::text, ('RESOLVED'::character varying)::text, ('REOPENED'::character varying)::text, ('CLOSED'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.service_incidents FORCE ROW LEVEL SECURITY;
@@ -2881,11 +2881,11 @@ CREATE TABLE public.service_milestones (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_ms_acceptance_status CHECK (((acceptance_status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACCEPTED'::character varying, 'REJECTED'::character varying, 'WAIVED'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ms_acceptance_status CHECK (((acceptance_status)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('ACCEPTED'::character varying)::text, ('REJECTED'::character varying)::text, ('WAIVED'::character varying)::text]))),
     CONSTRAINT ck_svc_ms_accepted_requires_ts CHECK ((((acceptance_status)::text <> 'ACCEPTED'::text) OR (accepted_at IS NOT NULL))),
-    CONSTRAINT ck_svc_ms_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ms_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_ms_planned_nonneg CHECK ((planned_amount >= (0)::numeric)),
-    CONSTRAINT ck_svc_ms_status CHECK (((milestone_status)::text = ANY ((ARRAY['PLANNED'::character varying, 'IN_PROGRESS'::character varying, 'SUBMITTED'::character varying, 'ACCEPTED'::character varying, 'REJECTED'::character varying, 'DELAYED'::character varying, 'WAIVED'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ms_status CHECK (((milestone_status)::text = ANY (ARRAY[('PLANNED'::character varying)::text, ('IN_PROGRESS'::character varying)::text, ('SUBMITTED'::character varying)::text, ('ACCEPTED'::character varying)::text, ('REJECTED'::character varying)::text, ('DELAYED'::character varying)::text, ('WAIVED'::character varying)::text]))),
     CONSTRAINT ck_svc_ms_weight_bounds CHECK (((weight_pct IS NULL) OR ((weight_pct >= (0)::numeric) AND (weight_pct <= (100)::numeric))))
 );
 
@@ -2931,12 +2931,12 @@ CREATE TABLE public.service_rate_cards (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_rc_activation_state CHECK (((activation_state)::text = ANY ((ARRAY['DRAFT_AI_EXTRACTED'::character varying, 'VERIFIED_ACTIVE'::character varying, 'SUPERSEDED'::character varying, 'INACTIVE'::character varying])::text[]))),
-    CONSTRAINT ck_svc_rc_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_rc_activation_state CHECK (((activation_state)::text = ANY (ARRAY[('DRAFT_AI_EXTRACTED'::character varying)::text, ('VERIFIED_ACTIVE'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('INACTIVE'::character varying)::text]))),
+    CONSTRAINT ck_svc_rc_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_rc_effective_dates CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
     CONSTRAINT ck_svc_rc_nte_nonneg CHECK (((nte_cap_amount IS NULL) OR (nte_cap_amount >= (0)::numeric))),
     CONSTRAINT ck_svc_rc_ot_mult_min CHECK ((overtime_multiplier >= (1)::numeric)),
-    CONSTRAINT ck_svc_rc_pricing_model CHECK (((pricing_model)::text = ANY ((ARRAY['FIXED_PRICE'::character varying, 'HOURLY'::character varying, 'DAILY'::character varying, 'PER_VISIT'::character varying, 'PER_UNIT'::character varying, 'MILESTONE'::character varying, 'RECURRING_RETAINER'::character varying])::text[]))),
+    CONSTRAINT ck_svc_rc_pricing_model CHECK (((pricing_model)::text = ANY (ARRAY[('FIXED_PRICE'::character varying)::text, ('HOURLY'::character varying)::text, ('DAILY'::character varying)::text, ('PER_VISIT'::character varying)::text, ('PER_UNIT'::character varying)::text, ('MILESTONE'::character varying)::text, ('RECURRING_RETAINER'::character varying)::text]))),
     CONSTRAINT ck_svc_rc_rate_nonneg CHECK ((contracted_rate >= (0)::numeric)),
     CONSTRAINT ck_svc_rc_tol_bounds CHECK (((max_tolerance_pct >= (0)::numeric) AND (max_tolerance_pct <= (100)::numeric))),
     CONSTRAINT ck_svc_rc_wknd_mult_min CHECK ((weekend_holiday_multiplier >= (1)::numeric))
@@ -2990,21 +2990,21 @@ CREATE TABLE public.service_sla_definitions (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_sla_def_activation_state CHECK (((activation_state)::text = ANY ((ARRAY['DRAFT_AI_EXTRACTED'::character varying, 'VERIFIED_ACTIVE'::character varying, 'SUPERSEDED'::character varying, 'INACTIVE'::character varying])::text[]))),
+    CONSTRAINT ck_svc_sla_def_activation_state CHECK (((activation_state)::text = ANY (ARRAY[('DRAFT_AI_EXTRACTED'::character varying)::text, ('VERIFIED_ACTIVE'::character varying)::text, ('SUPERSEDED'::character varying)::text, ('INACTIVE'::character varying)::text]))),
     CONSTRAINT ck_svc_sla_def_cap_pct_bounds CHECK (((max_credit_cap_pct IS NULL) OR ((max_credit_cap_pct >= (0)::numeric) AND (max_credit_cap_pct <= (100)::numeric)))),
     CONSTRAINT ck_svc_sla_def_credit_pct_bounds CHECK (((credit_rate_pct IS NULL) OR ((credit_rate_pct >= (0)::numeric) AND (credit_rate_pct <= (100)::numeric)))),
-    CONSTRAINT ck_svc_sla_def_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_sla_def_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_sla_def_effective_dates CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
     CONSTRAINT ck_svc_sla_def_fixed_credit_nonneg CHECK (((fixed_credit_amount IS NULL) OR (fixed_credit_amount >= (0)::numeric))),
     CONSTRAINT ck_svc_sla_def_grace_nonneg CHECK ((grace_breaches_allowed >= 0)),
-    CONSTRAINT ck_svc_sla_def_metric_type CHECK (((metric_type)::text = ANY ((ARRAY['RESPONSE_TIME_HOURS'::character varying, 'RESOLUTION_TIME_HOURS'::character varying, 'AVAILABILITY_PCT'::character varying, 'PM_COMPLETION_PCT'::character varying, 'ON_TIME_ARRIVAL_PCT'::character varying, 'DEFECT_REWORK_RATE_PCT'::character varying, 'HEADCOUNT_FILL_PCT'::character varying, 'MILESTONE_ON_TIME'::character varying])::text[]))),
-    CONSTRAINT ck_svc_sla_def_operator CHECK (((comparison_operator)::text = ANY ((ARRAY['LTE'::character varying, 'GTE'::character varying, 'LT'::character varying, 'GT'::character varying, 'EQ'::character varying])::text[]))),
-    CONSTRAINT ck_svc_sla_def_penalty_model CHECK (((penalty_model)::text = ANY ((ARRAY['NONE'::character varying, 'FIXED_AMOUNT'::character varying, 'PCT_OF_PERIOD_FEE'::character varying, 'PCT_OF_WORK_ORDER'::character varying, 'TIERED_SCHEDULE'::character varying])::text[]))),
+    CONSTRAINT ck_svc_sla_def_metric_type CHECK (((metric_type)::text = ANY (ARRAY[('RESPONSE_TIME_HOURS'::character varying)::text, ('RESOLUTION_TIME_HOURS'::character varying)::text, ('AVAILABILITY_PCT'::character varying)::text, ('PM_COMPLETION_PCT'::character varying)::text, ('ON_TIME_ARRIVAL_PCT'::character varying)::text, ('DEFECT_REWORK_RATE_PCT'::character varying)::text, ('HEADCOUNT_FILL_PCT'::character varying)::text, ('MILESTONE_ON_TIME'::character varying)::text]))),
+    CONSTRAINT ck_svc_sla_def_operator CHECK (((comparison_operator)::text = ANY (ARRAY[('LTE'::character varying)::text, ('GTE'::character varying)::text, ('LT'::character varying)::text, ('GT'::character varying)::text, ('EQ'::character varying)::text]))),
+    CONSTRAINT ck_svc_sla_def_penalty_model CHECK (((penalty_model)::text = ANY (ARRAY[('NONE'::character varying)::text, ('FIXED_AMOUNT'::character varying)::text, ('PCT_OF_PERIOD_FEE'::character varying)::text, ('PCT_OF_WORK_ORDER'::character varying)::text, ('TIERED_SCHEDULE'::character varying)::text]))),
     CONSTRAINT ck_svc_sla_def_res_nonneg CHECK (((resolution_threshold_hours IS NULL) OR (resolution_threshold_hours >= (0)::numeric))),
     CONSTRAINT ck_svc_sla_def_resp_nonneg CHECK (((response_threshold_hours IS NULL) OR (response_threshold_hours >= (0)::numeric))),
-    CONSTRAINT ck_svc_sla_def_severity_scope CHECK (((severity_scope)::text = ANY ((ARRAY['ALL'::character varying, 'P1_CRITICAL'::character varying, 'P2_HIGH'::character varying, 'P3_MEDIUM'::character varying, 'P4_LOW'::character varying])::text[]))),
-    CONSTRAINT ck_svc_sla_def_time_basis CHECK (((time_basis)::text = ANY ((ARRAY['CALENDAR_HOURS'::character varying, 'BUSINESS_HOURS'::character varying])::text[]))),
-    CONSTRAINT ck_svc_sla_def_window CHECK (((measurement_window)::text = ANY ((ARRAY['PER_INCIDENT'::character varying, 'PER_WORK_ORDER'::character varying, 'MONTHLY'::character varying, 'QUARTERLY'::character varying, 'ANNUAL'::character varying])::text[])))
+    CONSTRAINT ck_svc_sla_def_severity_scope CHECK (((severity_scope)::text = ANY (ARRAY[('ALL'::character varying)::text, ('P1_CRITICAL'::character varying)::text, ('P2_HIGH'::character varying)::text, ('P3_MEDIUM'::character varying)::text, ('P4_LOW'::character varying)::text]))),
+    CONSTRAINT ck_svc_sla_def_time_basis CHECK (((time_basis)::text = ANY (ARRAY[('CALENDAR_HOURS'::character varying)::text, ('BUSINESS_HOURS'::character varying)::text]))),
+    CONSTRAINT ck_svc_sla_def_window CHECK (((measurement_window)::text = ANY (ARRAY[('PER_INCIDENT'::character varying)::text, ('PER_WORK_ORDER'::character varying)::text, ('MONTHLY'::character varying)::text, ('QUARTERLY'::character varying)::text, ('ANNUAL'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.service_sla_definitions FORCE ROW LEVEL SECURITY;
@@ -3047,12 +3047,12 @@ CREATE TABLE public.service_sla_measurements (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_sla_m_basis CHECK (((measurement_basis)::text = ANY ((ARRAY['CALENDAR_HOURS'::character varying, 'BUSINESS_HOURS'::character varying, 'COUNT'::character varying, 'PERCENTAGE'::character varying])::text[]))),
+    CONSTRAINT ck_svc_sla_m_basis CHECK (((measurement_basis)::text = ANY (ARRAY[('CALENDAR_HOURS'::character varying)::text, ('BUSINESS_HOURS'::character varying)::text, ('COUNT'::character varying)::text, ('PERCENTAGE'::character varying)::text]))),
     CONSTRAINT ck_svc_sla_m_no_self_supersede CHECK (((supersedes_measurement_id IS NULL) OR (supersedes_measurement_id <> id))),
     CONSTRAINT ck_svc_sla_m_period_bounds CHECK ((period_end >= period_start)),
     CONSTRAINT ck_svc_sla_m_sample_nonneg CHECK ((sample_size >= 0)),
-    CONSTRAINT ck_svc_sla_m_src_result CHECK (((source_reported_result)::text = ANY ((ARRAY['MET'::character varying, 'BREACHED'::character varying, 'EXCUSED'::character varying, 'PENDING'::character varying, 'UNKNOWN'::character varying])::text[]))),
-    CONSTRAINT ck_svc_sla_m_verif_status CHECK (((verification_status)::text = ANY ((ARRAY['UNVERIFIED'::character varying, 'VERIFIED'::character varying, 'DISPUTED'::character varying, 'EXCUSED'::character varying, 'WAIVED'::character varying, 'SUPERSEDED'::character varying])::text[])))
+    CONSTRAINT ck_svc_sla_m_src_result CHECK (((source_reported_result)::text = ANY (ARRAY[('MET'::character varying)::text, ('BREACHED'::character varying)::text, ('EXCUSED'::character varying)::text, ('PENDING'::character varying)::text, ('UNKNOWN'::character varying)::text]))),
+    CONSTRAINT ck_svc_sla_m_verif_status CHECK (((verification_status)::text = ANY (ARRAY[('UNVERIFIED'::character varying)::text, ('VERIFIED'::character varying)::text, ('DISPUTED'::character varying)::text, ('EXCUSED'::character varying)::text, ('WAIVED'::character varying)::text, ('SUPERSEDED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.service_sla_measurements FORCE ROW LEVEL SECURITY;
@@ -3099,7 +3099,7 @@ CREATE TABLE public.service_timesheets (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_ts_approval_status CHECK (((approval_status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'DISPUTED'::character varying, 'SUPERSEDED'::character varying])::text[]))),
+    CONSTRAINT ck_svc_ts_approval_status CHECK (((approval_status)::text = ANY (ARRAY[('SUBMITTED'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('DISPUTED'::character varying)::text, ('SUPERSEDED'::character varying)::text]))),
     CONSTRAINT ck_svc_ts_approved_le_sub CHECK ((approved_hours <= submitted_hours)),
     CONSTRAINT ck_svc_ts_daily_cap CHECK ((submitted_hours <= 24.0000)),
     CONSTRAINT ck_svc_ts_hours_nonneg CHECK (((regular_hours >= (0)::numeric) AND (overtime_hours >= (0)::numeric) AND (holiday_hours >= (0)::numeric) AND (submitted_hours >= (0)::numeric) AND (approved_hours >= (0)::numeric))),
@@ -3150,13 +3150,13 @@ CREATE TABLE public.service_work_orders (
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_svc_wo_billing_model CHECK (((billing_model)::text = ANY ((ARRAY['FIXED_FEE'::character varying, 'TIME_AND_MATERIALS'::character varying, 'MILESTONE'::character varying, 'RECURRING_AMC'::character varying, 'UNIT_RATE'::character varying])::text[]))),
-    CONSTRAINT ck_svc_wo_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
+    CONSTRAINT ck_svc_wo_billing_model CHECK (((billing_model)::text = ANY (ARRAY[('FIXED_FEE'::character varying)::text, ('TIME_AND_MATERIALS'::character varying)::text, ('MILESTONE'::character varying)::text, ('RECURRING_AMC'::character varying)::text, ('UNIT_RATE'::character varying)::text]))),
+    CONSTRAINT ck_svc_wo_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
     CONSTRAINT ck_svc_wo_est_nonneg CHECK (((estimated_amount IS NULL) OR (estimated_amount >= (0)::numeric))),
     CONSTRAINT ck_svc_wo_no_self_parent CHECK (((parent_work_order_id IS NULL) OR (parent_work_order_id <> id))),
-    CONSTRAINT ck_svc_wo_priority CHECK (((priority)::text = ANY ((ARRAY['P1_CRITICAL'::character varying, 'P2_HIGH'::character varying, 'P3_MEDIUM'::character varying, 'P4_LOW'::character varying])::text[]))),
-    CONSTRAINT ck_svc_wo_status CHECK (((work_order_status)::text = ANY ((ARRAY['SCHEDULED'::character varying, 'DISPATCHED'::character varying, 'IN_PROGRESS'::character varying, 'PARTIALLY_COMPLETED'::character varying, 'COMPLETED'::character varying, 'ACCEPTED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[]))),
-    CONSTRAINT ck_svc_wo_type CHECK (((work_order_type)::text = ANY ((ARRAY['PREVENTIVE'::character varying, 'CORRECTIVE'::character varying, 'EMERGENCY'::character varying, 'INSTALLATION'::character varying, 'MANAGED_RECURRING'::character varying, 'MILESTONE_PROJECT'::character varying, 'MANPOWER'::character varying, 'LOGISTICS'::character varying])::text[])))
+    CONSTRAINT ck_svc_wo_priority CHECK (((priority)::text = ANY (ARRAY[('P1_CRITICAL'::character varying)::text, ('P2_HIGH'::character varying)::text, ('P3_MEDIUM'::character varying)::text, ('P4_LOW'::character varying)::text]))),
+    CONSTRAINT ck_svc_wo_status CHECK (((work_order_status)::text = ANY (ARRAY[('SCHEDULED'::character varying)::text, ('DISPATCHED'::character varying)::text, ('IN_PROGRESS'::character varying)::text, ('PARTIALLY_COMPLETED'::character varying)::text, ('COMPLETED'::character varying)::text, ('ACCEPTED'::character varying)::text, ('REJECTED'::character varying)::text, ('CANCELLED'::character varying)::text]))),
+    CONSTRAINT ck_svc_wo_type CHECK (((work_order_type)::text = ANY (ARRAY[('PREVENTIVE'::character varying)::text, ('CORRECTIVE'::character varying)::text, ('EMERGENCY'::character varying)::text, ('INSTALLATION'::character varying)::text, ('MANAGED_RECURRING'::character varying)::text, ('MILESTONE_PROJECT'::character varying)::text, ('MANPOWER'::character varying)::text, ('LOGISTICS'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.service_work_orders FORCE ROW LEVEL SECURITY;
@@ -3183,7 +3183,7 @@ CREATE TABLE public.source_retrieval_audit (
     outcome character varying(24) NOT NULL,
     details text DEFAULT ''::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_src_ret_audit_outcome CHECK (((outcome)::text = ANY ((ARRAY['SUCCESS'::character varying, 'WARNING'::character varying, 'FAILED'::character varying, 'QUARANTINED'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_src_ret_audit_outcome CHECK (((outcome)::text = ANY (ARRAY[('SUCCESS'::character varying)::text, ('WARNING'::character varying)::text, ('FAILED'::character varying)::text, ('QUARANTINED'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.source_retrieval_audit FORCE ROW LEVEL SECURITY;
@@ -3231,9 +3231,9 @@ CREATE TABLE public.source_systems (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     last_error_code character varying(64),
-    CONSTRAINT ck_source_systems_connection_status CHECK (((connection_status)::text = ANY ((ARRAY['CONNECTED'::character varying, 'DEGRADED'::character varying, 'DISCONNECTED'::character varying, 'CREDENTIAL_EXPIRED'::character varying, 'DISABLED'::character varying])::text[]))),
-    CONSTRAINT ck_source_systems_domain_type CHECK (((domain_type)::text = ANY ((ARRAY['ERP'::character varying, 'QMS'::character varying, 'EMAIL'::character varying, 'DMS'::character varying, 'CLM'::character varying, 'WMS'::character varying, 'CMMS'::character varying, 'ITSM'::character varying, 'EAM'::character varying, 'WFM'::character varying, 'TMS'::character varying])::text[]))),
-    CONSTRAINT ck_source_systems_integration_mode CHECK (((integration_mode)::text = ANY ((ARRAY['SIMULATED'::character varying, 'REST_API'::character varying, 'WEBHOOK'::character varying, 'POLLING'::character varying, 'SFTP'::character varying, 'MANUAL_IMPORT'::character varying])::text[])))
+    CONSTRAINT ck_source_systems_connection_status CHECK (((connection_status)::text = ANY (ARRAY[('CONNECTED'::character varying)::text, ('DEGRADED'::character varying)::text, ('DISCONNECTED'::character varying)::text, ('CREDENTIAL_EXPIRED'::character varying)::text, ('DISABLED'::character varying)::text]))),
+    CONSTRAINT ck_source_systems_domain_type CHECK (((domain_type)::text = ANY (ARRAY[('ERP'::character varying)::text, ('QMS'::character varying)::text, ('EMAIL'::character varying)::text, ('DMS'::character varying)::text, ('CLM'::character varying)::text, ('WMS'::character varying)::text, ('CMMS'::character varying)::text, ('ITSM'::character varying)::text, ('EAM'::character varying)::text, ('WFM'::character varying)::text, ('TMS'::character varying)::text]))),
+    CONSTRAINT ck_source_systems_integration_mode CHECK (((integration_mode)::text = ANY (ARRAY[('SIMULATED'::character varying)::text, ('REST_API'::character varying)::text, ('WEBHOOK'::character varying)::text, ('POLLING'::character varying)::text, ('SFTP'::character varying)::text, ('MANUAL_IMPORT'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.source_systems FORCE ROW LEVEL SECURITY;
@@ -3273,8 +3273,8 @@ CREATE TABLE public.supplier_email_messages (
     ingested_event_id uuid,
     raw_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     work_order_id uuid,
-    CONSTRAINT ck_email_evidence_relation CHECK (((evidence_relation)::text = ANY ((ARRAY['UNCLASSIFIED'::character varying, 'SUPPORTS_CONTRACT'::character varying, 'CONTRADICTS_CONTRACT'::character varying, 'CLARIFICATION'::character varying, 'INFORMATIONAL'::character varying])::text[]))),
-    CONSTRAINT ck_email_folder CHECK (((folder)::text = ANY ((ARRAY['INBOX'::character varying, 'SENT'::character varying, 'ARCHIVED'::character varying])::text[])))
+    CONSTRAINT ck_email_evidence_relation CHECK (((evidence_relation)::text = ANY (ARRAY[('UNCLASSIFIED'::character varying)::text, ('SUPPORTS_CONTRACT'::character varying)::text, ('CONTRADICTS_CONTRACT'::character varying)::text, ('CLARIFICATION'::character varying)::text, ('INFORMATIONAL'::character varying)::text]))),
+    CONSTRAINT ck_email_folder CHECK (((folder)::text = ANY (ARRAY[('INBOX'::character varying)::text, ('SENT'::character varying)::text, ('ARCHIVED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.supplier_email_messages FORCE ROW LEVEL SECURITY;
@@ -3313,7 +3313,7 @@ CREATE TABLE public.supplier_invoice_lines (
     milestone_id uuid,
     rate_card_id uuid,
     CONSTRAINT ck_inv_lines_balance CHECK ((signed_line_total = (signed_line_subtotal + signed_tax_amount))),
-    CONSTRAINT ck_inv_lines_charge_type CHECK (((charge_type)::text = ANY ((ARRAY['GOODS'::character varying, 'SERVICE'::character varying, 'SURCHARGE'::character varying, 'FREIGHT'::character varying, 'TAX_ADJUSTMENT'::character varying, 'CREDIT_ADJUSTMENT'::character varying, 'OTHER'::character varying])::text[]))),
+    CONSTRAINT ck_inv_lines_charge_type CHECK (((charge_type)::text = ANY (ARRAY[('GOODS'::character varying)::text, ('SERVICE'::character varying)::text, ('SURCHARGE'::character varying)::text, ('FREIGHT'::character varying)::text, ('TAX_ADJUSTMENT'::character varying)::text, ('CREDIT_ADJUSTMENT'::character varying)::text, ('OTHER'::character varying)::text]))),
     CONSTRAINT ck_inv_lines_price_nonneg CHECK ((billed_unit_price >= (0)::numeric)),
     CONSTRAINT ck_inv_lines_qty_nonneg CHECK ((billed_qty >= (0)::numeric)),
     CONSTRAINT ck_inv_lines_tax_rate_bounds CHECK (((tax_rate_pct IS NULL) OR ((tax_rate_pct >= (0)::numeric) AND (tax_rate_pct <= (100)::numeric)))),
@@ -3366,16 +3366,16 @@ CREATE TABLE public.supplier_invoices (
     service_entry_sheet_id uuid,
     service_period_start date,
     service_period_end date,
-    CONSTRAINT ck_inv_currency_iso4217 CHECK (((currency)::text = ANY ((ARRAY['AED'::character varying, 'AFN'::character varying, 'ALL'::character varying, 'AMD'::character varying, 'ANG'::character varying, 'AOA'::character varying, 'ARS'::character varying, 'AUD'::character varying, 'AWG'::character varying, 'AZN'::character varying, 'BAM'::character varying, 'BBD'::character varying, 'BDT'::character varying, 'BGN'::character varying, 'BHD'::character varying, 'BIF'::character varying, 'BMD'::character varying, 'BND'::character varying, 'BOB'::character varying, 'BRL'::character varying, 'BSD'::character varying, 'BTN'::character varying, 'BWP'::character varying, 'BYN'::character varying, 'BZD'::character varying, 'CAD'::character varying, 'CDF'::character varying, 'CHF'::character varying, 'CLP'::character varying, 'CNY'::character varying, 'COP'::character varying, 'CRC'::character varying, 'CUP'::character varying, 'CVE'::character varying, 'CZK'::character varying, 'DJF'::character varying, 'DKK'::character varying, 'DOP'::character varying, 'DZD'::character varying, 'EGP'::character varying, 'ERN'::character varying, 'ETB'::character varying, 'EUR'::character varying, 'FJD'::character varying, 'FKP'::character varying, 'GBP'::character varying, 'GEL'::character varying, 'GHS'::character varying, 'GIP'::character varying, 'GMD'::character varying, 'GNF'::character varying, 'GTQ'::character varying, 'GYD'::character varying, 'HKD'::character varying, 'HNL'::character varying, 'HTG'::character varying, 'HUF'::character varying, 'IDR'::character varying, 'ILS'::character varying, 'INR'::character varying, 'IQD'::character varying, 'IRR'::character varying, 'ISK'::character varying, 'JMD'::character varying, 'JOD'::character varying, 'JPY'::character varying, 'KES'::character varying, 'KGS'::character varying, 'KHR'::character varying, 'KMF'::character varying, 'KPW'::character varying, 'KRW'::character varying, 'KWD'::character varying, 'KYD'::character varying, 'KZT'::character varying, 'LAK'::character varying, 'LBP'::character varying, 'LKR'::character varying, 'LRD'::character varying, 'LSL'::character varying, 'LYD'::character varying, 'MAD'::character varying, 'MDL'::character varying, 'MGA'::character varying, 'MKD'::character varying, 'MMK'::character varying, 'MNT'::character varying, 'MOP'::character varying, 'MRU'::character varying, 'MUR'::character varying, 'MVR'::character varying, 'MWK'::character varying, 'MXN'::character varying, 'MYR'::character varying, 'MZN'::character varying, 'NAD'::character varying, 'NGN'::character varying, 'NIO'::character varying, 'NOK'::character varying, 'NPR'::character varying, 'NZD'::character varying, 'OMR'::character varying, 'PAB'::character varying, 'PEN'::character varying, 'PGK'::character varying, 'PHP'::character varying, 'PKR'::character varying, 'PLN'::character varying, 'PYG'::character varying, 'QAR'::character varying, 'RON'::character varying, 'RSD'::character varying, 'RUB'::character varying, 'RWF'::character varying, 'SAR'::character varying, 'SBD'::character varying, 'SCR'::character varying, 'SDG'::character varying, 'SEK'::character varying, 'SGD'::character varying, 'SHP'::character varying, 'SLE'::character varying, 'SOS'::character varying, 'SRD'::character varying, 'SSP'::character varying, 'STN'::character varying, 'SVC'::character varying, 'SYP'::character varying, 'SZL'::character varying, 'THB'::character varying, 'TJS'::character varying, 'TMT'::character varying, 'TND'::character varying, 'TOP'::character varying, 'TRY'::character varying, 'TTD'::character varying, 'TWD'::character varying, 'TZS'::character varying, 'UAH'::character varying, 'UGX'::character varying, 'USD'::character varying, 'UYU'::character varying, 'UZS'::character varying, 'VED'::character varying, 'VES'::character varying, 'VND'::character varying, 'VUV'::character varying, 'WST'::character varying, 'XAF'::character varying, 'XCD'::character varying, 'XOF'::character varying, 'XPF'::character varying, 'YER'::character varying, 'ZAR'::character varying, 'ZMW'::character varying, 'ZWG'::character varying])::text[]))),
-    CONSTRAINT ck_inv_document_type CHECK (((document_type)::text = ANY ((ARRAY['INVOICE'::character varying, 'CREDIT_NOTE'::character varying, 'DEBIT_NOTE'::character varying])::text[]))),
-    CONSTRAINT ck_inv_domain CHECK (((invoice_domain)::text = ANY ((ARRAY['GOODS'::character varying, 'SERVICE'::character varying, 'MIXED'::character varying])::text[]))),
+    CONSTRAINT ck_inv_currency_iso4217 CHECK (((currency)::text = ANY (ARRAY[('AED'::character varying)::text, ('AFN'::character varying)::text, ('ALL'::character varying)::text, ('AMD'::character varying)::text, ('ANG'::character varying)::text, ('AOA'::character varying)::text, ('ARS'::character varying)::text, ('AUD'::character varying)::text, ('AWG'::character varying)::text, ('AZN'::character varying)::text, ('BAM'::character varying)::text, ('BBD'::character varying)::text, ('BDT'::character varying)::text, ('BGN'::character varying)::text, ('BHD'::character varying)::text, ('BIF'::character varying)::text, ('BMD'::character varying)::text, ('BND'::character varying)::text, ('BOB'::character varying)::text, ('BRL'::character varying)::text, ('BSD'::character varying)::text, ('BTN'::character varying)::text, ('BWP'::character varying)::text, ('BYN'::character varying)::text, ('BZD'::character varying)::text, ('CAD'::character varying)::text, ('CDF'::character varying)::text, ('CHF'::character varying)::text, ('CLP'::character varying)::text, ('CNY'::character varying)::text, ('COP'::character varying)::text, ('CRC'::character varying)::text, ('CUP'::character varying)::text, ('CVE'::character varying)::text, ('CZK'::character varying)::text, ('DJF'::character varying)::text, ('DKK'::character varying)::text, ('DOP'::character varying)::text, ('DZD'::character varying)::text, ('EGP'::character varying)::text, ('ERN'::character varying)::text, ('ETB'::character varying)::text, ('EUR'::character varying)::text, ('FJD'::character varying)::text, ('FKP'::character varying)::text, ('GBP'::character varying)::text, ('GEL'::character varying)::text, ('GHS'::character varying)::text, ('GIP'::character varying)::text, ('GMD'::character varying)::text, ('GNF'::character varying)::text, ('GTQ'::character varying)::text, ('GYD'::character varying)::text, ('HKD'::character varying)::text, ('HNL'::character varying)::text, ('HTG'::character varying)::text, ('HUF'::character varying)::text, ('IDR'::character varying)::text, ('ILS'::character varying)::text, ('INR'::character varying)::text, ('IQD'::character varying)::text, ('IRR'::character varying)::text, ('ISK'::character varying)::text, ('JMD'::character varying)::text, ('JOD'::character varying)::text, ('JPY'::character varying)::text, ('KES'::character varying)::text, ('KGS'::character varying)::text, ('KHR'::character varying)::text, ('KMF'::character varying)::text, ('KPW'::character varying)::text, ('KRW'::character varying)::text, ('KWD'::character varying)::text, ('KYD'::character varying)::text, ('KZT'::character varying)::text, ('LAK'::character varying)::text, ('LBP'::character varying)::text, ('LKR'::character varying)::text, ('LRD'::character varying)::text, ('LSL'::character varying)::text, ('LYD'::character varying)::text, ('MAD'::character varying)::text, ('MDL'::character varying)::text, ('MGA'::character varying)::text, ('MKD'::character varying)::text, ('MMK'::character varying)::text, ('MNT'::character varying)::text, ('MOP'::character varying)::text, ('MRU'::character varying)::text, ('MUR'::character varying)::text, ('MVR'::character varying)::text, ('MWK'::character varying)::text, ('MXN'::character varying)::text, ('MYR'::character varying)::text, ('MZN'::character varying)::text, ('NAD'::character varying)::text, ('NGN'::character varying)::text, ('NIO'::character varying)::text, ('NOK'::character varying)::text, ('NPR'::character varying)::text, ('NZD'::character varying)::text, ('OMR'::character varying)::text, ('PAB'::character varying)::text, ('PEN'::character varying)::text, ('PGK'::character varying)::text, ('PHP'::character varying)::text, ('PKR'::character varying)::text, ('PLN'::character varying)::text, ('PYG'::character varying)::text, ('QAR'::character varying)::text, ('RON'::character varying)::text, ('RSD'::character varying)::text, ('RUB'::character varying)::text, ('RWF'::character varying)::text, ('SAR'::character varying)::text, ('SBD'::character varying)::text, ('SCR'::character varying)::text, ('SDG'::character varying)::text, ('SEK'::character varying)::text, ('SGD'::character varying)::text, ('SHP'::character varying)::text, ('SLE'::character varying)::text, ('SOS'::character varying)::text, ('SRD'::character varying)::text, ('SSP'::character varying)::text, ('STN'::character varying)::text, ('SVC'::character varying)::text, ('SYP'::character varying)::text, ('SZL'::character varying)::text, ('THB'::character varying)::text, ('TJS'::character varying)::text, ('TMT'::character varying)::text, ('TND'::character varying)::text, ('TOP'::character varying)::text, ('TRY'::character varying)::text, ('TTD'::character varying)::text, ('TWD'::character varying)::text, ('TZS'::character varying)::text, ('UAH'::character varying)::text, ('UGX'::character varying)::text, ('USD'::character varying)::text, ('UYU'::character varying)::text, ('UZS'::character varying)::text, ('VED'::character varying)::text, ('VES'::character varying)::text, ('VND'::character varying)::text, ('VUV'::character varying)::text, ('WST'::character varying)::text, ('XAF'::character varying)::text, ('XCD'::character varying)::text, ('XOF'::character varying)::text, ('XPF'::character varying)::text, ('YER'::character varying)::text, ('ZAR'::character varying)::text, ('ZMW'::character varying)::text, ('ZWG'::character varying)::text]))),
+    CONSTRAINT ck_inv_document_type CHECK (((document_type)::text = ANY (ARRAY[('INVOICE'::character varying)::text, ('CREDIT_NOTE'::character varying)::text, ('DEBIT_NOTE'::character varying)::text]))),
+    CONSTRAINT ck_inv_domain CHECK (((invoice_domain)::text = ANY (ARRAY[('GOODS'::character varying)::text, ('SERVICE'::character varying)::text, ('MIXED'::character varying)::text]))),
     CONSTRAINT ck_inv_header_balance CHECK ((signed_total_amount = ((signed_subtotal_amount + signed_tax_amount) + rounding_adjustment_amount))),
-    CONSTRAINT ck_inv_payment_status CHECK (((source_payment_status)::text = ANY ((ARRAY['UNPAID'::character varying, 'PAYMENT_SCHEDULED'::character varying, 'PAYMENT_HELD'::character varying, 'PARTIALLY_PAID'::character varying, 'PAID'::character varying, 'CANCELLED'::character varying])::text[]))),
+    CONSTRAINT ck_inv_payment_status CHECK (((source_payment_status)::text = ANY (ARRAY[('UNPAID'::character varying)::text, ('PAYMENT_SCHEDULED'::character varying)::text, ('PAYMENT_HELD'::character varying)::text, ('PARTIALLY_PAID'::character varying)::text, ('PAID'::character varying)::text, ('CANCELLED'::character varying)::text]))),
     CONSTRAINT ck_inv_related_not_self CHECK (((related_invoice_id IS NULL) OR (related_invoice_id <> id))),
-    CONSTRAINT ck_inv_related_only_memo CHECK (((((document_type)::text = 'INVOICE'::text) AND (related_invoice_id IS NULL)) OR ((document_type)::text = ANY ((ARRAY['CREDIT_NOTE'::character varying, 'DEBIT_NOTE'::character varying])::text[])))),
+    CONSTRAINT ck_inv_related_only_memo CHECK (((((document_type)::text = 'INVOICE'::text) AND (related_invoice_id IS NULL)) OR ((document_type)::text = ANY (ARRAY[('CREDIT_NOTE'::character varying)::text, ('DEBIT_NOTE'::character varying)::text])))),
     CONSTRAINT ck_inv_service_period_bounds CHECK (((service_period_end IS NULL) OR (service_period_start IS NULL) OR (service_period_end >= service_period_start))),
-    CONSTRAINT ck_inv_signed_convention CHECK (((((document_type)::text = ANY ((ARRAY['INVOICE'::character varying, 'DEBIT_NOTE'::character varying])::text[])) AND (signed_subtotal_amount >= (0)::numeric) AND (signed_tax_amount >= (0)::numeric) AND (signed_total_amount >= (0)::numeric)) OR (((document_type)::text = 'CREDIT_NOTE'::text) AND (signed_subtotal_amount <= (0)::numeric) AND (signed_tax_amount <= (0)::numeric) AND (signed_total_amount <= (0)::numeric)))),
-    CONSTRAINT ck_inv_source_status CHECK (((source_invoice_status)::text = ANY ((ARRAY['POSTED'::character varying, 'MATCHED'::character varying, 'EXCEPTION_FLAGGED'::character varying, 'DISPUTED'::character varying, 'APPROVED'::character varying, 'VOIDED'::character varying, 'CANCELLED'::character varying])::text[])))
+    CONSTRAINT ck_inv_signed_convention CHECK (((((document_type)::text = ANY (ARRAY[('INVOICE'::character varying)::text, ('DEBIT_NOTE'::character varying)::text])) AND (signed_subtotal_amount >= (0)::numeric) AND (signed_tax_amount >= (0)::numeric) AND (signed_total_amount >= (0)::numeric)) OR (((document_type)::text = 'CREDIT_NOTE'::text) AND (signed_subtotal_amount <= (0)::numeric) AND (signed_tax_amount <= (0)::numeric) AND (signed_total_amount <= (0)::numeric)))),
+    CONSTRAINT ck_inv_source_status CHECK (((source_invoice_status)::text = ANY (ARRAY[('POSTED'::character varying)::text, ('MATCHED'::character varying)::text, ('EXCEPTION_FLAGGED'::character varying)::text, ('DISPUTED'::character varying)::text, ('APPROVED'::character varying)::text, ('VOIDED'::character varying)::text, ('CANCELLED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.supplier_invoices FORCE ROW LEVEL SECURITY;
@@ -3425,11 +3425,11 @@ CREATE TABLE public.suppliers (
     candidate_review_status character varying(24) DEFAULT 'NONE'::character varying NOT NULL,
     provenance_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_suppliers_candidate_review_status CHECK (((candidate_review_status)::text = ANY ((ARRAY['NONE'::character varying, 'PENDING_REVIEW'::character varying, 'RESOLVED'::character varying, 'CONFLICT'::character varying])::text[]))),
-    CONSTRAINT ck_suppliers_identity_verification_status CHECK (((identity_verification_status)::text = ANY ((ARRAY['UNVERIFIED'::character varying, 'VERIFIED'::character varying, 'CANDIDATE_REVIEW'::character varying, 'REJECTED'::character varying])::text[]))),
-    CONSTRAINT ck_suppliers_record_origin CHECK (((record_origin)::text = ANY ((ARRAY['MANUAL'::character varying, 'INTEGRATED'::character varying, 'SEED'::character varying])::text[]))),
+    CONSTRAINT ck_suppliers_candidate_review_status CHECK (((candidate_review_status)::text = ANY (ARRAY[('NONE'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('RESOLVED'::character varying)::text, ('CONFLICT'::character varying)::text]))),
+    CONSTRAINT ck_suppliers_identity_verification_status CHECK (((identity_verification_status)::text = ANY (ARRAY[('UNVERIFIED'::character varying)::text, ('VERIFIED'::character varying)::text, ('CANDIDATE_REVIEW'::character varying)::text, ('REJECTED'::character varying)::text]))),
+    CONSTRAINT ck_suppliers_record_origin CHECK (((record_origin)::text = ANY (ARRAY[('MANUAL'::character varying)::text, ('INTEGRATED'::character varying)::text, ('SEED'::character varying)::text]))),
     CONSTRAINT ck_suppliers_spend_nonneg CHECK ((annual_contracted_spend >= (0)::numeric)),
-    CONSTRAINT ck_suppliers_sync_status CHECK (((sync_status)::text = ANY ((ARRAY['UNSYNCED'::character varying, 'SYNCED'::character varying, 'STALE_IGNORED'::character varying, 'PENDING_REVIEW'::character varying, 'CONFLICT'::character varying, 'ERROR'::character varying])::text[])))
+    CONSTRAINT ck_suppliers_sync_status CHECK (((sync_status)::text = ANY (ARRAY[('UNSYNCED'::character varying)::text, ('SYNCED'::character varying)::text, ('STALE_IGNORED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('CONFLICT'::character varying)::text, ('ERROR'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.suppliers FORCE ROW LEVEL SECURITY;
@@ -3484,6 +3484,39 @@ ALTER TABLE ONLY public.users FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_amendment_approvals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_amendment_approvals (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_amendment_approvals FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_amendment_changes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3498,7 +3531,7 @@ CREATE TABLE public.v4_amendment_changes (
     new_value_json jsonb DEFAULT '{}'::jsonb NOT NULL,
     effective_date date NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_v4_amd_chg_type CHECK (((change_type)::text = ANY ((ARRAY['PRICE_CHANGE'::character varying, 'SCOPE_CHANGE'::character varying, 'TERM_EXTENSION'::character varying, 'SLA_CHANGE'::character varying, 'PARTY_CHANGE'::character varying, 'TERMINATION'::character varying, 'OTHER'::character varying])::text[])))
+    CONSTRAINT ck_v4_amd_chg_type CHECK (((change_type)::text = ANY (ARRAY[('PRICE_CHANGE'::character varying)::text, ('SCOPE_CHANGE'::character varying)::text, ('TERM_EXTENSION'::character varying)::text, ('SLA_CHANGE'::character varying)::text, ('PARTY_CHANGE'::character varying)::text, ('TERMINATION'::character varying)::text, ('OTHER'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_amendment_changes FORCE ROW LEVEL SECURITY;
@@ -3519,7 +3552,7 @@ CREATE TABLE public.v4_amendment_signatories (
     doa_limit_amount numeric(18,4),
     signed_at timestamp with time zone,
     evidence_document_version_id uuid,
-    CONSTRAINT ck_v4_amd_sig_side CHECK (((party_side)::text = ANY ((ARRAY['BUYER'::character varying, 'SUPPLIER'::character varying, 'THIRD_PARTY'::character varying])::text[])))
+    CONSTRAINT ck_v4_amd_sig_side CHECK (((party_side)::text = ANY (ARRAY[('BUYER'::character varying)::text, ('SUPPLIER'::character varying)::text, ('THIRD_PARTY'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_amendment_signatories FORCE ROW LEVEL SECURITY;
@@ -3547,6 +3580,39 @@ CREATE TABLE public.v4_approval_matrices (
 );
 
 ALTER TABLE ONLY public.v4_approval_matrices FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_beneficial_ownership_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_beneficial_ownership_links (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_beneficial_ownership_links FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3585,6 +3651,268 @@ ALTER TABLE ONLY public.v4_case_findings FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_case_sla_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_case_sla_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_case_sla_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_case_sla_policies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_case_sla_policies (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_case_sla_policies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_case_tasks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_case_tasks (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_case_tasks FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_commercial_schedules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_commercial_schedules (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_commercial_schedules FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_commodities; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_commodities (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_commodities FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_communication_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_communication_channels (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_communication_channels FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_communication_consents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_communication_consents (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_communication_consents FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_communication_delivery_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_communication_delivery_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_communication_delivery_events FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_communication_messages; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3599,10 +3927,43 @@ CREATE TABLE public.v4_communication_messages (
     delivery_status character varying(32) DEFAULT 'SENT'::character varying NOT NULL,
     sent_at timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_v4_comm_msg_dir CHECK (((direction)::text = ANY ((ARRAY['OUTBOUND'::character varying, 'INBOUND'::character varying])::text[])))
+    CONSTRAINT ck_v4_comm_msg_dir CHECK (((direction)::text = ANY (ARRAY[('OUTBOUND'::character varying)::text, ('INBOUND'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_communication_messages FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_communication_templates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_communication_templates (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_communication_templates FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3625,6 +3986,203 @@ ALTER TABLE ONLY public.v4_communication_threads FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_configuration_approvals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_configuration_approvals (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_configuration_approvals FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_configuration_sets; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_configuration_sets (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_configuration_sets FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_connector_mappings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_connector_mappings (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_connector_mappings FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_delivery_terms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_delivery_terms (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_delivery_terms FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_line_scopes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_line_scopes (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_line_scopes FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_contract_lines; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3644,10 +4202,43 @@ CREATE TABLE public.v4_contract_lines (
     status character varying(32) DEFAULT 'ACTIVE'::character varying NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_v4_ctr_line_price_nonneg CHECK ((unit_price >= (0)::numeric)),
-    CONSTRAINT ck_v4_ctr_line_type CHECK (((line_type)::text = ANY ((ARRAY['GOODS'::character varying, 'RECURRING_SERVICE'::character varying, 'MILESTONE_SERVICE'::character varying, 'SUBSCRIPTION'::character varying, 'CAPACITY'::character varying, 'HYBRID_BUNDLE'::character varying])::text[])))
+    CONSTRAINT ck_v4_ctr_line_type CHECK (((line_type)::text = ANY (ARRAY[('GOODS'::character varying)::text, ('RECURRING_SERVICE'::character varying)::text, ('MILESTONE_SERVICE'::character varying)::text, ('SUBSCRIPTION'::character varying)::text, ('CAPACITY'::character varying)::text, ('HYBRID_BUNDLE'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_contract_lines FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_obligation_refs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_obligation_refs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_obligation_refs FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3665,10 +4256,76 @@ CREATE TABLE public.v4_contract_parties (
     effective_from date DEFAULT CURRENT_DATE NOT NULL,
     effective_to date,
     CONSTRAINT ck_v4_ctr_party_exclusive_arc CHECK (((((supplier_legal_entity_id IS NOT NULL))::integer + ((corporate_org_id IS NOT NULL))::integer) = 1)),
-    CONSTRAINT ck_v4_ctr_party_role CHECK (((party_role)::text = ANY ((ARRAY['BUYER'::character varying, 'SUPPLIER'::character varying, 'GUARANTOR'::character varying, 'CONSORTIUM_LEAD'::character varying, 'SUBCONTRACTOR'::character varying, 'DISTRIBUTOR'::character varying, 'AGENT'::character varying])::text[])))
+    CONSTRAINT ck_v4_ctr_party_role CHECK (((party_role)::text = ANY (ARRAY[('BUYER'::character varying)::text, ('SUPPLIER'::character varying)::text, ('GUARANTOR'::character varying)::text, ('CONSORTIUM_LEAD'::character varying)::text, ('SUBCONTRACTOR'::character varying)::text, ('DISTRIBUTOR'::character varying)::text, ('AGENT'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_contract_parties FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_payment_terms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_payment_terms (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_payment_terms FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_price_components; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_price_components (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_price_components FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3695,6 +4352,138 @@ ALTER TABLE ONLY public.v4_contract_pricing_terms FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_contract_quality_terms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_quality_terms (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_quality_terms FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_relationships; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_relationships (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_relationships FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_renewal_options; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_renewal_options (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_renewal_options FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_contract_scopes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_contract_scopes (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_contract_scopes FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_corporate_organisations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3711,6 +4500,171 @@ CREATE TABLE public.v4_corporate_organisations (
 );
 
 ALTER TABLE ONLY public.v4_corporate_organisations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_corrective_action_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_corrective_action_items (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_corrective_action_items FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_corrective_action_plans; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_corrective_action_plans (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_corrective_action_plans FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_corrective_actions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_corrective_actions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_corrective_actions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_cost_allocations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_cost_allocations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_cost_allocations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_cost_centres; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_cost_centres (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_cost_centres FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3734,6 +4688,39 @@ ALTER TABLE ONLY public.v4_credit_applications FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_credit_debit_note_lines; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_credit_debit_note_lines (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_credit_debit_note_lines FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_credit_entitlements; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3752,10 +4739,304 @@ CREATE TABLE public.v4_credit_entitlements (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_v4_cred_ent_applied_bounds CHECK (((applied_amount >= (0)::numeric) AND (applied_amount <= entitled_amount))),
     CONSTRAINT ck_v4_cred_ent_pos CHECK ((entitled_amount > (0)::numeric)),
-    CONSTRAINT ck_v4_cred_ent_status CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'REQUESTED'::character varying, 'PARTIALLY_APPLIED'::character varying, 'APPLIED'::character varying, 'OVERDUE'::character varying, 'DISPUTED'::character varying, 'CLOSED'::character varying])::text[])))
+    CONSTRAINT ck_v4_cred_ent_status CHECK (((status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('REQUESTED'::character varying)::text, ('PARTIALLY_APPLIED'::character varying)::text, ('APPLIED'::character varying)::text, ('OVERDUE'::character varying)::text, ('DISPUTED'::character varying)::text, ('CLOSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_credit_entitlements FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_credit_recovery_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_credit_recovery_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_credit_recovery_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_customs_valuations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_customs_valuations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_customs_valuations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_data_lineage_edges; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_data_lineage_edges (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_data_lineage_edges FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_data_quality_issues; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_data_quality_issues (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_data_quality_issues FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_delivery_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_delivery_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_delivery_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_document_access_policies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_document_access_policies (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_document_access_policies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_document_processing_issues; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_document_processing_issues (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_document_processing_issues FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_document_relations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_document_relations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_document_relations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_document_sections; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_document_sections (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_document_sections FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3781,6 +5062,38 @@ ALTER TABLE ONLY public.v4_document_versions FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_downtime_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_downtime_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_downtime_events FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_evaluation_runs; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3797,6 +5110,268 @@ CREATE TABLE public.v4_evaluation_runs (
 );
 
 ALTER TABLE ONLY public.v4_evaluation_runs FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evaluation_targets; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evaluation_targets (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evaluation_targets FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evidence_assessments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evidence_assessments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evidence_assessments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evidence_conflicts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evidence_conflicts (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evidence_conflicts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evidence_provenance_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evidence_provenance_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evidence_provenance_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evidence_requirements; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evidence_requirements (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evidence_requirements FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_evidence_versions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_evidence_versions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_evidence_versions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_financial_adjustments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_financial_adjustments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_financial_adjustments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_finding_evidence_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_finding_evidence_links (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_finding_evidence_links FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3826,6 +5401,72 @@ ALTER TABLE ONLY public.v4_findings FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_functional_locations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_functional_locations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_functional_locations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_fx_calculations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_fx_calculations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_fx_calculations FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_fx_rate_sets; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3844,6 +5485,72 @@ CREATE TABLE public.v4_fx_rate_sets (
 );
 
 ALTER TABLE ONLY public.v4_fx_rate_sets FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_geographies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_geographies (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_geographies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_goods_catalog_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_goods_catalog_items (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_goods_catalog_items FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3882,10 +5589,339 @@ CREATE TABLE public.v4_identity_merge_candidates (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_v4_merge_distinct_entities CHECK ((source_entity_id <> target_entity_id)),
     CONSTRAINT ck_v4_merge_score_range CHECK (((match_score >= (0)::numeric) AND (match_score <= (1)::numeric))),
-    CONSTRAINT ck_v4_merge_status CHECK (((status)::text = ANY ((ARRAY['PENDING_REVIEW'::character varying, 'APPROVED_MERGE'::character varying, 'REJECTED'::character varying, 'MERGED'::character varying])::text[])))
+    CONSTRAINT ck_v4_merge_status CHECK (((status)::text = ANY (ARRAY[('PENDING_REVIEW'::character varying)::text, ('APPROVED_MERGE'::character varying)::text, ('REJECTED'::character varying)::text, ('MERGED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_identity_merge_candidates FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_identity_merge_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_identity_merge_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_identity_merge_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_impact_assessments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_impact_assessments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_impact_assessments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_indexation_rules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_indexation_rules (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_indexation_rules FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_inspection_measurements; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_inspection_measurements (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_inspection_measurements FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_inspection_plans; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_inspection_plans (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_inspection_plans FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_invoice_holds; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_invoice_holds (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_invoice_holds FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_invoice_tax_lines; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_invoice_tax_lines (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_invoice_tax_lines FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_kpi_definitions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_kpi_definitions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_kpi_definitions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_legal_holds; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_legal_holds (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_legal_holds FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_maintenance_acceptances; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_maintenance_acceptances (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_maintenance_acceptances FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3908,6 +5944,71 @@ ALTER TABLE ONLY public.v4_maintenance_assets FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_maintenance_plan_tasks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_maintenance_plan_tasks (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_maintenance_plan_tasks FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_metric_snapshots; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_metric_snapshots (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_metric_snapshots FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_monitoring_alerts; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3922,10 +6023,42 @@ CREATE TABLE public.v4_monitoring_alerts (
     alert_message text NOT NULL,
     triggered_at timestamp with time zone DEFAULT now() NOT NULL,
     resolved_at timestamp with time zone,
-    CONSTRAINT ck_v4_mon_alert_status CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying, 'ESCALATED'::character varying, 'RESOLVED'::character varying, 'DISMISSED'::character varying])::text[])))
+    CONSTRAINT ck_v4_mon_alert_status CHECK (((status)::text = ANY (ARRAY[('OPEN'::character varying)::text, ('ACKNOWLEDGED'::character varying)::text, ('ESCALATED'::character varying)::text, ('RESOLVED'::character varying)::text, ('DISMISSED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_monitoring_alerts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_monitoring_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_monitoring_events (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_monitoring_events FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3942,10 +6075,340 @@ CREATE TABLE public.v4_monitoring_rules (
     severity character varying(24) DEFAULT 'MEDIUM'::character varying NOT NULL,
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_v4_mon_rule_type CHECK (((monitor_type)::text = ANY ((ARRAY['CONTRACT_EXPIRY'::character varying, 'CERT_EXPIRY'::character varying, 'CREDIT_OVERDUE'::character varying, 'DELIVERY_DELAY'::character varying, 'OBLIGATION_DEADLINE'::character varying])::text[])))
+    CONSTRAINT ck_v4_mon_rule_type CHECK (((monitor_type)::text = ANY (ARRAY[('CONTRACT_EXPIRY'::character varying)::text, ('CERT_EXPIRY'::character varying)::text, ('CREDIT_OVERDUE'::character varying)::text, ('DELIVERY_DELAY'::character varying)::text, ('OBLIGATION_DEADLINE'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_monitoring_rules FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_monitoring_subscriptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_monitoring_subscriptions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_monitoring_subscriptions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_applicability_instances; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_applicability_instances (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_applicability_instances FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_deadline_instances; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_deadline_instances (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_deadline_instances FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_deadlines; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_deadlines (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_deadlines FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_dependencies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_dependencies (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_dependencies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_evidence_requirements; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_evidence_requirements (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_evidence_requirements FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_scopes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_scopes (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_scopes FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_source_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_source_links (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_source_links FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_triggers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_triggers (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_triggers FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_obligation_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_obligation_types (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_obligation_types FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3968,6 +6431,105 @@ CREATE TABLE public.v4_obligation_versions (
 );
 
 ALTER TABLE ONLY public.v4_obligation_versions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_organisation_site_assignments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_organisation_site_assignments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_organisation_site_assignments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_origin_determinations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_origin_determinations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_origin_determinations FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_part_supplier_qualifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_part_supplier_qualifications (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_part_supplier_qualifications FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4040,6 +6602,270 @@ ALTER TABLE ONLY public.v4_pm_plans FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_procurement_categories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_procurement_categories (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_procurement_categories FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_product_programs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_product_programs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_product_programs FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_purchase_order_change_orders; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_purchase_order_change_orders (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_purchase_order_change_orders FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_purchase_order_schedules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_purchase_order_schedules (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_purchase_order_schedules FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_purchase_requisitions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_purchase_requisitions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_purchase_requisitions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_quality_certificates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_quality_certificates (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_quality_certificates FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_quality_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_quality_profiles (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_quality_profiles FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_rebate_programs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_rebate_programs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_rebate_programs FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_ref_countries; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4101,6 +6927,302 @@ CREATE TABLE public.v4_ref_units_of_measure (
 
 
 --
+-- Name: v4_renewal_notice_calendars; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_renewal_notice_calendars (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_renewal_notice_calendars FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_replacement_commercial_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_replacement_commercial_links (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_replacement_commercial_links FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_replacement_receipts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_replacement_receipts (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_replacement_receipts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_replacement_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_replacement_requests (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_replacement_requests FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_report_definitions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_report_definitions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_report_definitions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_report_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_report_runs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_report_runs FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_retention_policies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_retention_policies (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_retention_policies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_returns_and_rejections; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_returns_and_rejections (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_returns_and_rejections FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_risk_assessments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_risk_assessments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_risk_assessments FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_risk_exposure_snapshots; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4121,6 +7243,39 @@ ALTER TABLE ONLY public.v4_risk_exposure_snapshots FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_risk_indicators; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_risk_indicators (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_risk_indicators FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_role_bindings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4137,10 +7292,42 @@ CREATE TABLE public.v4_role_bindings (
     valid_from date DEFAULT CURRENT_DATE NOT NULL,
     valid_to date,
     CONSTRAINT ck_v4_role_bindings_exclusive_principal_arc CHECK ((((((user_id IS NOT NULL))::integer + ((group_id IS NOT NULL))::integer) + ((service_account_id IS NOT NULL))::integer) = 1)),
-    CONSTRAINT ck_v4_role_bindings_principal_type CHECK (((principal_type)::text = ANY ((ARRAY['USER'::character varying, 'GROUP'::character varying, 'SERVICE_ACCOUNT'::character varying])::text[])))
+    CONSTRAINT ck_v4_role_bindings_principal_type CHECK (((principal_type)::text = ANY (ARRAY[('USER'::character varying)::text, ('GROUP'::character varying)::text, ('SERVICE_ACCOUNT'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_role_bindings FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_rule_versions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_rule_versions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_rule_versions FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4161,10 +7348,206 @@ CREATE TABLE public.v4_sanctions_screenings (
     review_notes text,
     screened_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_v4_sanc_score_range CHECK (((match_score >= (0)::numeric) AND (match_score <= (1)::numeric))),
-    CONSTRAINT ck_v4_sanc_status CHECK (((review_status)::text = ANY ((ARRAY['PENDING_HUMAN_REVIEW'::character varying, 'CONFIRMED_MATCH'::character varying, 'FALSE_POSITIVE'::character varying, 'ESCALATED'::character varying])::text[])))
+    CONSTRAINT ck_v4_sanc_status CHECK (((review_status)::text = ANY (ARRAY[('PENDING_HUMAN_REVIEW'::character varying)::text, ('CONFIRMED_MATCH'::character varying)::text, ('FALSE_POSITIVE'::character varying)::text, ('ESCALATED'::character varying)::text])))
 );
 
 ALTER TABLE ONLY public.v4_sanctions_screenings FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_scenario_definitions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_scenario_definitions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_scenario_definitions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_scenario_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_scenario_runs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_scenario_runs FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_screening_reviews; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_screening_reviews (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_screening_reviews FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_screening_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_screening_runs (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_screening_runs FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_screening_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_screening_sources (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_screening_sources FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_screening_subjects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_screening_subjects (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_screening_subjects FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4183,6 +7566,72 @@ CREATE TABLE public.v4_service_accounts (
 );
 
 ALTER TABLE ONLY public.v4_service_accounts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_service_catalog_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_service_catalog_items (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_service_catalog_items FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_site_addresses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_site_addresses (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_site_addresses FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4220,6 +7669,104 @@ ALTER TABLE ONLY public.v4_site_holidays FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_site_relationships; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_site_relationships (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_site_relationships FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_source_objects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_source_objects (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_source_objects FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_source_record_versions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_source_record_versions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_source_record_versions FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_spend_facts; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4241,6 +7788,270 @@ CREATE TABLE public.v4_spend_facts (
 );
 
 ALTER TABLE ONLY public.v4_spend_facts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_addresses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_addresses (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_addresses FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_buyer_relationships; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_buyer_relationships (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_buyer_relationships FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_capabilities; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_capabilities (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_capabilities FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_categories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_categories (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_categories FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_category_assignments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_category_assignments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_category_assignments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_certifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_certifications (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_certifications FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_contacts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_contacts (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_contacts FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_financial_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_financial_profiles (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_financial_profiles FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4300,6 +8111,138 @@ ALTER TABLE ONLY public.v4_supplier_legal_entities FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_supplier_relationships; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_relationships (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_relationships FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_responses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_responses (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_responses FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_risk_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_risk_profiles (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_risk_profiles FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_supplier_scorecards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_scorecards (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_scorecards FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_supplier_site_approvals; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4342,6 +8285,38 @@ ALTER TABLE ONLY public.v4_supplier_sites FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_supplier_status_history; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_supplier_status_history (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_supplier_status_history FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_tariff_measures; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4362,6 +8337,39 @@ CREATE TABLE public.v4_tariff_measures (
 );
 
 ALTER TABLE ONLY public.v4_tariff_measures FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_tenant_regions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_tenant_regions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_tenant_regions FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -4409,6 +8417,237 @@ ALTER TABLE ONLY public.v4_tolerance_profiles FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: v4_trade_assessments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_trade_assessments (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_trade_assessments FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_trade_classifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_trade_classifications (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_trade_classifications FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_trade_cost_components; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_trade_cost_components (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_trade_cost_components FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_trade_entries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_trade_entries (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_trade_entries FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_trade_rule_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_trade_rule_sources (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_trade_rule_sources FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_units_of_measure; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_units_of_measure (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_units_of_measure FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_uom_conversions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_uom_conversions (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_uom_conversions FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: v4_warranty_claims; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4449,6 +8688,39 @@ CREATE TABLE public.v4_warranty_terms (
 );
 
 ALTER TABLE ONLY public.v4_warranty_terms FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: v4_work_order_operations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.v4_work_order_operations (
+    id uuid NOT NULL,
+    organization_id uuid NOT NULL,
+    record_code character varying(80) NOT NULL,
+    name character varying(240) NOT NULL,
+    status character varying(32) NOT NULL,
+    parent_entity_id uuid,
+    related_contract_id uuid,
+    related_supplier_id uuid,
+    correlation_link_id uuid,
+    currency_code character varying(3),
+    amount_value numeric(18,4),
+    quantity_value numeric(18,4),
+    rate_or_score numeric(18,6),
+    effective_from date,
+    effective_to date,
+    source_system character varying(64),
+    external_ref character varying(128),
+    description text,
+    attributes_json jsonb NOT NULL,
+    is_active boolean NOT NULL,
+    created_by_actor_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.v4_work_order_operations FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -5921,6 +10193,14 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: v4_amendment_approvals uq_v4_amendment_approvals_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_amendment_approvals
+    ADD CONSTRAINT uq_v4_amendment_approvals_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_approval_matrices uq_v4_app_mat_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5953,6 +10233,14 @@ ALTER TABLE ONLY public.v4_maintenance_assets
 
 
 --
+-- Name: v4_beneficial_ownership_links uq_v4_beneficial_ownership_links_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_beneficial_ownership_links
+    ADD CONSTRAINT uq_v4_beneficial_ownership_links_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_business_units uq_v4_bu_org_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5977,6 +10265,30 @@ ALTER TABLE ONLY public.v4_case_findings
 
 
 --
+-- Name: v4_case_sla_events uq_v4_case_sla_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_events
+    ADD CONSTRAINT uq_v4_case_sla_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_case_sla_policies uq_v4_case_sla_policies_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_policies
+    ADD CONSTRAINT uq_v4_case_sla_policies_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_case_tasks uq_v4_case_tasks_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_tasks
+    ADD CONSTRAINT uq_v4_case_tasks_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_communication_threads uq_v4_comm_thread_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5990,6 +10302,158 @@ ALTER TABLE ONLY public.v4_communication_threads
 
 ALTER TABLE ONLY public.v4_communication_threads
     ADD CONSTRAINT uq_v4_comm_thread_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_commercial_schedules uq_v4_commercial_schedules_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commercial_schedules
+    ADD CONSTRAINT uq_v4_commercial_schedules_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_commodities uq_v4_commodities_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commodities
+    ADD CONSTRAINT uq_v4_commodities_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_communication_channels uq_v4_communication_channels_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_channels
+    ADD CONSTRAINT uq_v4_communication_channels_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_communication_consents uq_v4_communication_consents_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_consents
+    ADD CONSTRAINT uq_v4_communication_consents_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_communication_delivery_events uq_v4_communication_delivery_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_delivery_events
+    ADD CONSTRAINT uq_v4_communication_delivery_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_communication_templates uq_v4_communication_templates_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_templates
+    ADD CONSTRAINT uq_v4_communication_templates_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_configuration_approvals uq_v4_configuration_approvals_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_approvals
+    ADD CONSTRAINT uq_v4_configuration_approvals_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_configuration_sets uq_v4_configuration_sets_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_sets
+    ADD CONSTRAINT uq_v4_configuration_sets_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_connector_mappings uq_v4_connector_mappings_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_connector_mappings
+    ADD CONSTRAINT uq_v4_connector_mappings_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_delivery_terms uq_v4_contract_delivery_terms_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_delivery_terms
+    ADD CONSTRAINT uq_v4_contract_delivery_terms_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_events uq_v4_contract_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_events
+    ADD CONSTRAINT uq_v4_contract_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_line_scopes uq_v4_contract_line_scopes_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_line_scopes
+    ADD CONSTRAINT uq_v4_contract_line_scopes_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_obligation_refs uq_v4_contract_obligation_refs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_obligation_refs
+    ADD CONSTRAINT uq_v4_contract_obligation_refs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_payment_terms uq_v4_contract_payment_terms_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_payment_terms
+    ADD CONSTRAINT uq_v4_contract_payment_terms_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_price_components uq_v4_contract_price_components_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_price_components
+    ADD CONSTRAINT uq_v4_contract_price_components_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_quality_terms uq_v4_contract_quality_terms_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_quality_terms
+    ADD CONSTRAINT uq_v4_contract_quality_terms_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_relationships uq_v4_contract_relationships_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_relationships
+    ADD CONSTRAINT uq_v4_contract_relationships_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_renewal_options uq_v4_contract_renewal_options_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_renewal_options
+    ADD CONSTRAINT uq_v4_contract_renewal_options_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_contract_scopes uq_v4_contract_scopes_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_scopes
+    ADD CONSTRAINT uq_v4_contract_scopes_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6009,6 +10473,46 @@ ALTER TABLE ONLY public.v4_corporate_organisations
 
 
 --
+-- Name: v4_corrective_action_items uq_v4_corrective_action_items_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_items
+    ADD CONSTRAINT uq_v4_corrective_action_items_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_corrective_action_plans uq_v4_corrective_action_plans_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_plans
+    ADD CONSTRAINT uq_v4_corrective_action_plans_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_corrective_actions uq_v4_corrective_actions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_actions
+    ADD CONSTRAINT uq_v4_corrective_actions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_cost_allocations uq_v4_cost_allocations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_allocations
+    ADD CONSTRAINT uq_v4_cost_allocations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_cost_centres uq_v4_cost_centres_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_centres
+    ADD CONSTRAINT uq_v4_cost_centres_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_credit_entitlements uq_v4_cred_ent_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6022,6 +10526,22 @@ ALTER TABLE ONLY public.v4_credit_entitlements
 
 ALTER TABLE ONLY public.v4_credit_entitlements
     ADD CONSTRAINT uq_v4_cred_ent_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_credit_debit_note_lines uq_v4_credit_debit_note_lines_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_debit_note_lines
+    ADD CONSTRAINT uq_v4_credit_debit_note_lines_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_credit_recovery_events uq_v4_credit_recovery_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_recovery_events
+    ADD CONSTRAINT uq_v4_credit_recovery_events_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6057,6 +10577,38 @@ ALTER TABLE ONLY public.v4_contract_pricing_terms
 
 
 --
+-- Name: v4_customs_valuations uq_v4_customs_valuations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_customs_valuations
+    ADD CONSTRAINT uq_v4_customs_valuations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_data_lineage_edges uq_v4_data_lineage_edges_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_lineage_edges
+    ADD CONSTRAINT uq_v4_data_lineage_edges_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_data_quality_issues uq_v4_data_quality_issues_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_quality_issues
+    ADD CONSTRAINT uq_v4_data_quality_issues_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_delivery_events uq_v4_delivery_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_delivery_events
+    ADD CONSTRAINT uq_v4_delivery_events_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_document_versions uq_v4_doc_ver_num; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6070,6 +10622,46 @@ ALTER TABLE ONLY public.v4_document_versions
 
 ALTER TABLE ONLY public.v4_document_versions
     ADD CONSTRAINT uq_v4_doc_ver_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_document_access_policies uq_v4_document_access_policies_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_access_policies
+    ADD CONSTRAINT uq_v4_document_access_policies_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_document_processing_issues uq_v4_document_processing_issues_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_processing_issues
+    ADD CONSTRAINT uq_v4_document_processing_issues_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_document_relations uq_v4_document_relations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_relations
+    ADD CONSTRAINT uq_v4_document_relations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_document_sections uq_v4_document_sections_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_sections
+    ADD CONSTRAINT uq_v4_document_sections_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_downtime_events uq_v4_downtime_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_downtime_events
+    ADD CONSTRAINT uq_v4_downtime_events_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6089,11 +10681,75 @@ ALTER TABLE ONLY public.v4_evaluation_runs
 
 
 --
+-- Name: v4_evaluation_targets uq_v4_evaluation_targets_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evaluation_targets
+    ADD CONSTRAINT uq_v4_evaluation_targets_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_evidence_assessments uq_v4_evidence_assessments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_assessments
+    ADD CONSTRAINT uq_v4_evidence_assessments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_evidence_conflicts uq_v4_evidence_conflicts_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_conflicts
+    ADD CONSTRAINT uq_v4_evidence_conflicts_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_evidence_provenance_events uq_v4_evidence_provenance_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_provenance_events
+    ADD CONSTRAINT uq_v4_evidence_provenance_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_evidence_requirements uq_v4_evidence_requirements_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_requirements
+    ADD CONSTRAINT uq_v4_evidence_requirements_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_evidence_versions uq_v4_evidence_versions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_versions
+    ADD CONSTRAINT uq_v4_evidence_versions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_financial_adjustments uq_v4_financial_adjustments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_financial_adjustments
+    ADD CONSTRAINT uq_v4_financial_adjustments_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_findings uq_v4_finding_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_findings
     ADD CONSTRAINT uq_v4_finding_code UNIQUE (organization_id, finding_code);
+
+
+--
+-- Name: v4_finding_evidence_links uq_v4_finding_evidence_links_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_finding_evidence_links
+    ADD CONSTRAINT uq_v4_finding_evidence_links_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6105,11 +10761,43 @@ ALTER TABLE ONLY public.v4_findings
 
 
 --
+-- Name: v4_functional_locations uq_v4_functional_locations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_functional_locations
+    ADD CONSTRAINT uq_v4_functional_locations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_fx_calculations uq_v4_fx_calculations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_fx_calculations
+    ADD CONSTRAINT uq_v4_fx_calculations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_geographies uq_v4_geographies_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_geographies
+    ADD CONSTRAINT uq_v4_geographies_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_group_memberships uq_v4_gm_org_user_grp; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_group_memberships
     ADD CONSTRAINT uq_v4_gm_org_user_grp UNIQUE (organization_id, user_id, group_id);
+
+
+--
+-- Name: v4_goods_catalog_items uq_v4_goods_catalog_items_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_goods_catalog_items
+    ADD CONSTRAINT uq_v4_goods_catalog_items_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6129,6 +10817,102 @@ ALTER TABLE ONLY public.v4_platform_groups
 
 
 --
+-- Name: v4_identity_merge_events uq_v4_identity_merge_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_identity_merge_events
+    ADD CONSTRAINT uq_v4_identity_merge_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_impact_assessments uq_v4_impact_assessments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_impact_assessments
+    ADD CONSTRAINT uq_v4_impact_assessments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_indexation_rules uq_v4_indexation_rules_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_indexation_rules
+    ADD CONSTRAINT uq_v4_indexation_rules_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_inspection_measurements uq_v4_inspection_measurements_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_measurements
+    ADD CONSTRAINT uq_v4_inspection_measurements_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_inspection_plans uq_v4_inspection_plans_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_plans
+    ADD CONSTRAINT uq_v4_inspection_plans_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_invoice_holds uq_v4_invoice_holds_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_holds
+    ADD CONSTRAINT uq_v4_invoice_holds_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_invoice_tax_lines uq_v4_invoice_tax_lines_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_tax_lines
+    ADD CONSTRAINT uq_v4_invoice_tax_lines_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_kpi_definitions uq_v4_kpi_definitions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_kpi_definitions
+    ADD CONSTRAINT uq_v4_kpi_definitions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_legal_holds uq_v4_legal_holds_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_legal_holds
+    ADD CONSTRAINT uq_v4_legal_holds_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_maintenance_acceptances uq_v4_maintenance_acceptances_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_acceptances
+    ADD CONSTRAINT uq_v4_maintenance_acceptances_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_maintenance_plan_tasks uq_v4_maintenance_plan_tasks_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_plan_tasks
+    ADD CONSTRAINT uq_v4_maintenance_plan_tasks_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_metric_snapshots uq_v4_metric_snapshots_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_metric_snapshots
+    ADD CONSTRAINT uq_v4_metric_snapshots_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_monitoring_rules uq_v4_mon_rule_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6145,6 +10929,22 @@ ALTER TABLE ONLY public.v4_monitoring_rules
 
 
 --
+-- Name: v4_monitoring_events uq_v4_monitoring_events_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_events
+    ADD CONSTRAINT uq_v4_monitoring_events_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_monitoring_subscriptions uq_v4_monitoring_subscriptions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_subscriptions
+    ADD CONSTRAINT uq_v4_monitoring_subscriptions_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_obligation_versions uq_v4_obl_ver_num; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6158,6 +10958,102 @@ ALTER TABLE ONLY public.v4_obligation_versions
 
 ALTER TABLE ONLY public.v4_obligation_versions
     ADD CONSTRAINT uq_v4_obl_ver_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_applicability_instances uq_v4_obligation_applicability_instances_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_applicability_instances
+    ADD CONSTRAINT uq_v4_obligation_applicability_instances_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_deadline_instances uq_v4_obligation_deadline_instances_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadline_instances
+    ADD CONSTRAINT uq_v4_obligation_deadline_instances_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_deadlines uq_v4_obligation_deadlines_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadlines
+    ADD CONSTRAINT uq_v4_obligation_deadlines_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_dependencies uq_v4_obligation_dependencies_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_dependencies
+    ADD CONSTRAINT uq_v4_obligation_dependencies_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_evidence_requirements uq_v4_obligation_evidence_requirements_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_evidence_requirements
+    ADD CONSTRAINT uq_v4_obligation_evidence_requirements_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_scopes uq_v4_obligation_scopes_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_scopes
+    ADD CONSTRAINT uq_v4_obligation_scopes_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_source_links uq_v4_obligation_source_links_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_source_links
+    ADD CONSTRAINT uq_v4_obligation_source_links_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_triggers uq_v4_obligation_triggers_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_triggers
+    ADD CONSTRAINT uq_v4_obligation_triggers_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_obligation_types uq_v4_obligation_types_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_types
+    ADD CONSTRAINT uq_v4_obligation_types_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_organisation_site_assignments uq_v4_organisation_site_assignments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_organisation_site_assignments
+    ADD CONSTRAINT uq_v4_organisation_site_assignments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_origin_determinations uq_v4_origin_determinations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_origin_determinations
+    ADD CONSTRAINT uq_v4_origin_determinations_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_part_supplier_qualifications uq_v4_part_supplier_qualifications_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_part_supplier_qualifications
+    ADD CONSTRAINT uq_v4_part_supplier_qualifications_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6193,6 +11089,150 @@ ALTER TABLE ONLY public.v4_pm_plans
 
 
 --
+-- Name: v4_procurement_categories uq_v4_procurement_categories_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_procurement_categories
+    ADD CONSTRAINT uq_v4_procurement_categories_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_product_programs uq_v4_product_programs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_product_programs
+    ADD CONSTRAINT uq_v4_product_programs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_purchase_order_change_orders uq_v4_purchase_order_change_orders_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_change_orders
+    ADD CONSTRAINT uq_v4_purchase_order_change_orders_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_purchase_order_schedules uq_v4_purchase_order_schedules_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_schedules
+    ADD CONSTRAINT uq_v4_purchase_order_schedules_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_purchase_requisitions uq_v4_purchase_requisitions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_requisitions
+    ADD CONSTRAINT uq_v4_purchase_requisitions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_quality_certificates uq_v4_quality_certificates_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_certificates
+    ADD CONSTRAINT uq_v4_quality_certificates_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_quality_profiles uq_v4_quality_profiles_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_profiles
+    ADD CONSTRAINT uq_v4_quality_profiles_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_rebate_programs uq_v4_rebate_programs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rebate_programs
+    ADD CONSTRAINT uq_v4_rebate_programs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_renewal_notice_calendars uq_v4_renewal_notice_calendars_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_renewal_notice_calendars
+    ADD CONSTRAINT uq_v4_renewal_notice_calendars_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_replacement_commercial_links uq_v4_replacement_commercial_links_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_commercial_links
+    ADD CONSTRAINT uq_v4_replacement_commercial_links_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_replacement_receipts uq_v4_replacement_receipts_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_receipts
+    ADD CONSTRAINT uq_v4_replacement_receipts_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_replacement_requests uq_v4_replacement_requests_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_requests
+    ADD CONSTRAINT uq_v4_replacement_requests_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_report_definitions uq_v4_report_definitions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_definitions
+    ADD CONSTRAINT uq_v4_report_definitions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_report_runs uq_v4_report_runs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_runs
+    ADD CONSTRAINT uq_v4_report_runs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_retention_policies uq_v4_retention_policies_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_retention_policies
+    ADD CONSTRAINT uq_v4_retention_policies_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_returns_and_rejections uq_v4_returns_and_rejections_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_returns_and_rejections
+    ADD CONSTRAINT uq_v4_returns_and_rejections_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_risk_assessments uq_v4_risk_assessments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_assessments
+    ADD CONSTRAINT uq_v4_risk_assessments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_risk_indicators uq_v4_risk_indicators_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_indicators
+    ADD CONSTRAINT uq_v4_risk_indicators_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_platform_roles uq_v4_roles_org_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6209,6 +11249,14 @@ ALTER TABLE ONLY public.v4_platform_roles
 
 
 --
+-- Name: v4_rule_versions uq_v4_rule_versions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rule_versions
+    ADD CONSTRAINT uq_v4_rule_versions_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_sanctions_screenings uq_v4_sanc_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6222,6 +11270,70 @@ ALTER TABLE ONLY public.v4_sanctions_screenings
 
 ALTER TABLE ONLY public.v4_sanctions_screenings
     ADD CONSTRAINT uq_v4_sanc_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_scenario_definitions uq_v4_scenario_definitions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_definitions
+    ADD CONSTRAINT uq_v4_scenario_definitions_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_scenario_runs uq_v4_scenario_runs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_runs
+    ADD CONSTRAINT uq_v4_scenario_runs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_screening_reviews uq_v4_screening_reviews_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_reviews
+    ADD CONSTRAINT uq_v4_screening_reviews_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_screening_runs uq_v4_screening_runs_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_runs
+    ADD CONSTRAINT uq_v4_screening_runs_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_screening_sources uq_v4_screening_sources_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_sources
+    ADD CONSTRAINT uq_v4_screening_sources_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_screening_subjects uq_v4_screening_subjects_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_subjects
+    ADD CONSTRAINT uq_v4_screening_subjects_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_service_catalog_items uq_v4_service_catalog_items_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_service_catalog_items
+    ADD CONSTRAINT uq_v4_service_catalog_items_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_site_addresses uq_v4_site_addresses_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_addresses
+    ADD CONSTRAINT uq_v4_site_addresses_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6246,6 +11358,30 @@ ALTER TABLE ONLY public.v4_site_calendars
 
 ALTER TABLE ONLY public.v4_site_holidays
     ADD CONSTRAINT uq_v4_site_hol_date UNIQUE (organization_id, calendar_id, holiday_date);
+
+
+--
+-- Name: v4_site_relationships uq_v4_site_relationships_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_relationships
+    ADD CONSTRAINT uq_v4_site_relationships_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_source_objects uq_v4_source_objects_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_objects
+    ADD CONSTRAINT uq_v4_source_objects_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_source_record_versions uq_v4_source_record_versions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_record_versions
+    ADD CONSTRAINT uq_v4_source_record_versions_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6313,6 +11449,110 @@ ALTER TABLE ONLY public.v4_supplier_sites
 
 
 --
+-- Name: v4_supplier_addresses uq_v4_supplier_addresses_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_addresses
+    ADD CONSTRAINT uq_v4_supplier_addresses_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_buyer_relationships uq_v4_supplier_buyer_relationships_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_buyer_relationships
+    ADD CONSTRAINT uq_v4_supplier_buyer_relationships_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_capabilities uq_v4_supplier_capabilities_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_capabilities
+    ADD CONSTRAINT uq_v4_supplier_capabilities_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_categories uq_v4_supplier_categories_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_categories
+    ADD CONSTRAINT uq_v4_supplier_categories_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_category_assignments uq_v4_supplier_category_assignments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_category_assignments
+    ADD CONSTRAINT uq_v4_supplier_category_assignments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_certifications uq_v4_supplier_certifications_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_certifications
+    ADD CONSTRAINT uq_v4_supplier_certifications_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_contacts uq_v4_supplier_contacts_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_contacts
+    ADD CONSTRAINT uq_v4_supplier_contacts_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_financial_profiles uq_v4_supplier_financial_profiles_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_financial_profiles
+    ADD CONSTRAINT uq_v4_supplier_financial_profiles_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_relationships uq_v4_supplier_relationships_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_relationships
+    ADD CONSTRAINT uq_v4_supplier_relationships_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_responses uq_v4_supplier_responses_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_responses
+    ADD CONSTRAINT uq_v4_supplier_responses_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_risk_profiles uq_v4_supplier_risk_profiles_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_risk_profiles
+    ADD CONSTRAINT uq_v4_supplier_risk_profiles_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_scorecards uq_v4_supplier_scorecards_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_scorecards
+    ADD CONSTRAINT uq_v4_supplier_scorecards_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_supplier_status_history uq_v4_supplier_status_history_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_status_history
+    ADD CONSTRAINT uq_v4_supplier_status_history_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_service_accounts uq_v4_svc_accts_org_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6334,6 +11574,14 @@ ALTER TABLE ONLY public.v4_service_accounts
 
 ALTER TABLE ONLY public.v4_tariff_measures
     ADD CONSTRAINT uq_v4_tariff_code UNIQUE (organization_id, measure_code);
+
+
+--
+-- Name: v4_tenant_regions uq_v4_tenant_regions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_tenant_regions
+    ADD CONSTRAINT uq_v4_tenant_regions_org_pk UNIQUE (organization_id, id);
 
 
 --
@@ -6377,6 +11625,62 @@ ALTER TABLE ONLY public.v4_tolerance_profiles
 
 
 --
+-- Name: v4_trade_assessments uq_v4_trade_assessments_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_assessments
+    ADD CONSTRAINT uq_v4_trade_assessments_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_trade_classifications uq_v4_trade_classifications_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_classifications
+    ADD CONSTRAINT uq_v4_trade_classifications_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_trade_cost_components uq_v4_trade_cost_components_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_cost_components
+    ADD CONSTRAINT uq_v4_trade_cost_components_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_trade_entries uq_v4_trade_entries_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_entries
+    ADD CONSTRAINT uq_v4_trade_entries_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_trade_rule_sources uq_v4_trade_rule_sources_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_rule_sources
+    ADD CONSTRAINT uq_v4_trade_rule_sources_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_units_of_measure uq_v4_units_of_measure_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_units_of_measure
+    ADD CONSTRAINT uq_v4_units_of_measure_org_pk UNIQUE (organization_id, id);
+
+
+--
+-- Name: v4_uom_conversions uq_v4_uom_conversions_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_uom_conversions
+    ADD CONSTRAINT uq_v4_uom_conversions_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: v4_warranty_claims uq_v4_warr_claim_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6393,6 +11697,14 @@ ALTER TABLE ONLY public.v4_warranty_terms
 
 
 --
+-- Name: v4_work_order_operations uq_v4_work_order_operations_org_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_work_order_operations
+    ADD CONSTRAINT uq_v4_work_order_operations_org_pk UNIQUE (organization_id, id);
+
+
+--
 -- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6406,6 +11718,14 @@ ALTER TABLE ONLY public.users
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_amendment_approvals v4_amendment_approvals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_amendment_approvals
+    ADD CONSTRAINT v4_amendment_approvals_pkey PRIMARY KEY (id);
 
 
 --
@@ -6433,6 +11753,14 @@ ALTER TABLE ONLY public.v4_approval_matrices
 
 
 --
+-- Name: v4_beneficial_ownership_links v4_beneficial_ownership_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_beneficial_ownership_links
+    ADD CONSTRAINT v4_beneficial_ownership_links_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_business_units v4_business_units_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6449,11 +11777,83 @@ ALTER TABLE ONLY public.v4_case_findings
 
 
 --
+-- Name: v4_case_sla_events v4_case_sla_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_events
+    ADD CONSTRAINT v4_case_sla_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_case_sla_policies v4_case_sla_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_policies
+    ADD CONSTRAINT v4_case_sla_policies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_case_tasks v4_case_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_tasks
+    ADD CONSTRAINT v4_case_tasks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_commercial_schedules v4_commercial_schedules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commercial_schedules
+    ADD CONSTRAINT v4_commercial_schedules_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_commodities v4_commodities_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commodities
+    ADD CONSTRAINT v4_commodities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_communication_channels v4_communication_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_channels
+    ADD CONSTRAINT v4_communication_channels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_communication_consents v4_communication_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_consents
+    ADD CONSTRAINT v4_communication_consents_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_communication_delivery_events v4_communication_delivery_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_delivery_events
+    ADD CONSTRAINT v4_communication_delivery_events_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_communication_messages v4_communication_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_communication_messages
     ADD CONSTRAINT v4_communication_messages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_communication_templates v4_communication_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_templates
+    ADD CONSTRAINT v4_communication_templates_pkey PRIMARY KEY (id);
 
 
 --
@@ -6465,11 +11865,67 @@ ALTER TABLE ONLY public.v4_communication_threads
 
 
 --
+-- Name: v4_configuration_approvals v4_configuration_approvals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_approvals
+    ADD CONSTRAINT v4_configuration_approvals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_configuration_sets v4_configuration_sets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_sets
+    ADD CONSTRAINT v4_configuration_sets_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_connector_mappings v4_connector_mappings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_connector_mappings
+    ADD CONSTRAINT v4_connector_mappings_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_delivery_terms v4_contract_delivery_terms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_delivery_terms
+    ADD CONSTRAINT v4_contract_delivery_terms_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_events v4_contract_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_events
+    ADD CONSTRAINT v4_contract_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_line_scopes v4_contract_line_scopes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_line_scopes
+    ADD CONSTRAINT v4_contract_line_scopes_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_contract_lines v4_contract_lines_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_contract_lines
     ADD CONSTRAINT v4_contract_lines_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_obligation_refs v4_contract_obligation_refs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_obligation_refs
+    ADD CONSTRAINT v4_contract_obligation_refs_pkey PRIMARY KEY (id);
 
 
 --
@@ -6481,11 +11937,59 @@ ALTER TABLE ONLY public.v4_contract_parties
 
 
 --
+-- Name: v4_contract_payment_terms v4_contract_payment_terms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_payment_terms
+    ADD CONSTRAINT v4_contract_payment_terms_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_price_components v4_contract_price_components_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_price_components
+    ADD CONSTRAINT v4_contract_price_components_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_contract_pricing_terms v4_contract_pricing_terms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_contract_pricing_terms
     ADD CONSTRAINT v4_contract_pricing_terms_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_quality_terms v4_contract_quality_terms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_quality_terms
+    ADD CONSTRAINT v4_contract_quality_terms_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_relationships v4_contract_relationships_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_relationships
+    ADD CONSTRAINT v4_contract_relationships_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_renewal_options v4_contract_renewal_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_renewal_options
+    ADD CONSTRAINT v4_contract_renewal_options_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_contract_scopes v4_contract_scopes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_scopes
+    ADD CONSTRAINT v4_contract_scopes_pkey PRIMARY KEY (id);
 
 
 --
@@ -6497,11 +12001,59 @@ ALTER TABLE ONLY public.v4_corporate_organisations
 
 
 --
+-- Name: v4_corrective_action_items v4_corrective_action_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_items
+    ADD CONSTRAINT v4_corrective_action_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_corrective_action_plans v4_corrective_action_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_plans
+    ADD CONSTRAINT v4_corrective_action_plans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_corrective_actions v4_corrective_actions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_actions
+    ADD CONSTRAINT v4_corrective_actions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_cost_allocations v4_cost_allocations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_allocations
+    ADD CONSTRAINT v4_cost_allocations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_cost_centres v4_cost_centres_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_centres
+    ADD CONSTRAINT v4_cost_centres_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_credit_applications v4_credit_applications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_credit_applications
     ADD CONSTRAINT v4_credit_applications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_credit_debit_note_lines v4_credit_debit_note_lines_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_debit_note_lines
+    ADD CONSTRAINT v4_credit_debit_note_lines_pkey PRIMARY KEY (id);
 
 
 --
@@ -6513,11 +12065,91 @@ ALTER TABLE ONLY public.v4_credit_entitlements
 
 
 --
+-- Name: v4_credit_recovery_events v4_credit_recovery_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_recovery_events
+    ADD CONSTRAINT v4_credit_recovery_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_customs_valuations v4_customs_valuations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_customs_valuations
+    ADD CONSTRAINT v4_customs_valuations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_data_lineage_edges v4_data_lineage_edges_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_lineage_edges
+    ADD CONSTRAINT v4_data_lineage_edges_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_data_quality_issues v4_data_quality_issues_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_quality_issues
+    ADD CONSTRAINT v4_data_quality_issues_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_delivery_events v4_delivery_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_delivery_events
+    ADD CONSTRAINT v4_delivery_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_document_access_policies v4_document_access_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_access_policies
+    ADD CONSTRAINT v4_document_access_policies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_document_processing_issues v4_document_processing_issues_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_processing_issues
+    ADD CONSTRAINT v4_document_processing_issues_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_document_relations v4_document_relations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_relations
+    ADD CONSTRAINT v4_document_relations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_document_sections v4_document_sections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_sections
+    ADD CONSTRAINT v4_document_sections_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_document_versions v4_document_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_document_versions
     ADD CONSTRAINT v4_document_versions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_downtime_events v4_downtime_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_downtime_events
+    ADD CONSTRAINT v4_downtime_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -6529,6 +12161,70 @@ ALTER TABLE ONLY public.v4_evaluation_runs
 
 
 --
+-- Name: v4_evaluation_targets v4_evaluation_targets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evaluation_targets
+    ADD CONSTRAINT v4_evaluation_targets_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_evidence_assessments v4_evidence_assessments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_assessments
+    ADD CONSTRAINT v4_evidence_assessments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_evidence_conflicts v4_evidence_conflicts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_conflicts
+    ADD CONSTRAINT v4_evidence_conflicts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_evidence_provenance_events v4_evidence_provenance_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_provenance_events
+    ADD CONSTRAINT v4_evidence_provenance_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_evidence_requirements v4_evidence_requirements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_requirements
+    ADD CONSTRAINT v4_evidence_requirements_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_evidence_versions v4_evidence_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_versions
+    ADD CONSTRAINT v4_evidence_versions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_financial_adjustments v4_financial_adjustments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_financial_adjustments
+    ADD CONSTRAINT v4_financial_adjustments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_finding_evidence_links v4_finding_evidence_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_finding_evidence_links
+    ADD CONSTRAINT v4_finding_evidence_links_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_findings v4_findings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6537,11 +12233,43 @@ ALTER TABLE ONLY public.v4_findings
 
 
 --
+-- Name: v4_functional_locations v4_functional_locations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_functional_locations
+    ADD CONSTRAINT v4_functional_locations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_fx_calculations v4_fx_calculations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_fx_calculations
+    ADD CONSTRAINT v4_fx_calculations_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_fx_rate_sets v4_fx_rate_sets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_fx_rate_sets
     ADD CONSTRAINT v4_fx_rate_sets_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_geographies v4_geographies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_geographies
+    ADD CONSTRAINT v4_geographies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_goods_catalog_items v4_goods_catalog_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_goods_catalog_items
+    ADD CONSTRAINT v4_goods_catalog_items_pkey PRIMARY KEY (id);
 
 
 --
@@ -6561,11 +12289,107 @@ ALTER TABLE ONLY public.v4_identity_merge_candidates
 
 
 --
+-- Name: v4_identity_merge_events v4_identity_merge_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_identity_merge_events
+    ADD CONSTRAINT v4_identity_merge_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_impact_assessments v4_impact_assessments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_impact_assessments
+    ADD CONSTRAINT v4_impact_assessments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_indexation_rules v4_indexation_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_indexation_rules
+    ADD CONSTRAINT v4_indexation_rules_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_inspection_measurements v4_inspection_measurements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_measurements
+    ADD CONSTRAINT v4_inspection_measurements_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_inspection_plans v4_inspection_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_plans
+    ADD CONSTRAINT v4_inspection_plans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_invoice_holds v4_invoice_holds_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_holds
+    ADD CONSTRAINT v4_invoice_holds_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_invoice_tax_lines v4_invoice_tax_lines_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_tax_lines
+    ADD CONSTRAINT v4_invoice_tax_lines_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_kpi_definitions v4_kpi_definitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_kpi_definitions
+    ADD CONSTRAINT v4_kpi_definitions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_legal_holds v4_legal_holds_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_legal_holds
+    ADD CONSTRAINT v4_legal_holds_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_maintenance_acceptances v4_maintenance_acceptances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_acceptances
+    ADD CONSTRAINT v4_maintenance_acceptances_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_maintenance_assets v4_maintenance_assets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_maintenance_assets
     ADD CONSTRAINT v4_maintenance_assets_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_maintenance_plan_tasks v4_maintenance_plan_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_plan_tasks
+    ADD CONSTRAINT v4_maintenance_plan_tasks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_metric_snapshots v4_metric_snapshots_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_metric_snapshots
+    ADD CONSTRAINT v4_metric_snapshots_pkey PRIMARY KEY (id);
 
 
 --
@@ -6577,6 +12401,14 @@ ALTER TABLE ONLY public.v4_monitoring_alerts
 
 
 --
+-- Name: v4_monitoring_events v4_monitoring_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_events
+    ADD CONSTRAINT v4_monitoring_events_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_monitoring_rules v4_monitoring_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6585,11 +12417,115 @@ ALTER TABLE ONLY public.v4_monitoring_rules
 
 
 --
+-- Name: v4_monitoring_subscriptions v4_monitoring_subscriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_subscriptions
+    ADD CONSTRAINT v4_monitoring_subscriptions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_applicability_instances v4_obligation_applicability_instances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_applicability_instances
+    ADD CONSTRAINT v4_obligation_applicability_instances_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_deadline_instances v4_obligation_deadline_instances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadline_instances
+    ADD CONSTRAINT v4_obligation_deadline_instances_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_deadlines v4_obligation_deadlines_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadlines
+    ADD CONSTRAINT v4_obligation_deadlines_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_dependencies v4_obligation_dependencies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_dependencies
+    ADD CONSTRAINT v4_obligation_dependencies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_evidence_requirements v4_obligation_evidence_requirements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_evidence_requirements
+    ADD CONSTRAINT v4_obligation_evidence_requirements_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_scopes v4_obligation_scopes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_scopes
+    ADD CONSTRAINT v4_obligation_scopes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_source_links v4_obligation_source_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_source_links
+    ADD CONSTRAINT v4_obligation_source_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_triggers v4_obligation_triggers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_triggers
+    ADD CONSTRAINT v4_obligation_triggers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_obligation_types v4_obligation_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_types
+    ADD CONSTRAINT v4_obligation_types_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_obligation_versions v4_obligation_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_obligation_versions
     ADD CONSTRAINT v4_obligation_versions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_organisation_site_assignments v4_organisation_site_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_organisation_site_assignments
+    ADD CONSTRAINT v4_organisation_site_assignments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_origin_determinations v4_origin_determinations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_origin_determinations
+    ADD CONSTRAINT v4_origin_determinations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_part_supplier_qualifications v4_part_supplier_qualifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_part_supplier_qualifications
+    ADD CONSTRAINT v4_part_supplier_qualifications_pkey PRIMARY KEY (id);
 
 
 --
@@ -6622,6 +12558,70 @@ ALTER TABLE ONLY public.v4_platform_roles
 
 ALTER TABLE ONLY public.v4_pm_plans
     ADD CONSTRAINT v4_pm_plans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_procurement_categories v4_procurement_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_procurement_categories
+    ADD CONSTRAINT v4_procurement_categories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_product_programs v4_product_programs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_product_programs
+    ADD CONSTRAINT v4_product_programs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_purchase_order_change_orders v4_purchase_order_change_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_change_orders
+    ADD CONSTRAINT v4_purchase_order_change_orders_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_purchase_order_schedules v4_purchase_order_schedules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_schedules
+    ADD CONSTRAINT v4_purchase_order_schedules_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_purchase_requisitions v4_purchase_requisitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_requisitions
+    ADD CONSTRAINT v4_purchase_requisitions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_quality_certificates v4_quality_certificates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_certificates
+    ADD CONSTRAINT v4_quality_certificates_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_quality_profiles v4_quality_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_profiles
+    ADD CONSTRAINT v4_quality_profiles_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_rebate_programs v4_rebate_programs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rebate_programs
+    ADD CONSTRAINT v4_rebate_programs_pkey PRIMARY KEY (id);
 
 
 --
@@ -6673,11 +12673,91 @@ ALTER TABLE ONLY public.v4_ref_units_of_measure
 
 
 --
+-- Name: v4_renewal_notice_calendars v4_renewal_notice_calendars_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_renewal_notice_calendars
+    ADD CONSTRAINT v4_renewal_notice_calendars_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_replacement_commercial_links v4_replacement_commercial_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_commercial_links
+    ADD CONSTRAINT v4_replacement_commercial_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_replacement_receipts v4_replacement_receipts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_receipts
+    ADD CONSTRAINT v4_replacement_receipts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_replacement_requests v4_replacement_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_requests
+    ADD CONSTRAINT v4_replacement_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_report_definitions v4_report_definitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_definitions
+    ADD CONSTRAINT v4_report_definitions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_report_runs v4_report_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_runs
+    ADD CONSTRAINT v4_report_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_retention_policies v4_retention_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_retention_policies
+    ADD CONSTRAINT v4_retention_policies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_returns_and_rejections v4_returns_and_rejections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_returns_and_rejections
+    ADD CONSTRAINT v4_returns_and_rejections_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_risk_assessments v4_risk_assessments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_assessments
+    ADD CONSTRAINT v4_risk_assessments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_risk_exposure_snapshots v4_risk_exposure_snapshots_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_risk_exposure_snapshots
     ADD CONSTRAINT v4_risk_exposure_snapshots_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_risk_indicators v4_risk_indicators_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_indicators
+    ADD CONSTRAINT v4_risk_indicators_pkey PRIMARY KEY (id);
 
 
 --
@@ -6689,6 +12769,14 @@ ALTER TABLE ONLY public.v4_role_bindings
 
 
 --
+-- Name: v4_rule_versions v4_rule_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rule_versions
+    ADD CONSTRAINT v4_rule_versions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_sanctions_screenings v4_sanctions_screenings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6697,11 +12785,75 @@ ALTER TABLE ONLY public.v4_sanctions_screenings
 
 
 --
+-- Name: v4_scenario_definitions v4_scenario_definitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_definitions
+    ADD CONSTRAINT v4_scenario_definitions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_scenario_runs v4_scenario_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_runs
+    ADD CONSTRAINT v4_scenario_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_screening_reviews v4_screening_reviews_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_reviews
+    ADD CONSTRAINT v4_screening_reviews_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_screening_runs v4_screening_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_runs
+    ADD CONSTRAINT v4_screening_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_screening_sources v4_screening_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_sources
+    ADD CONSTRAINT v4_screening_sources_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_screening_subjects v4_screening_subjects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_subjects
+    ADD CONSTRAINT v4_screening_subjects_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_service_accounts v4_service_accounts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_service_accounts
     ADD CONSTRAINT v4_service_accounts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_service_catalog_items v4_service_catalog_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_service_catalog_items
+    ADD CONSTRAINT v4_service_catalog_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_site_addresses v4_site_addresses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_addresses
+    ADD CONSTRAINT v4_site_addresses_pkey PRIMARY KEY (id);
 
 
 --
@@ -6721,11 +12873,99 @@ ALTER TABLE ONLY public.v4_site_holidays
 
 
 --
+-- Name: v4_site_relationships v4_site_relationships_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_relationships
+    ADD CONSTRAINT v4_site_relationships_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_source_objects v4_source_objects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_objects
+    ADD CONSTRAINT v4_source_objects_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_source_record_versions v4_source_record_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_record_versions
+    ADD CONSTRAINT v4_source_record_versions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_spend_facts v4_spend_facts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_spend_facts
     ADD CONSTRAINT v4_spend_facts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_addresses v4_supplier_addresses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_addresses
+    ADD CONSTRAINT v4_supplier_addresses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_buyer_relationships v4_supplier_buyer_relationships_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_buyer_relationships
+    ADD CONSTRAINT v4_supplier_buyer_relationships_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_capabilities v4_supplier_capabilities_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_capabilities
+    ADD CONSTRAINT v4_supplier_capabilities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_categories v4_supplier_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_categories
+    ADD CONSTRAINT v4_supplier_categories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_category_assignments v4_supplier_category_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_category_assignments
+    ADD CONSTRAINT v4_supplier_category_assignments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_certifications v4_supplier_certifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_certifications
+    ADD CONSTRAINT v4_supplier_certifications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_contacts v4_supplier_contacts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_contacts
+    ADD CONSTRAINT v4_supplier_contacts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_financial_profiles v4_supplier_financial_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_financial_profiles
+    ADD CONSTRAINT v4_supplier_financial_profiles_pkey PRIMARY KEY (id);
 
 
 --
@@ -6753,6 +12993,38 @@ ALTER TABLE ONLY public.v4_supplier_legal_entities
 
 
 --
+-- Name: v4_supplier_relationships v4_supplier_relationships_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_relationships
+    ADD CONSTRAINT v4_supplier_relationships_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_responses v4_supplier_responses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_responses
+    ADD CONSTRAINT v4_supplier_responses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_risk_profiles v4_supplier_risk_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_risk_profiles
+    ADD CONSTRAINT v4_supplier_risk_profiles_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_supplier_scorecards v4_supplier_scorecards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_scorecards
+    ADD CONSTRAINT v4_supplier_scorecards_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_supplier_site_approvals v4_supplier_site_approvals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6769,11 +13041,27 @@ ALTER TABLE ONLY public.v4_supplier_sites
 
 
 --
+-- Name: v4_supplier_status_history v4_supplier_status_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_status_history
+    ADD CONSTRAINT v4_supplier_status_history_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_tariff_measures v4_tariff_measures_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_tariff_measures
     ADD CONSTRAINT v4_tariff_measures_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_tenant_regions v4_tenant_regions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_tenant_regions
+    ADD CONSTRAINT v4_tenant_regions_pkey PRIMARY KEY (id);
 
 
 --
@@ -6793,6 +13081,62 @@ ALTER TABLE ONLY public.v4_tolerance_profiles
 
 
 --
+-- Name: v4_trade_assessments v4_trade_assessments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_assessments
+    ADD CONSTRAINT v4_trade_assessments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_trade_classifications v4_trade_classifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_classifications
+    ADD CONSTRAINT v4_trade_classifications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_trade_cost_components v4_trade_cost_components_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_cost_components
+    ADD CONSTRAINT v4_trade_cost_components_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_trade_entries v4_trade_entries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_entries
+    ADD CONSTRAINT v4_trade_entries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_trade_rule_sources v4_trade_rule_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_rule_sources
+    ADD CONSTRAINT v4_trade_rule_sources_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_units_of_measure v4_units_of_measure_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_units_of_measure
+    ADD CONSTRAINT v4_units_of_measure_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_uom_conversions v4_uom_conversions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_uom_conversions
+    ADD CONSTRAINT v4_uom_conversions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: v4_warranty_claims v4_warranty_claims_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6806,6 +13150,14 @@ ALTER TABLE ONLY public.v4_warranty_claims
 
 ALTER TABLE ONLY public.v4_warranty_terms
     ADD CONSTRAINT v4_warranty_terms_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: v4_work_order_operations v4_work_order_operations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_work_order_operations
+    ADD CONSTRAINT v4_work_order_operations_pkey PRIMARY KEY (id);
 
 
 --
@@ -7051,7 +13403,7 @@ CREATE INDEX ix_cs_corr_hist_org_corr ON public.cross_source_correlation_history
 -- Name: ix_cs_corr_org_pending; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX ix_cs_corr_org_pending ON public.cross_source_correlations USING btree (organization_id, updated_at) WHERE ((state)::text = ANY ((ARRAY['AI_PROPOSED'::character varying, 'PENDING_REVIEW'::character varying, 'AMBIGUOUS'::character varying])::text[]));
+CREATE INDEX ix_cs_corr_org_pending ON public.cross_source_correlations USING btree (organization_id, updated_at) WHERE ((state)::text = ANY (ARRAY[('AI_PROPOSED'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('AMBIGUOUS'::character varying)::text]));
 
 
 --
@@ -7366,7 +13718,7 @@ CREATE INDEX ix_ing_idemp_org_src_rec ON public.ingestion_idempotency_receipts U
 -- Name: ix_ing_jobs_claimable; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX ix_ing_jobs_claimable ON public.ingestion_jobs USING btree (state, lease_expires_at, next_retry_at, created_at) WHERE ((state)::text = ANY ((ARRAY['QUEUED'::character varying, 'RETRY_PENDING'::character varying, 'RUNNING'::character varying, 'RETRIEVING'::character varying, 'VALIDATING'::character varying, 'NORMALIZING'::character varying, 'PERSISTING'::character varying])::text[]));
+CREATE INDEX ix_ing_jobs_claimable ON public.ingestion_jobs USING btree (state, lease_expires_at, next_retry_at, created_at) WHERE ((state)::text = ANY (ARRAY[('QUEUED'::character varying)::text, ('RETRY_PENDING'::character varying)::text, ('RUNNING'::character varying)::text, ('RETRIEVING'::character varying)::text, ('VALIDATING'::character varying)::text, ('NORMALIZING'::character varying)::text, ('PERSISTING'::character varying)::text]));
 
 
 --
@@ -7986,6 +14338,223 @@ CREATE INDEX ix_users_organization_id ON public.users USING btree (organization_
 
 
 --
+-- Name: ix_v4_amendment_approvals_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_amendment_approvals_org_code ON public.v4_amendment_approvals USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_beneficial_ownership_links_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_beneficial_ownership_links_org_code ON public.v4_beneficial_ownership_links USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_case_sla_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_case_sla_events_org_code ON public.v4_case_sla_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_case_sla_policies_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_case_sla_policies_org_code ON public.v4_case_sla_policies USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_case_tasks_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_case_tasks_org_code ON public.v4_case_tasks USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_commercial_schedules_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_commercial_schedules_org_code ON public.v4_commercial_schedules USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_commodities_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_commodities_org_code ON public.v4_commodities USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_communication_channels_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_communication_channels_org_code ON public.v4_communication_channels USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_communication_consents_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_communication_consents_org_code ON public.v4_communication_consents USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_communication_delivery_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_communication_delivery_events_org_code ON public.v4_communication_delivery_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_communication_templates_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_communication_templates_org_code ON public.v4_communication_templates USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_configuration_approvals_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_configuration_approvals_org_code ON public.v4_configuration_approvals USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_configuration_sets_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_configuration_sets_org_code ON public.v4_configuration_sets USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_connector_mappings_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_connector_mappings_org_code ON public.v4_connector_mappings USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_delivery_terms_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_delivery_terms_org_code ON public.v4_contract_delivery_terms USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_events_org_code ON public.v4_contract_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_line_scopes_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_line_scopes_org_code ON public.v4_contract_line_scopes USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_obligation_refs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_obligation_refs_org_code ON public.v4_contract_obligation_refs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_payment_terms_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_payment_terms_org_code ON public.v4_contract_payment_terms USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_price_components_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_price_components_org_code ON public.v4_contract_price_components USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_quality_terms_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_quality_terms_org_code ON public.v4_contract_quality_terms USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_relationships_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_relationships_org_code ON public.v4_contract_relationships USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_renewal_options_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_renewal_options_org_code ON public.v4_contract_renewal_options USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_contract_scopes_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_contract_scopes_org_code ON public.v4_contract_scopes USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_corrective_action_items_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_corrective_action_items_org_code ON public.v4_corrective_action_items USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_corrective_action_plans_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_corrective_action_plans_org_code ON public.v4_corrective_action_plans USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_corrective_actions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_corrective_actions_org_code ON public.v4_corrective_actions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_cost_allocations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_cost_allocations_org_code ON public.v4_cost_allocations USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_cost_centres_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_cost_centres_org_code ON public.v4_cost_centres USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_credit_debit_note_lines_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_credit_debit_note_lines_org_code ON public.v4_credit_debit_note_lines USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_credit_recovery_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_credit_recovery_events_org_code ON public.v4_credit_recovery_events USING btree (organization_id, record_code);
+
+
+--
 -- Name: ix_v4_ctr_party_org_ctr; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8000,10 +14569,143 @@ CREATE INDEX ix_v4_ctr_pt_org_line_dates ON public.v4_contract_pricing_terms USI
 
 
 --
+-- Name: ix_v4_customs_valuations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_customs_valuations_org_code ON public.v4_customs_valuations USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_data_lineage_edges_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_data_lineage_edges_org_code ON public.v4_data_lineage_edges USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_data_quality_issues_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_data_quality_issues_org_code ON public.v4_data_quality_issues USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_delivery_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_delivery_events_org_code ON public.v4_delivery_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_document_access_policies_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_document_access_policies_org_code ON public.v4_document_access_policies USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_document_processing_issues_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_document_processing_issues_org_code ON public.v4_document_processing_issues USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_document_relations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_document_relations_org_code ON public.v4_document_relations USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_document_sections_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_document_sections_org_code ON public.v4_document_sections USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_downtime_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_downtime_events_org_code ON public.v4_downtime_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evaluation_targets_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evaluation_targets_org_code ON public.v4_evaluation_targets USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evidence_assessments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evidence_assessments_org_code ON public.v4_evidence_assessments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evidence_conflicts_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evidence_conflicts_org_code ON public.v4_evidence_conflicts USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evidence_provenance_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evidence_provenance_events_org_code ON public.v4_evidence_provenance_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evidence_requirements_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evidence_requirements_org_code ON public.v4_evidence_requirements USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_evidence_versions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_evidence_versions_org_code ON public.v4_evidence_versions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_financial_adjustments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_financial_adjustments_org_code ON public.v4_financial_adjustments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_finding_evidence_links_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_finding_evidence_links_org_code ON public.v4_finding_evidence_links USING btree (organization_id, record_code);
+
+
+--
 -- Name: ix_v4_findings_org_scenario_status; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX ix_v4_findings_org_scenario_status ON public.v4_findings USING btree (organization_id, scenario_code, status);
+
+
+--
+-- Name: ix_v4_functional_locations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_functional_locations_org_code ON public.v4_functional_locations USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_fx_calculations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_fx_calculations_org_code ON public.v4_fx_calculations USING btree (organization_id, record_code);
 
 
 --
@@ -8014,10 +14716,108 @@ CREATE INDEX ix_v4_fx_org_pair_date ON public.v4_fx_rate_sets USING btree (organ
 
 
 --
+-- Name: ix_v4_geographies_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_geographies_org_code ON public.v4_geographies USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_goods_catalog_items_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_goods_catalog_items_org_code ON public.v4_goods_catalog_items USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_identity_merge_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_identity_merge_events_org_code ON public.v4_identity_merge_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_impact_assessments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_impact_assessments_org_code ON public.v4_impact_assessments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_indexation_rules_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_indexation_rules_org_code ON public.v4_indexation_rules USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_inspection_measurements_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_inspection_measurements_org_code ON public.v4_inspection_measurements USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_inspection_plans_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_inspection_plans_org_code ON public.v4_inspection_plans USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_invoice_holds_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_invoice_holds_org_code ON public.v4_invoice_holds USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_invoice_tax_lines_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_invoice_tax_lines_org_code ON public.v4_invoice_tax_lines USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_kpi_definitions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_kpi_definitions_org_code ON public.v4_kpi_definitions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_legal_holds_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_legal_holds_org_code ON public.v4_legal_holds USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_maintenance_acceptances_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_maintenance_acceptances_org_code ON public.v4_maintenance_acceptances USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_maintenance_plan_tasks_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_maintenance_plan_tasks_org_code ON public.v4_maintenance_plan_tasks USING btree (organization_id, record_code);
+
+
+--
 -- Name: ix_v4_merge_cand_org_status; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX ix_v4_merge_cand_org_status ON public.v4_identity_merge_candidates USING btree (organization_id, status);
+
+
+--
+-- Name: ix_v4_metric_snapshots_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_metric_snapshots_org_code ON public.v4_metric_snapshots USING btree (organization_id, record_code);
 
 
 --
@@ -8028,10 +14828,318 @@ CREATE INDEX ix_v4_mon_alert_org_status ON public.v4_monitoring_alerts USING btr
 
 
 --
+-- Name: ix_v4_monitoring_events_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_monitoring_events_org_code ON public.v4_monitoring_events USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_monitoring_subscriptions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_monitoring_subscriptions_org_code ON public.v4_monitoring_subscriptions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_applicability_instances_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_applicability_instances_org_code ON public.v4_obligation_applicability_instances USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_deadline_instances_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_deadline_instances_org_code ON public.v4_obligation_deadline_instances USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_deadlines_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_deadlines_org_code ON public.v4_obligation_deadlines USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_dependencies_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_dependencies_org_code ON public.v4_obligation_dependencies USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_evidence_requirements_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_evidence_requirements_org_code ON public.v4_obligation_evidence_requirements USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_scopes_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_scopes_org_code ON public.v4_obligation_scopes USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_source_links_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_source_links_org_code ON public.v4_obligation_source_links USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_triggers_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_triggers_org_code ON public.v4_obligation_triggers USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_obligation_types_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_obligation_types_org_code ON public.v4_obligation_types USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_organisation_site_assignments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_organisation_site_assignments_org_code ON public.v4_organisation_site_assignments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_origin_determinations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_origin_determinations_org_code ON public.v4_origin_determinations USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_part_supplier_qualifications_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_part_supplier_qualifications_org_code ON public.v4_part_supplier_qualifications USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_procurement_categories_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_procurement_categories_org_code ON public.v4_procurement_categories USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_product_programs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_product_programs_org_code ON public.v4_product_programs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_purchase_order_change_orders_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_purchase_order_change_orders_org_code ON public.v4_purchase_order_change_orders USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_purchase_order_schedules_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_purchase_order_schedules_org_code ON public.v4_purchase_order_schedules USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_purchase_requisitions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_purchase_requisitions_org_code ON public.v4_purchase_requisitions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_quality_certificates_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_quality_certificates_org_code ON public.v4_quality_certificates USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_quality_profiles_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_quality_profiles_org_code ON public.v4_quality_profiles USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_rebate_programs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_rebate_programs_org_code ON public.v4_rebate_programs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_renewal_notice_calendars_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_renewal_notice_calendars_org_code ON public.v4_renewal_notice_calendars USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_replacement_commercial_links_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_replacement_commercial_links_org_code ON public.v4_replacement_commercial_links USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_replacement_receipts_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_replacement_receipts_org_code ON public.v4_replacement_receipts USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_replacement_requests_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_replacement_requests_org_code ON public.v4_replacement_requests USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_report_definitions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_report_definitions_org_code ON public.v4_report_definitions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_report_runs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_report_runs_org_code ON public.v4_report_runs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_retention_policies_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_retention_policies_org_code ON public.v4_retention_policies USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_returns_and_rejections_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_returns_and_rejections_org_code ON public.v4_returns_and_rejections USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_risk_assessments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_risk_assessments_org_code ON public.v4_risk_assessments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_risk_indicators_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_risk_indicators_org_code ON public.v4_risk_indicators USING btree (organization_id, record_code);
+
+
+--
 -- Name: ix_v4_role_bindings_org_scope; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX ix_v4_role_bindings_org_scope ON public.v4_role_bindings USING btree (organization_id, scope_type, scope_id);
+
+
+--
+-- Name: ix_v4_rule_versions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_rule_versions_org_code ON public.v4_rule_versions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_scenario_definitions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_scenario_definitions_org_code ON public.v4_scenario_definitions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_scenario_runs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_scenario_runs_org_code ON public.v4_scenario_runs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_screening_reviews_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_screening_reviews_org_code ON public.v4_screening_reviews USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_screening_runs_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_screening_runs_org_code ON public.v4_screening_runs USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_screening_sources_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_screening_sources_org_code ON public.v4_screening_sources USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_screening_subjects_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_screening_subjects_org_code ON public.v4_screening_subjects USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_service_catalog_items_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_service_catalog_items_org_code ON public.v4_service_catalog_items USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_site_addresses_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_site_addresses_org_code ON public.v4_site_addresses USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_site_relationships_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_site_relationships_org_code ON public.v4_site_relationships USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_source_objects_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_source_objects_org_code ON public.v4_source_objects USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_source_record_versions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_source_record_versions_org_code ON public.v4_source_record_versions USING btree (organization_id, record_code);
 
 
 --
@@ -8053,6 +15161,160 @@ CREATE INDEX ix_v4_sup_app_org_site ON public.v4_supplier_site_approvals USING b
 --
 
 CREATE INDEX ix_v4_sup_le_org_legacy ON public.v4_supplier_legal_entities USING btree (organization_id, legacy_supplier_id);
+
+
+--
+-- Name: ix_v4_supplier_addresses_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_addresses_org_code ON public.v4_supplier_addresses USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_buyer_relationships_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_buyer_relationships_org_code ON public.v4_supplier_buyer_relationships USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_capabilities_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_capabilities_org_code ON public.v4_supplier_capabilities USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_categories_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_categories_org_code ON public.v4_supplier_categories USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_category_assignments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_category_assignments_org_code ON public.v4_supplier_category_assignments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_certifications_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_certifications_org_code ON public.v4_supplier_certifications USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_contacts_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_contacts_org_code ON public.v4_supplier_contacts USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_financial_profiles_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_financial_profiles_org_code ON public.v4_supplier_financial_profiles USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_relationships_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_relationships_org_code ON public.v4_supplier_relationships USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_responses_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_responses_org_code ON public.v4_supplier_responses USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_risk_profiles_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_risk_profiles_org_code ON public.v4_supplier_risk_profiles USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_scorecards_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_scorecards_org_code ON public.v4_supplier_scorecards USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_supplier_status_history_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_supplier_status_history_org_code ON public.v4_supplier_status_history USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_tenant_regions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_tenant_regions_org_code ON public.v4_tenant_regions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_trade_assessments_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_trade_assessments_org_code ON public.v4_trade_assessments USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_trade_classifications_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_trade_classifications_org_code ON public.v4_trade_classifications USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_trade_cost_components_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_trade_cost_components_org_code ON public.v4_trade_cost_components USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_trade_entries_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_trade_entries_org_code ON public.v4_trade_entries USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_trade_rule_sources_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_trade_rule_sources_org_code ON public.v4_trade_rule_sources USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_units_of_measure_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_units_of_measure_org_code ON public.v4_units_of_measure USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_uom_conversions_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_uom_conversions_org_code ON public.v4_uom_conversions USING btree (organization_id, record_code);
+
+
+--
+-- Name: ix_v4_work_order_operations_org_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_v4_work_order_operations_org_code ON public.v4_work_order_operations USING btree (organization_id, record_code);
 
 
 --
@@ -8224,10 +15486,52 @@ CREATE TRIGGER trg_source_retrieval_audit_immutable BEFORE DELETE OR UPDATE ON p
 
 
 --
+-- Name: v4_case_sla_events trg_v4_case_sla_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_case_sla_events_append_only BEFORE DELETE OR UPDATE ON public.v4_case_sla_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_communication_delivery_events trg_v4_communication_delivery_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_communication_delivery_events_append_only BEFORE DELETE OR UPDATE ON public.v4_communication_delivery_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_contract_events trg_v4_contract_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_contract_events_append_only BEFORE DELETE OR UPDATE ON public.v4_contract_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
 -- Name: v4_credit_applications trg_v4_credit_apps_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER trg_v4_credit_apps_immutable BEFORE DELETE OR UPDATE ON public.v4_credit_applications FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_credit_recovery_events trg_v4_credit_recovery_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_credit_recovery_events_append_only BEFORE DELETE OR UPDATE ON public.v4_credit_recovery_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_data_lineage_edges trg_v4_data_lineage_edges_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_data_lineage_edges_append_only BEFORE DELETE OR UPDATE ON public.v4_data_lineage_edges FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_delivery_events trg_v4_delivery_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_delivery_events_append_only BEFORE DELETE OR UPDATE ON public.v4_delivery_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
 
 
 --
@@ -8238,6 +15542,27 @@ CREATE TRIGGER trg_v4_doc_versions_immutable BEFORE DELETE OR UPDATE ON public.v
 
 
 --
+-- Name: v4_downtime_events trg_v4_downtime_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_downtime_events_append_only BEFORE DELETE OR UPDATE ON public.v4_downtime_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_evidence_provenance_events trg_v4_evidence_provenance_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_evidence_provenance_events_append_only BEFORE DELETE OR UPDATE ON public.v4_evidence_provenance_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_evidence_versions trg_v4_evidence_versions_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_evidence_versions_append_only BEFORE DELETE OR UPDATE ON public.v4_evidence_versions FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
 -- Name: v4_fx_rate_sets trg_v4_fx_rates_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -8245,10 +15570,73 @@ CREATE TRIGGER trg_v4_fx_rates_immutable BEFORE DELETE OR UPDATE ON public.v4_fx
 
 
 --
+-- Name: v4_identity_merge_events trg_v4_identity_merge_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_identity_merge_events_append_only BEFORE DELETE OR UPDATE ON public.v4_identity_merge_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_metric_snapshots trg_v4_metric_snapshots_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_metric_snapshots_append_only BEFORE DELETE OR UPDATE ON public.v4_metric_snapshots FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_monitoring_events trg_v4_monitoring_events_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_monitoring_events_append_only BEFORE DELETE OR UPDATE ON public.v4_monitoring_events FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
 -- Name: v4_obligation_versions trg_v4_obl_versions_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER trg_v4_obl_versions_immutable BEFORE DELETE OR UPDATE ON public.v4_obligation_versions FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_report_runs trg_v4_report_runs_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_report_runs_append_only BEFORE DELETE OR UPDATE ON public.v4_report_runs FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_rule_versions trg_v4_rule_versions_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_rule_versions_append_only BEFORE DELETE OR UPDATE ON public.v4_rule_versions FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_scenario_runs trg_v4_scenario_runs_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_scenario_runs_append_only BEFORE DELETE OR UPDATE ON public.v4_scenario_runs FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_screening_runs trg_v4_screening_runs_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_screening_runs_append_only BEFORE DELETE OR UPDATE ON public.v4_screening_runs FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_source_record_versions trg_v4_source_record_versions_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_source_record_versions_append_only BEFORE DELETE OR UPDATE ON public.v4_source_record_versions FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
+
+
+--
+-- Name: v4_supplier_status_history trg_v4_supplier_status_history_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_v4_supplier_status_history_append_only BEFORE DELETE OR UPDATE ON public.v4_supplier_status_history FOR EACH ROW EXECUTE FUNCTION public.prevent_v4_version_mutation();
 
 
 --
@@ -11484,6 +18872,14 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: v4_amendment_approvals v4_amendment_approvals_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_amendment_approvals
+    ADD CONSTRAINT v4_amendment_approvals_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_amendment_changes v4_amendment_changes_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11516,6 +18912,14 @@ ALTER TABLE ONLY public.v4_approval_matrices
 
 
 --
+-- Name: v4_beneficial_ownership_links v4_beneficial_ownership_links_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_beneficial_ownership_links
+    ADD CONSTRAINT v4_beneficial_ownership_links_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_business_units v4_business_units_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11532,6 +18936,70 @@ ALTER TABLE ONLY public.v4_case_findings
 
 
 --
+-- Name: v4_case_sla_events v4_case_sla_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_events
+    ADD CONSTRAINT v4_case_sla_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_case_sla_policies v4_case_sla_policies_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_sla_policies
+    ADD CONSTRAINT v4_case_sla_policies_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_case_tasks v4_case_tasks_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_case_tasks
+    ADD CONSTRAINT v4_case_tasks_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_commercial_schedules v4_commercial_schedules_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commercial_schedules
+    ADD CONSTRAINT v4_commercial_schedules_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_commodities v4_commodities_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_commodities
+    ADD CONSTRAINT v4_commodities_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_communication_channels v4_communication_channels_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_channels
+    ADD CONSTRAINT v4_communication_channels_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_communication_consents v4_communication_consents_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_consents
+    ADD CONSTRAINT v4_communication_consents_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_communication_delivery_events v4_communication_delivery_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_delivery_events
+    ADD CONSTRAINT v4_communication_delivery_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_communication_messages v4_communication_messages_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11540,11 +19008,67 @@ ALTER TABLE ONLY public.v4_communication_messages
 
 
 --
+-- Name: v4_communication_templates v4_communication_templates_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_communication_templates
+    ADD CONSTRAINT v4_communication_templates_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_communication_threads v4_communication_threads_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_communication_threads
     ADD CONSTRAINT v4_communication_threads_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_configuration_approvals v4_configuration_approvals_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_approvals
+    ADD CONSTRAINT v4_configuration_approvals_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_configuration_sets v4_configuration_sets_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_configuration_sets
+    ADD CONSTRAINT v4_configuration_sets_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_connector_mappings v4_connector_mappings_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_connector_mappings
+    ADD CONSTRAINT v4_connector_mappings_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_delivery_terms v4_contract_delivery_terms_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_delivery_terms
+    ADD CONSTRAINT v4_contract_delivery_terms_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_events v4_contract_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_events
+    ADD CONSTRAINT v4_contract_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_line_scopes v4_contract_line_scopes_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_line_scopes
+    ADD CONSTRAINT v4_contract_line_scopes_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11572,11 +19096,35 @@ ALTER TABLE ONLY public.v4_contract_lines
 
 
 --
+-- Name: v4_contract_obligation_refs v4_contract_obligation_refs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_obligation_refs
+    ADD CONSTRAINT v4_contract_obligation_refs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_contract_parties v4_contract_parties_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_contract_parties
     ADD CONSTRAINT v4_contract_parties_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_payment_terms v4_contract_payment_terms_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_payment_terms
+    ADD CONSTRAINT v4_contract_payment_terms_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_price_components v4_contract_price_components_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_price_components
+    ADD CONSTRAINT v4_contract_price_components_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11593,6 +19141,38 @@ ALTER TABLE ONLY public.v4_contract_pricing_terms
 
 ALTER TABLE ONLY public.v4_contract_pricing_terms
     ADD CONSTRAINT v4_contract_pricing_terms_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_quality_terms v4_contract_quality_terms_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_quality_terms
+    ADD CONSTRAINT v4_contract_quality_terms_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_relationships v4_contract_relationships_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_relationships
+    ADD CONSTRAINT v4_contract_relationships_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_renewal_options v4_contract_renewal_options_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_renewal_options
+    ADD CONSTRAINT v4_contract_renewal_options_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_contract_scopes v4_contract_scopes_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_contract_scopes
+    ADD CONSTRAINT v4_contract_scopes_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11620,11 +19200,59 @@ ALTER TABLE ONLY public.v4_corporate_organisations
 
 
 --
+-- Name: v4_corrective_action_items v4_corrective_action_items_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_items
+    ADD CONSTRAINT v4_corrective_action_items_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_corrective_action_plans v4_corrective_action_plans_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_action_plans
+    ADD CONSTRAINT v4_corrective_action_plans_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_corrective_actions v4_corrective_actions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_corrective_actions
+    ADD CONSTRAINT v4_corrective_actions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_cost_allocations v4_cost_allocations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_allocations
+    ADD CONSTRAINT v4_cost_allocations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_cost_centres v4_cost_centres_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_cost_centres
+    ADD CONSTRAINT v4_cost_centres_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_credit_applications v4_credit_applications_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_credit_applications
     ADD CONSTRAINT v4_credit_applications_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_credit_debit_note_lines v4_credit_debit_note_lines_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_debit_note_lines
+    ADD CONSTRAINT v4_credit_debit_note_lines_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11644,6 +19272,78 @@ ALTER TABLE ONLY public.v4_credit_entitlements
 
 
 --
+-- Name: v4_credit_recovery_events v4_credit_recovery_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_credit_recovery_events
+    ADD CONSTRAINT v4_credit_recovery_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_customs_valuations v4_customs_valuations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_customs_valuations
+    ADD CONSTRAINT v4_customs_valuations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_data_lineage_edges v4_data_lineage_edges_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_lineage_edges
+    ADD CONSTRAINT v4_data_lineage_edges_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_data_quality_issues v4_data_quality_issues_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_data_quality_issues
+    ADD CONSTRAINT v4_data_quality_issues_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_delivery_events v4_delivery_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_delivery_events
+    ADD CONSTRAINT v4_delivery_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_document_access_policies v4_document_access_policies_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_access_policies
+    ADD CONSTRAINT v4_document_access_policies_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_document_processing_issues v4_document_processing_issues_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_processing_issues
+    ADD CONSTRAINT v4_document_processing_issues_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_document_relations v4_document_relations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_relations
+    ADD CONSTRAINT v4_document_relations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_document_sections v4_document_sections_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_document_sections
+    ADD CONSTRAINT v4_document_sections_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_document_versions v4_document_versions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11652,11 +19352,83 @@ ALTER TABLE ONLY public.v4_document_versions
 
 
 --
+-- Name: v4_downtime_events v4_downtime_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_downtime_events
+    ADD CONSTRAINT v4_downtime_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_evaluation_runs v4_evaluation_runs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_evaluation_runs
     ADD CONSTRAINT v4_evaluation_runs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evaluation_targets v4_evaluation_targets_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evaluation_targets
+    ADD CONSTRAINT v4_evaluation_targets_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evidence_assessments v4_evidence_assessments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_assessments
+    ADD CONSTRAINT v4_evidence_assessments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evidence_conflicts v4_evidence_conflicts_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_conflicts
+    ADD CONSTRAINT v4_evidence_conflicts_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evidence_provenance_events v4_evidence_provenance_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_provenance_events
+    ADD CONSTRAINT v4_evidence_provenance_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evidence_requirements v4_evidence_requirements_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_requirements
+    ADD CONSTRAINT v4_evidence_requirements_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_evidence_versions v4_evidence_versions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_evidence_versions
+    ADD CONSTRAINT v4_evidence_versions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_financial_adjustments v4_financial_adjustments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_financial_adjustments
+    ADD CONSTRAINT v4_financial_adjustments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_finding_evidence_links v4_finding_evidence_links_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_finding_evidence_links
+    ADD CONSTRAINT v4_finding_evidence_links_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11673,6 +19445,22 @@ ALTER TABLE ONLY public.v4_findings
 
 ALTER TABLE ONLY public.v4_findings
     ADD CONSTRAINT v4_findings_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_functional_locations v4_functional_locations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_functional_locations
+    ADD CONSTRAINT v4_functional_locations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_fx_calculations v4_fx_calculations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_fx_calculations
+    ADD CONSTRAINT v4_fx_calculations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11700,6 +19488,22 @@ ALTER TABLE ONLY public.v4_fx_rate_sets
 
 
 --
+-- Name: v4_geographies v4_geographies_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_geographies
+    ADD CONSTRAINT v4_geographies_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_goods_catalog_items v4_goods_catalog_items_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_goods_catalog_items
+    ADD CONSTRAINT v4_goods_catalog_items_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_group_memberships v4_group_memberships_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11716,11 +19520,107 @@ ALTER TABLE ONLY public.v4_identity_merge_candidates
 
 
 --
+-- Name: v4_identity_merge_events v4_identity_merge_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_identity_merge_events
+    ADD CONSTRAINT v4_identity_merge_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_impact_assessments v4_impact_assessments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_impact_assessments
+    ADD CONSTRAINT v4_impact_assessments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_indexation_rules v4_indexation_rules_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_indexation_rules
+    ADD CONSTRAINT v4_indexation_rules_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_inspection_measurements v4_inspection_measurements_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_measurements
+    ADD CONSTRAINT v4_inspection_measurements_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_inspection_plans v4_inspection_plans_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_inspection_plans
+    ADD CONSTRAINT v4_inspection_plans_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_invoice_holds v4_invoice_holds_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_holds
+    ADD CONSTRAINT v4_invoice_holds_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_invoice_tax_lines v4_invoice_tax_lines_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_invoice_tax_lines
+    ADD CONSTRAINT v4_invoice_tax_lines_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_kpi_definitions v4_kpi_definitions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_kpi_definitions
+    ADD CONSTRAINT v4_kpi_definitions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_legal_holds v4_legal_holds_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_legal_holds
+    ADD CONSTRAINT v4_legal_holds_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_maintenance_acceptances v4_maintenance_acceptances_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_acceptances
+    ADD CONSTRAINT v4_maintenance_acceptances_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_maintenance_assets v4_maintenance_assets_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_maintenance_assets
     ADD CONSTRAINT v4_maintenance_assets_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_maintenance_plan_tasks v4_maintenance_plan_tasks_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_maintenance_plan_tasks
+    ADD CONSTRAINT v4_maintenance_plan_tasks_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_metric_snapshots v4_metric_snapshots_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_metric_snapshots
+    ADD CONSTRAINT v4_metric_snapshots_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11732,6 +19632,14 @@ ALTER TABLE ONLY public.v4_monitoring_alerts
 
 
 --
+-- Name: v4_monitoring_events v4_monitoring_events_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_events
+    ADD CONSTRAINT v4_monitoring_events_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_monitoring_rules v4_monitoring_rules_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11740,11 +19648,115 @@ ALTER TABLE ONLY public.v4_monitoring_rules
 
 
 --
+-- Name: v4_monitoring_subscriptions v4_monitoring_subscriptions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_monitoring_subscriptions
+    ADD CONSTRAINT v4_monitoring_subscriptions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_applicability_instances v4_obligation_applicability_instances_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_applicability_instances
+    ADD CONSTRAINT v4_obligation_applicability_instances_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_deadline_instances v4_obligation_deadline_instances_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadline_instances
+    ADD CONSTRAINT v4_obligation_deadline_instances_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_deadlines v4_obligation_deadlines_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_deadlines
+    ADD CONSTRAINT v4_obligation_deadlines_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_dependencies v4_obligation_dependencies_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_dependencies
+    ADD CONSTRAINT v4_obligation_dependencies_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_evidence_requirements v4_obligation_evidence_requirements_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_evidence_requirements
+    ADD CONSTRAINT v4_obligation_evidence_requirements_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_scopes v4_obligation_scopes_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_scopes
+    ADD CONSTRAINT v4_obligation_scopes_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_source_links v4_obligation_source_links_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_source_links
+    ADD CONSTRAINT v4_obligation_source_links_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_triggers v4_obligation_triggers_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_triggers
+    ADD CONSTRAINT v4_obligation_triggers_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_obligation_types v4_obligation_types_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_obligation_types
+    ADD CONSTRAINT v4_obligation_types_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_obligation_versions v4_obligation_versions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_obligation_versions
     ADD CONSTRAINT v4_obligation_versions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_organisation_site_assignments v4_organisation_site_assignments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_organisation_site_assignments
+    ADD CONSTRAINT v4_organisation_site_assignments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_origin_determinations v4_origin_determinations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_origin_determinations
+    ADD CONSTRAINT v4_origin_determinations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_part_supplier_qualifications v4_part_supplier_qualifications_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_part_supplier_qualifications
+    ADD CONSTRAINT v4_part_supplier_qualifications_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11780,6 +19792,142 @@ ALTER TABLE ONLY public.v4_pm_plans
 
 
 --
+-- Name: v4_procurement_categories v4_procurement_categories_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_procurement_categories
+    ADD CONSTRAINT v4_procurement_categories_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_product_programs v4_product_programs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_product_programs
+    ADD CONSTRAINT v4_product_programs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_purchase_order_change_orders v4_purchase_order_change_orders_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_change_orders
+    ADD CONSTRAINT v4_purchase_order_change_orders_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_purchase_order_schedules v4_purchase_order_schedules_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_order_schedules
+    ADD CONSTRAINT v4_purchase_order_schedules_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_purchase_requisitions v4_purchase_requisitions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_purchase_requisitions
+    ADD CONSTRAINT v4_purchase_requisitions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_quality_certificates v4_quality_certificates_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_certificates
+    ADD CONSTRAINT v4_quality_certificates_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_quality_profiles v4_quality_profiles_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_quality_profiles
+    ADD CONSTRAINT v4_quality_profiles_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_rebate_programs v4_rebate_programs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rebate_programs
+    ADD CONSTRAINT v4_rebate_programs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_renewal_notice_calendars v4_renewal_notice_calendars_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_renewal_notice_calendars
+    ADD CONSTRAINT v4_renewal_notice_calendars_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_replacement_commercial_links v4_replacement_commercial_links_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_commercial_links
+    ADD CONSTRAINT v4_replacement_commercial_links_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_replacement_receipts v4_replacement_receipts_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_receipts
+    ADD CONSTRAINT v4_replacement_receipts_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_replacement_requests v4_replacement_requests_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_replacement_requests
+    ADD CONSTRAINT v4_replacement_requests_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_report_definitions v4_report_definitions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_definitions
+    ADD CONSTRAINT v4_report_definitions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_report_runs v4_report_runs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_report_runs
+    ADD CONSTRAINT v4_report_runs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_retention_policies v4_retention_policies_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_retention_policies
+    ADD CONSTRAINT v4_retention_policies_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_returns_and_rejections v4_returns_and_rejections_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_returns_and_rejections
+    ADD CONSTRAINT v4_returns_and_rejections_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_risk_assessments v4_risk_assessments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_assessments
+    ADD CONSTRAINT v4_risk_assessments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_risk_exposure_snapshots v4_risk_exposure_snapshots_currency_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11796,11 +19944,27 @@ ALTER TABLE ONLY public.v4_risk_exposure_snapshots
 
 
 --
+-- Name: v4_risk_indicators v4_risk_indicators_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_risk_indicators
+    ADD CONSTRAINT v4_risk_indicators_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_role_bindings v4_role_bindings_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_role_bindings
     ADD CONSTRAINT v4_role_bindings_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_rule_versions v4_rule_versions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_rule_versions
+    ADD CONSTRAINT v4_rule_versions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11812,11 +19976,75 @@ ALTER TABLE ONLY public.v4_sanctions_screenings
 
 
 --
+-- Name: v4_scenario_definitions v4_scenario_definitions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_definitions
+    ADD CONSTRAINT v4_scenario_definitions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_scenario_runs v4_scenario_runs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_scenario_runs
+    ADD CONSTRAINT v4_scenario_runs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_screening_reviews v4_screening_reviews_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_reviews
+    ADD CONSTRAINT v4_screening_reviews_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_screening_runs v4_screening_runs_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_runs
+    ADD CONSTRAINT v4_screening_runs_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_screening_sources v4_screening_sources_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_sources
+    ADD CONSTRAINT v4_screening_sources_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_screening_subjects v4_screening_subjects_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_screening_subjects
+    ADD CONSTRAINT v4_screening_subjects_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_service_accounts v4_service_accounts_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.v4_service_accounts
     ADD CONSTRAINT v4_service_accounts_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_service_catalog_items v4_service_catalog_items_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_service_catalog_items
+    ADD CONSTRAINT v4_service_catalog_items_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_site_addresses v4_site_addresses_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_addresses
+    ADD CONSTRAINT v4_site_addresses_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11836,6 +20064,30 @@ ALTER TABLE ONLY public.v4_site_holidays
 
 
 --
+-- Name: v4_site_relationships v4_site_relationships_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_site_relationships
+    ADD CONSTRAINT v4_site_relationships_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_source_objects v4_source_objects_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_objects
+    ADD CONSTRAINT v4_source_objects_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_source_record_versions v4_source_record_versions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_source_record_versions
+    ADD CONSTRAINT v4_source_record_versions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_spend_facts v4_spend_facts_currency_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11849,6 +20101,70 @@ ALTER TABLE ONLY public.v4_spend_facts
 
 ALTER TABLE ONLY public.v4_spend_facts
     ADD CONSTRAINT v4_spend_facts_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_addresses v4_supplier_addresses_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_addresses
+    ADD CONSTRAINT v4_supplier_addresses_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_buyer_relationships v4_supplier_buyer_relationships_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_buyer_relationships
+    ADD CONSTRAINT v4_supplier_buyer_relationships_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_capabilities v4_supplier_capabilities_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_capabilities
+    ADD CONSTRAINT v4_supplier_capabilities_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_categories v4_supplier_categories_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_categories
+    ADD CONSTRAINT v4_supplier_categories_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_category_assignments v4_supplier_category_assignments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_category_assignments
+    ADD CONSTRAINT v4_supplier_category_assignments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_certifications v4_supplier_certifications_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_certifications
+    ADD CONSTRAINT v4_supplier_certifications_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_contacts v4_supplier_contacts_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_contacts
+    ADD CONSTRAINT v4_supplier_contacts_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_financial_profiles v4_supplier_financial_profiles_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_financial_profiles
+    ADD CONSTRAINT v4_supplier_financial_profiles_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11892,6 +20208,38 @@ ALTER TABLE ONLY public.v4_supplier_legal_entities
 
 
 --
+-- Name: v4_supplier_relationships v4_supplier_relationships_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_relationships
+    ADD CONSTRAINT v4_supplier_relationships_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_responses v4_supplier_responses_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_responses
+    ADD CONSTRAINT v4_supplier_responses_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_risk_profiles v4_supplier_risk_profiles_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_risk_profiles
+    ADD CONSTRAINT v4_supplier_risk_profiles_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_scorecards v4_supplier_scorecards_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_scorecards
+    ADD CONSTRAINT v4_supplier_scorecards_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_supplier_site_approvals v4_supplier_site_approvals_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11913,6 +20261,14 @@ ALTER TABLE ONLY public.v4_supplier_sites
 
 ALTER TABLE ONLY public.v4_supplier_sites
     ADD CONSTRAINT v4_supplier_sites_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_supplier_status_history v4_supplier_status_history_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_supplier_status_history
+    ADD CONSTRAINT v4_supplier_status_history_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -11940,6 +20296,14 @@ ALTER TABLE ONLY public.v4_tariff_measures
 
 
 --
+-- Name: v4_tenant_regions v4_tenant_regions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_tenant_regions
+    ADD CONSTRAINT v4_tenant_regions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_tenants v4_tenants_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11964,6 +20328,62 @@ ALTER TABLE ONLY public.v4_tolerance_profiles
 
 
 --
+-- Name: v4_trade_assessments v4_trade_assessments_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_assessments
+    ADD CONSTRAINT v4_trade_assessments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_trade_classifications v4_trade_classifications_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_classifications
+    ADD CONSTRAINT v4_trade_classifications_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_trade_cost_components v4_trade_cost_components_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_cost_components
+    ADD CONSTRAINT v4_trade_cost_components_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_trade_entries v4_trade_entries_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_entries
+    ADD CONSTRAINT v4_trade_entries_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_trade_rule_sources v4_trade_rule_sources_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_trade_rule_sources
+    ADD CONSTRAINT v4_trade_rule_sources_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_units_of_measure v4_units_of_measure_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_units_of_measure
+    ADD CONSTRAINT v4_units_of_measure_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_uom_conversions v4_uom_conversions_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_uom_conversions
+    ADD CONSTRAINT v4_uom_conversions_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: v4_warranty_claims v4_warranty_claims_currency_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11985,6 +20405,14 @@ ALTER TABLE ONLY public.v4_warranty_claims
 
 ALTER TABLE ONLY public.v4_warranty_terms
     ADD CONSTRAINT v4_warranty_terms_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: v4_work_order_operations v4_work_order_operations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.v4_work_order_operations
+    ADD CONSTRAINT v4_work_order_operations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
 
 
 --
@@ -12829,6 +21257,13 @@ CREATE POLICY tenant_isolation_users ON public.users USING (((current_setting('a
 
 
 --
+-- Name: v4_amendment_approvals tenant_isolation_v4_amendment_approvals; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_amendment_approvals ON public.v4_amendment_approvals USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_amendment_changes tenant_isolation_v4_amendment_changes; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -12850,6 +21285,13 @@ CREATE POLICY tenant_isolation_v4_approval_matrices ON public.v4_approval_matric
 
 
 --
+-- Name: v4_beneficial_ownership_links tenant_isolation_v4_beneficial_ownership_links; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_beneficial_ownership_links ON public.v4_beneficial_ownership_links USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_business_units tenant_isolation_v4_business_units; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -12864,10 +21306,73 @@ CREATE POLICY tenant_isolation_v4_case_findings ON public.v4_case_findings USING
 
 
 --
+-- Name: v4_case_sla_events tenant_isolation_v4_case_sla_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_case_sla_events ON public.v4_case_sla_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_case_sla_policies tenant_isolation_v4_case_sla_policies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_case_sla_policies ON public.v4_case_sla_policies USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_case_tasks tenant_isolation_v4_case_tasks; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_case_tasks ON public.v4_case_tasks USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_commercial_schedules tenant_isolation_v4_commercial_schedules; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_commercial_schedules ON public.v4_commercial_schedules USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_commodities tenant_isolation_v4_commodities; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_commodities ON public.v4_commodities USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_communication_channels tenant_isolation_v4_communication_channels; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_communication_channels ON public.v4_communication_channels USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_communication_consents tenant_isolation_v4_communication_consents; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_communication_consents ON public.v4_communication_consents USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_communication_delivery_events tenant_isolation_v4_communication_delivery_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_communication_delivery_events ON public.v4_communication_delivery_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_communication_messages tenant_isolation_v4_communication_messages; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_communication_messages ON public.v4_communication_messages USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_communication_templates tenant_isolation_v4_communication_templates; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_communication_templates ON public.v4_communication_templates USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12878,10 +21383,59 @@ CREATE POLICY tenant_isolation_v4_communication_threads ON public.v4_communicati
 
 
 --
+-- Name: v4_configuration_approvals tenant_isolation_v4_configuration_approvals; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_configuration_approvals ON public.v4_configuration_approvals USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_configuration_sets tenant_isolation_v4_configuration_sets; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_configuration_sets ON public.v4_configuration_sets USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_connector_mappings tenant_isolation_v4_connector_mappings; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_connector_mappings ON public.v4_connector_mappings USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_delivery_terms tenant_isolation_v4_contract_delivery_terms; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_delivery_terms ON public.v4_contract_delivery_terms USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_events tenant_isolation_v4_contract_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_events ON public.v4_contract_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_line_scopes tenant_isolation_v4_contract_line_scopes; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_line_scopes ON public.v4_contract_line_scopes USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_contract_lines tenant_isolation_v4_contract_lines; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_contract_lines ON public.v4_contract_lines USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_obligation_refs tenant_isolation_v4_contract_obligation_refs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_obligation_refs ON public.v4_contract_obligation_refs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12892,10 +21446,52 @@ CREATE POLICY tenant_isolation_v4_contract_parties ON public.v4_contract_parties
 
 
 --
+-- Name: v4_contract_payment_terms tenant_isolation_v4_contract_payment_terms; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_payment_terms ON public.v4_contract_payment_terms USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_price_components tenant_isolation_v4_contract_price_components; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_price_components ON public.v4_contract_price_components USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_contract_pricing_terms tenant_isolation_v4_contract_pricing_terms; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_contract_pricing_terms ON public.v4_contract_pricing_terms USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_quality_terms tenant_isolation_v4_contract_quality_terms; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_quality_terms ON public.v4_contract_quality_terms USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_relationships tenant_isolation_v4_contract_relationships; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_relationships ON public.v4_contract_relationships USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_renewal_options tenant_isolation_v4_contract_renewal_options; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_renewal_options ON public.v4_contract_renewal_options USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_contract_scopes tenant_isolation_v4_contract_scopes; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_contract_scopes ON public.v4_contract_scopes USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12906,10 +21502,52 @@ CREATE POLICY tenant_isolation_v4_corporate_organisations ON public.v4_corporate
 
 
 --
+-- Name: v4_corrective_action_items tenant_isolation_v4_corrective_action_items; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_corrective_action_items ON public.v4_corrective_action_items USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_corrective_action_plans tenant_isolation_v4_corrective_action_plans; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_corrective_action_plans ON public.v4_corrective_action_plans USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_corrective_actions tenant_isolation_v4_corrective_actions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_corrective_actions ON public.v4_corrective_actions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_cost_allocations tenant_isolation_v4_cost_allocations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_cost_allocations ON public.v4_cost_allocations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_cost_centres tenant_isolation_v4_cost_centres; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_cost_centres ON public.v4_cost_centres USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_credit_applications tenant_isolation_v4_credit_applications; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_credit_applications ON public.v4_credit_applications USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_credit_debit_note_lines tenant_isolation_v4_credit_debit_note_lines; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_credit_debit_note_lines ON public.v4_credit_debit_note_lines USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12920,10 +21558,80 @@ CREATE POLICY tenant_isolation_v4_credit_entitlements ON public.v4_credit_entitl
 
 
 --
+-- Name: v4_credit_recovery_events tenant_isolation_v4_credit_recovery_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_credit_recovery_events ON public.v4_credit_recovery_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_customs_valuations tenant_isolation_v4_customs_valuations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_customs_valuations ON public.v4_customs_valuations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_data_lineage_edges tenant_isolation_v4_data_lineage_edges; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_data_lineage_edges ON public.v4_data_lineage_edges USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_data_quality_issues tenant_isolation_v4_data_quality_issues; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_data_quality_issues ON public.v4_data_quality_issues USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_delivery_events tenant_isolation_v4_delivery_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_delivery_events ON public.v4_delivery_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_document_access_policies tenant_isolation_v4_document_access_policies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_document_access_policies ON public.v4_document_access_policies USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_document_processing_issues tenant_isolation_v4_document_processing_issues; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_document_processing_issues ON public.v4_document_processing_issues USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_document_relations tenant_isolation_v4_document_relations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_document_relations ON public.v4_document_relations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_document_sections tenant_isolation_v4_document_sections; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_document_sections ON public.v4_document_sections USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_document_versions tenant_isolation_v4_document_versions; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_document_versions ON public.v4_document_versions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_downtime_events tenant_isolation_v4_downtime_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_downtime_events ON public.v4_downtime_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12934,6 +21642,62 @@ CREATE POLICY tenant_isolation_v4_evaluation_runs ON public.v4_evaluation_runs U
 
 
 --
+-- Name: v4_evaluation_targets tenant_isolation_v4_evaluation_targets; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evaluation_targets ON public.v4_evaluation_targets USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_evidence_assessments tenant_isolation_v4_evidence_assessments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evidence_assessments ON public.v4_evidence_assessments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_evidence_conflicts tenant_isolation_v4_evidence_conflicts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evidence_conflicts ON public.v4_evidence_conflicts USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_evidence_provenance_events tenant_isolation_v4_evidence_provenance_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evidence_provenance_events ON public.v4_evidence_provenance_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_evidence_requirements tenant_isolation_v4_evidence_requirements; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evidence_requirements ON public.v4_evidence_requirements USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_evidence_versions tenant_isolation_v4_evidence_versions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_evidence_versions ON public.v4_evidence_versions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_financial_adjustments tenant_isolation_v4_financial_adjustments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_financial_adjustments ON public.v4_financial_adjustments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_finding_evidence_links tenant_isolation_v4_finding_evidence_links; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_finding_evidence_links ON public.v4_finding_evidence_links USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_findings tenant_isolation_v4_findings; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -12941,10 +21705,38 @@ CREATE POLICY tenant_isolation_v4_findings ON public.v4_findings USING ((organiz
 
 
 --
+-- Name: v4_functional_locations tenant_isolation_v4_functional_locations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_functional_locations ON public.v4_functional_locations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_fx_calculations tenant_isolation_v4_fx_calculations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_fx_calculations ON public.v4_fx_calculations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_fx_rate_sets tenant_isolation_v4_fx_rate_sets; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_fx_rate_sets ON public.v4_fx_rate_sets USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_geographies tenant_isolation_v4_geographies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_geographies ON public.v4_geographies USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_goods_catalog_items tenant_isolation_v4_goods_catalog_items; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_goods_catalog_items ON public.v4_goods_catalog_items USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12962,10 +21754,94 @@ CREATE POLICY tenant_isolation_v4_identity_merge_candidates ON public.v4_identit
 
 
 --
+-- Name: v4_identity_merge_events tenant_isolation_v4_identity_merge_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_identity_merge_events ON public.v4_identity_merge_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_impact_assessments tenant_isolation_v4_impact_assessments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_impact_assessments ON public.v4_impact_assessments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_indexation_rules tenant_isolation_v4_indexation_rules; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_indexation_rules ON public.v4_indexation_rules USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_inspection_measurements tenant_isolation_v4_inspection_measurements; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_inspection_measurements ON public.v4_inspection_measurements USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_inspection_plans tenant_isolation_v4_inspection_plans; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_inspection_plans ON public.v4_inspection_plans USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_invoice_holds tenant_isolation_v4_invoice_holds; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_invoice_holds ON public.v4_invoice_holds USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_invoice_tax_lines tenant_isolation_v4_invoice_tax_lines; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_invoice_tax_lines ON public.v4_invoice_tax_lines USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_kpi_definitions tenant_isolation_v4_kpi_definitions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_kpi_definitions ON public.v4_kpi_definitions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_legal_holds tenant_isolation_v4_legal_holds; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_legal_holds ON public.v4_legal_holds USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_maintenance_acceptances tenant_isolation_v4_maintenance_acceptances; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_maintenance_acceptances ON public.v4_maintenance_acceptances USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_maintenance_assets tenant_isolation_v4_maintenance_assets; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_maintenance_assets ON public.v4_maintenance_assets USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_maintenance_plan_tasks tenant_isolation_v4_maintenance_plan_tasks; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_maintenance_plan_tasks ON public.v4_maintenance_plan_tasks USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_metric_snapshots tenant_isolation_v4_metric_snapshots; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_metric_snapshots ON public.v4_metric_snapshots USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -12976,6 +21852,13 @@ CREATE POLICY tenant_isolation_v4_monitoring_alerts ON public.v4_monitoring_aler
 
 
 --
+-- Name: v4_monitoring_events tenant_isolation_v4_monitoring_events; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_monitoring_events ON public.v4_monitoring_events USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_monitoring_rules tenant_isolation_v4_monitoring_rules; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -12983,10 +21866,101 @@ CREATE POLICY tenant_isolation_v4_monitoring_rules ON public.v4_monitoring_rules
 
 
 --
+-- Name: v4_monitoring_subscriptions tenant_isolation_v4_monitoring_subscriptions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_monitoring_subscriptions ON public.v4_monitoring_subscriptions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_applicability_instances tenant_isolation_v4_obligation_applicability_instances; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_applicability_instances ON public.v4_obligation_applicability_instances USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_deadline_instances tenant_isolation_v4_obligation_deadline_instances; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_deadline_instances ON public.v4_obligation_deadline_instances USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_deadlines tenant_isolation_v4_obligation_deadlines; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_deadlines ON public.v4_obligation_deadlines USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_dependencies tenant_isolation_v4_obligation_dependencies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_dependencies ON public.v4_obligation_dependencies USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_evidence_requirements tenant_isolation_v4_obligation_evidence_requirements; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_evidence_requirements ON public.v4_obligation_evidence_requirements USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_scopes tenant_isolation_v4_obligation_scopes; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_scopes ON public.v4_obligation_scopes USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_source_links tenant_isolation_v4_obligation_source_links; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_source_links ON public.v4_obligation_source_links USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_triggers tenant_isolation_v4_obligation_triggers; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_triggers ON public.v4_obligation_triggers USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_obligation_types tenant_isolation_v4_obligation_types; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_obligation_types ON public.v4_obligation_types USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_obligation_versions tenant_isolation_v4_obligation_versions; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_obligation_versions ON public.v4_obligation_versions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_organisation_site_assignments tenant_isolation_v4_organisation_site_assignments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_organisation_site_assignments ON public.v4_organisation_site_assignments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_origin_determinations tenant_isolation_v4_origin_determinations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_origin_determinations ON public.v4_origin_determinations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_part_supplier_qualifications tenant_isolation_v4_part_supplier_qualifications; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_part_supplier_qualifications ON public.v4_part_supplier_qualifications USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13018,10 +21992,136 @@ CREATE POLICY tenant_isolation_v4_pm_plans ON public.v4_pm_plans USING ((organiz
 
 
 --
+-- Name: v4_procurement_categories tenant_isolation_v4_procurement_categories; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_procurement_categories ON public.v4_procurement_categories USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_product_programs tenant_isolation_v4_product_programs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_product_programs ON public.v4_product_programs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_purchase_order_change_orders tenant_isolation_v4_purchase_order_change_orders; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_purchase_order_change_orders ON public.v4_purchase_order_change_orders USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_purchase_order_schedules tenant_isolation_v4_purchase_order_schedules; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_purchase_order_schedules ON public.v4_purchase_order_schedules USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_purchase_requisitions tenant_isolation_v4_purchase_requisitions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_purchase_requisitions ON public.v4_purchase_requisitions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_quality_certificates tenant_isolation_v4_quality_certificates; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_quality_certificates ON public.v4_quality_certificates USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_quality_profiles tenant_isolation_v4_quality_profiles; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_quality_profiles ON public.v4_quality_profiles USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_rebate_programs tenant_isolation_v4_rebate_programs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_rebate_programs ON public.v4_rebate_programs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_renewal_notice_calendars tenant_isolation_v4_renewal_notice_calendars; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_renewal_notice_calendars ON public.v4_renewal_notice_calendars USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_replacement_commercial_links tenant_isolation_v4_replacement_commercial_links; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_replacement_commercial_links ON public.v4_replacement_commercial_links USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_replacement_receipts tenant_isolation_v4_replacement_receipts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_replacement_receipts ON public.v4_replacement_receipts USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_replacement_requests tenant_isolation_v4_replacement_requests; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_replacement_requests ON public.v4_replacement_requests USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_report_definitions tenant_isolation_v4_report_definitions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_report_definitions ON public.v4_report_definitions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_report_runs tenant_isolation_v4_report_runs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_report_runs ON public.v4_report_runs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_retention_policies tenant_isolation_v4_retention_policies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_retention_policies ON public.v4_retention_policies USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_returns_and_rejections tenant_isolation_v4_returns_and_rejections; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_returns_and_rejections ON public.v4_returns_and_rejections USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_risk_assessments tenant_isolation_v4_risk_assessments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_risk_assessments ON public.v4_risk_assessments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_risk_exposure_snapshots tenant_isolation_v4_risk_exposure_snapshots; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_risk_exposure_snapshots ON public.v4_risk_exposure_snapshots USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_risk_indicators tenant_isolation_v4_risk_indicators; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_risk_indicators ON public.v4_risk_indicators USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13032,6 +22132,13 @@ CREATE POLICY tenant_isolation_v4_role_bindings ON public.v4_role_bindings USING
 
 
 --
+-- Name: v4_rule_versions tenant_isolation_v4_rule_versions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_rule_versions ON public.v4_rule_versions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_sanctions_screenings tenant_isolation_v4_sanctions_screenings; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -13039,10 +22146,66 @@ CREATE POLICY tenant_isolation_v4_sanctions_screenings ON public.v4_sanctions_sc
 
 
 --
+-- Name: v4_scenario_definitions tenant_isolation_v4_scenario_definitions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_scenario_definitions ON public.v4_scenario_definitions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_scenario_runs tenant_isolation_v4_scenario_runs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_scenario_runs ON public.v4_scenario_runs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_screening_reviews tenant_isolation_v4_screening_reviews; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_screening_reviews ON public.v4_screening_reviews USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_screening_runs tenant_isolation_v4_screening_runs; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_screening_runs ON public.v4_screening_runs USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_screening_sources tenant_isolation_v4_screening_sources; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_screening_sources ON public.v4_screening_sources USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_screening_subjects tenant_isolation_v4_screening_subjects; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_screening_subjects ON public.v4_screening_subjects USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_service_accounts tenant_isolation_v4_service_accounts; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_service_accounts ON public.v4_service_accounts USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_service_catalog_items tenant_isolation_v4_service_catalog_items; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_service_catalog_items ON public.v4_service_catalog_items USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_site_addresses tenant_isolation_v4_site_addresses; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_site_addresses ON public.v4_site_addresses USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13060,10 +22223,87 @@ CREATE POLICY tenant_isolation_v4_site_holidays ON public.v4_site_holidays USING
 
 
 --
+-- Name: v4_site_relationships tenant_isolation_v4_site_relationships; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_site_relationships ON public.v4_site_relationships USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_source_objects tenant_isolation_v4_source_objects; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_source_objects ON public.v4_source_objects USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_source_record_versions tenant_isolation_v4_source_record_versions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_source_record_versions ON public.v4_source_record_versions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_spend_facts tenant_isolation_v4_spend_facts; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_spend_facts ON public.v4_spend_facts USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_addresses tenant_isolation_v4_supplier_addresses; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_addresses ON public.v4_supplier_addresses USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_buyer_relationships tenant_isolation_v4_supplier_buyer_relationships; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_buyer_relationships ON public.v4_supplier_buyer_relationships USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_capabilities tenant_isolation_v4_supplier_capabilities; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_capabilities ON public.v4_supplier_capabilities USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_categories tenant_isolation_v4_supplier_categories; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_categories ON public.v4_supplier_categories USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_category_assignments tenant_isolation_v4_supplier_category_assignments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_category_assignments ON public.v4_supplier_category_assignments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_certifications tenant_isolation_v4_supplier_certifications; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_certifications ON public.v4_supplier_certifications USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_contacts tenant_isolation_v4_supplier_contacts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_contacts ON public.v4_supplier_contacts USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_financial_profiles tenant_isolation_v4_supplier_financial_profiles; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_financial_profiles ON public.v4_supplier_financial_profiles USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13088,6 +22328,34 @@ CREATE POLICY tenant_isolation_v4_supplier_legal_entities ON public.v4_supplier_
 
 
 --
+-- Name: v4_supplier_relationships tenant_isolation_v4_supplier_relationships; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_relationships ON public.v4_supplier_relationships USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_responses tenant_isolation_v4_supplier_responses; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_responses ON public.v4_supplier_responses USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_risk_profiles tenant_isolation_v4_supplier_risk_profiles; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_risk_profiles ON public.v4_supplier_risk_profiles USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_supplier_scorecards tenant_isolation_v4_supplier_scorecards; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_scorecards ON public.v4_supplier_scorecards USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_supplier_site_approvals tenant_isolation_v4_supplier_site_approvals; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -13102,10 +22370,24 @@ CREATE POLICY tenant_isolation_v4_supplier_sites ON public.v4_supplier_sites USI
 
 
 --
+-- Name: v4_supplier_status_history tenant_isolation_v4_supplier_status_history; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_supplier_status_history ON public.v4_supplier_status_history USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_tariff_measures tenant_isolation_v4_tariff_measures; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation_v4_tariff_measures ON public.v4_tariff_measures USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_tenant_regions tenant_isolation_v4_tenant_regions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_tenant_regions ON public.v4_tenant_regions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13123,6 +22405,55 @@ CREATE POLICY tenant_isolation_v4_tolerance_profiles ON public.v4_tolerance_prof
 
 
 --
+-- Name: v4_trade_assessments tenant_isolation_v4_trade_assessments; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_trade_assessments ON public.v4_trade_assessments USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_trade_classifications tenant_isolation_v4_trade_classifications; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_trade_classifications ON public.v4_trade_classifications USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_trade_cost_components tenant_isolation_v4_trade_cost_components; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_trade_cost_components ON public.v4_trade_cost_components USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_trade_entries tenant_isolation_v4_trade_entries; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_trade_entries ON public.v4_trade_entries USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_trade_rule_sources tenant_isolation_v4_trade_rule_sources; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_trade_rule_sources ON public.v4_trade_rule_sources USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_units_of_measure tenant_isolation_v4_units_of_measure; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_units_of_measure ON public.v4_units_of_measure USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_uom_conversions tenant_isolation_v4_uom_conversions; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_uom_conversions ON public.v4_uom_conversions USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
 -- Name: v4_warranty_claims tenant_isolation_v4_warranty_claims; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -13134,6 +22465,13 @@ CREATE POLICY tenant_isolation_v4_warranty_claims ON public.v4_warranty_claims U
 --
 
 CREATE POLICY tenant_isolation_v4_warranty_terms ON public.v4_warranty_terms USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
+
+
+--
+-- Name: v4_work_order_operations tenant_isolation_v4_work_order_operations; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation_v4_work_order_operations ON public.v4_work_order_operations USING ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_org_id'::text, true), ''::text))::uuid));
 
 
 --
@@ -13156,6 +22494,12 @@ ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_amendment_approvals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_amendment_approvals ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_amendment_changes; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13174,6 +22518,12 @@ ALTER TABLE public.v4_amendment_signatories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_approval_matrices ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_beneficial_ownership_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_beneficial_ownership_links ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_business_units; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13186,10 +22536,64 @@ ALTER TABLE public.v4_business_units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_case_findings ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_case_sla_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_case_sla_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_case_sla_policies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_case_sla_policies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_case_tasks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_case_tasks ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_commercial_schedules; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_commercial_schedules ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_commodities; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_commodities ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_communication_channels; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_communication_channels ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_communication_consents; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_communication_consents ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_communication_delivery_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_communication_delivery_events ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_communication_messages; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_communication_messages ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_communication_templates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_communication_templates ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_communication_threads; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13198,10 +22602,52 @@ ALTER TABLE public.v4_communication_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_communication_threads ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_configuration_approvals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_configuration_approvals ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_configuration_sets; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_configuration_sets ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_connector_mappings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_connector_mappings ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_delivery_terms; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_delivery_terms ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_line_scopes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_line_scopes ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_contract_lines; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_contract_lines ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_obligation_refs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_obligation_refs ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_contract_parties; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13210,10 +22656,46 @@ ALTER TABLE public.v4_contract_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_contract_parties ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_contract_payment_terms; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_payment_terms ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_price_components; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_price_components ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_contract_pricing_terms; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_contract_pricing_terms ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_quality_terms; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_quality_terms ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_relationships; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_relationships ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_renewal_options; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_renewal_options ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_contract_scopes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_contract_scopes ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_corporate_organisations; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13222,10 +22704,46 @@ ALTER TABLE public.v4_contract_pricing_terms ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_corporate_organisations ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_corrective_action_items; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_corrective_action_items ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_corrective_action_plans; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_corrective_action_plans ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_corrective_actions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_corrective_actions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_cost_allocations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_cost_allocations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_cost_centres; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_cost_centres ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_credit_applications; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_credit_applications ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_credit_debit_note_lines; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_credit_debit_note_lines ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_credit_entitlements; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13234,10 +22752,70 @@ ALTER TABLE public.v4_credit_applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_credit_entitlements ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_credit_recovery_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_credit_recovery_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_customs_valuations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_customs_valuations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_data_lineage_edges; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_data_lineage_edges ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_data_quality_issues; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_data_quality_issues ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_delivery_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_delivery_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_document_access_policies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_document_access_policies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_document_processing_issues; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_document_processing_issues ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_document_relations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_document_relations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_document_sections; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_document_sections ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_document_versions; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_document_versions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_downtime_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_downtime_events ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_evaluation_runs; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13246,16 +22824,88 @@ ALTER TABLE public.v4_document_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_evaluation_runs ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_evaluation_targets; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evaluation_targets ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_evidence_assessments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evidence_assessments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_evidence_conflicts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evidence_conflicts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_evidence_provenance_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evidence_provenance_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_evidence_requirements; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evidence_requirements ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_evidence_versions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_evidence_versions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_financial_adjustments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_financial_adjustments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_finding_evidence_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_finding_evidence_links ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_findings; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_findings ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_functional_locations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_functional_locations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_fx_calculations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_fx_calculations ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_fx_rate_sets; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_fx_rate_sets ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_geographies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_geographies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_goods_catalog_items; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_goods_catalog_items ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_group_memberships; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13270,10 +22920,82 @@ ALTER TABLE public.v4_group_memberships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_identity_merge_candidates ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_identity_merge_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_identity_merge_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_impact_assessments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_impact_assessments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_indexation_rules; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_indexation_rules ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_inspection_measurements; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_inspection_measurements ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_inspection_plans; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_inspection_plans ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_invoice_holds; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_invoice_holds ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_invoice_tax_lines; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_invoice_tax_lines ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_kpi_definitions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_kpi_definitions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_legal_holds; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_legal_holds ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_maintenance_acceptances; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_maintenance_acceptances ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_maintenance_assets; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_maintenance_assets ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_maintenance_plan_tasks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_maintenance_plan_tasks ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_metric_snapshots; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_metric_snapshots ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_monitoring_alerts; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13282,16 +23004,100 @@ ALTER TABLE public.v4_maintenance_assets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_monitoring_alerts ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_monitoring_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_monitoring_events ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_monitoring_rules; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_monitoring_rules ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_monitoring_subscriptions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_monitoring_subscriptions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_applicability_instances; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_applicability_instances ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_deadline_instances; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_deadline_instances ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_deadlines; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_deadlines ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_dependencies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_dependencies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_evidence_requirements; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_evidence_requirements ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_scopes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_scopes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_source_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_source_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_triggers; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_triggers ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_obligation_types; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_obligation_types ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_obligation_versions; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_obligation_versions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_organisation_site_assignments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_organisation_site_assignments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_origin_determinations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_origin_determinations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_part_supplier_qualifications; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_part_supplier_qualifications ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_platform_groups; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13318,10 +23124,118 @@ ALTER TABLE public.v4_platform_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_pm_plans ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_procurement_categories; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_procurement_categories ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_product_programs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_product_programs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_purchase_order_change_orders; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_purchase_order_change_orders ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_purchase_order_schedules; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_purchase_order_schedules ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_purchase_requisitions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_purchase_requisitions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_quality_certificates; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_quality_certificates ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_quality_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_quality_profiles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_rebate_programs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_rebate_programs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_renewal_notice_calendars; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_renewal_notice_calendars ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_replacement_commercial_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_replacement_commercial_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_replacement_receipts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_replacement_receipts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_replacement_requests; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_replacement_requests ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_report_definitions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_report_definitions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_report_runs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_report_runs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_retention_policies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_retention_policies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_returns_and_rejections; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_returns_and_rejections ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_risk_assessments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_risk_assessments ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_risk_exposure_snapshots; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_risk_exposure_snapshots ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_risk_indicators; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_risk_indicators ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_role_bindings; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13330,16 +23244,70 @@ ALTER TABLE public.v4_risk_exposure_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_role_bindings ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_rule_versions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_rule_versions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_sanctions_screenings; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_sanctions_screenings ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_scenario_definitions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_scenario_definitions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_scenario_runs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_scenario_runs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_screening_reviews; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_screening_reviews ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_screening_runs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_screening_runs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_screening_sources; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_screening_sources ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_screening_subjects; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_screening_subjects ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_service_accounts; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_service_accounts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_service_catalog_items; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_service_catalog_items ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_site_addresses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_site_addresses ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_site_calendars; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13354,10 +23322,76 @@ ALTER TABLE public.v4_site_calendars ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_site_holidays ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_site_relationships; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_site_relationships ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_source_objects; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_source_objects ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_source_record_versions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_source_record_versions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_spend_facts; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_spend_facts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_addresses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_addresses ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_buyer_relationships; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_buyer_relationships ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_capabilities; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_capabilities ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_categories; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_categories ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_category_assignments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_category_assignments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_certifications; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_certifications ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_contacts; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_contacts ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_financial_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_financial_profiles ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_supplier_groups; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13378,6 +23412,30 @@ ALTER TABLE public.v4_supplier_identifiers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_supplier_legal_entities ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_supplier_relationships; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_relationships ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_responses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_responses ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_risk_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_risk_profiles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_supplier_scorecards; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_scorecards ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_supplier_site_approvals; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13390,10 +23448,22 @@ ALTER TABLE public.v4_supplier_site_approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_supplier_sites ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_supplier_status_history; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_supplier_status_history ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_tariff_measures; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.v4_tariff_measures ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_tenant_regions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_tenant_regions ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_tenants; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13408,6 +23478,48 @@ ALTER TABLE public.v4_tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.v4_tolerance_profiles ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: v4_trade_assessments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_trade_assessments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_trade_classifications; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_trade_classifications ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_trade_cost_components; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_trade_cost_components ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_trade_entries; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_trade_entries ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_trade_rule_sources; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_trade_rule_sources ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_units_of_measure; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_units_of_measure ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_uom_conversions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_uom_conversions ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: v4_warranty_claims; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13418,6 +23530,12 @@ ALTER TABLE public.v4_warranty_claims ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.v4_warranty_terms ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: v4_work_order_operations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.v4_work_order_operations ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: v4_work_order_task_results; Type: ROW SECURITY; Schema: public; Owner: -

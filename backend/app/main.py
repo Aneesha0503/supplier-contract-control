@@ -23,6 +23,7 @@ from app.api.v1 import (
     supplier_assurance_eval,
     suppliers,
     v4_contracts,
+    v4_domains,
     v4_foundation,
     v4_global_automotive,
     v4_operations,
@@ -125,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(v4_contracts.router, prefix=prefix)
     app.include_router(v4_operations.router, prefix=prefix)
     app.include_router(v4_global_automotive.router, prefix=prefix)
+    app.include_router(v4_domains.router, prefix=prefix)
 
     return app
 

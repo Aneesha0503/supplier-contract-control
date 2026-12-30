@@ -23,6 +23,7 @@ def test_all_v4_write_routes_enforce_require_permission() -> None:
     """SEC-02 invariant: every POST/PUT/PATCH/DELETE route across all 5 V4 routers must use require_permission()."""
     from app.api.v1 import (
         v4_contracts,
+        v4_domains,
         v4_foundation,
         v4_global_automotive,
         v4_operations,
@@ -35,6 +36,7 @@ def test_all_v4_write_routes_enforce_require_permission() -> None:
         v4_contracts.router,
         v4_operations.router,
         v4_global_automotive.router,
+        v4_domains.router,
     )
     unprotected: list[str] = []
     v4_write_count = 0

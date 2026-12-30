@@ -9,14 +9,14 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
 from app.modules.assurance.evaluation.evaluation_engine import SupplierAssuranceEvaluationEngine
-from app.modules.assurance.evaluation.repository import (
-    SupplierAssuranceEvaluationRepository,
-    default_evaluation_repository,
-)
+from app.modules.assurance.evaluation.postgres_repository import PostgresV4EvaluationRepository
+from app.modules.assurance.evaluation.repository import SupplierAssuranceEvaluationRepository
 from app.modules.assurance.evaluation.rule_registry import EVALUATION_RULE_CATALOGUE
 from app.modules.assurance.evaluation.schemas import (
     EvaluationScope,
@@ -31,8 +31,8 @@ router = APIRouter(
 )
 
 
-def get_eval_repository() -> SupplierAssuranceEvaluationRepository:
-    return default_evaluation_repository
+def get_eval_repository(db: Session = Depends(get_db)) -> SupplierAssuranceEvaluationRepository:
+    return PostgresV4EvaluationRepository(db)
 
 
 def get_eval_engine(
