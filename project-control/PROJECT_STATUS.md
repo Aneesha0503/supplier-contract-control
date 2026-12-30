@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Waves 1–5 (`0013`–`0018`) `20e8ae6`..`4b07a08` | V4 Command Center UI `c0e1108` | **Task 27A Complete V4 Architecture Conformance & Alignment Plan (this push)**  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Waves 1–5 (`0013`–`0018`) `20e8ae6`..`4b07a08` | V4 Command Center UI `c0e1108` | Task 27A V4 Conformance Plan `f63fab9` | **Task 27B Single V4 Migration Baseline Architecture (this push)**  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 

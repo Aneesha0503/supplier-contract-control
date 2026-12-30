@@ -1,11 +1,20 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_27A_COMPLETE_APPROVE_WITH_CONDITIONS_AWAITING_WP_27B_GO_AHEAD` *(Strictly read-only V4 architecture conformance audit and full-application alignment plan completed; 26 deliverables published under `docs/architecture/task_27a/`; zero application code, ORM, migration, or database changes)*
+**Workflow State:** `TASK_27B_COMPLETE_OPTION_C_RECOMMENDED_AWAITING_PO_APPROVAL` *(Strictly read-only V4 Migration Baseline Consolidation & Future Schema Evolution Architecture completed; 11 deliverables published under `docs/architecture/task_27b/`; zero code, ORM, migration, or database changes)*
 
 ---
 
-## 1. Just Completed — SCC Task 27A (Complete V4 Architecture Conformance & Full Application Alignment Plan)
+## 1. Just Completed — SCC Task 27B (Single V4 Migration Baseline & Future Schema Evolution Architecture)
+
+- **Executive Recommendation:** `docs/architecture/task_27b/SCC_TASK_27B_EXECUTIVE_RECOMMENDATION.md` — Recommends **OPTION C** (one consolidated V4 baseline per major release + small bounded incremental migrations between releases; explicitly rejects Option B).
+- **Deliverables Published (`11` files):** `3` CSV registers/crosswalks + `8` Markdown design/audit reports under `docs/architecture/task_27b/`.
+- **Verified Read-Only Facts:** `18` active linear migrations (`10,213` LOC, `0` destructive ops); `117/117` ORM == `db_privileges.py` == Dev DB (`0018_v4_global_auto_eam_trade`) with `0` column/nullability drift; `110/110` forced RLS; `17` PL/pgSQL functions; `16` triggers; `supplier_contract_control_test` at `0013_correlation_persistence`; `public.correlation_links` intact.
+- **Recommended Immediate Next Implementation Task:** **`MIG-WP-01`** (build automated read-only schema parity & SHA-256 drift detector `backend/scripts/verify_schema_parity.py` — zero DB/migration changes) in parallel with **`WP-27B`** (V4 API RBAC/SoD/`audit_logs` hardening from Task 27A), while awaiting explicit PO approval for `MIG-WP-02` (`0001_v4_baseline.py` authoring on disposable PG) and `MIG-WP-04` (Path B Dev DB transition).
+
+---
+
+## 2. Previously Completed — SCC Task 27A (Complete V4 Architecture Conformance & Full Application Alignment Plan)
 
 - **Executive Assessment:** `docs/architecture/task_27a/SCC_TASK_27A_EXECUTIVE_ASSESSMENT.md` (answers all 17 executive questions; recommendation: **`APPROVE WITH CONDITIONS`**).
 - **Deliverables Published (`26` files):** `15` machine-readable CSV matrices/crosswalks + `11` architecture/roadmap Markdown reports under `docs/architecture/task_27a/`.
