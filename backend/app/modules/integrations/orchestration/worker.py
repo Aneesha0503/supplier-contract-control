@@ -94,8 +94,6 @@ class IngestionWorkerOrchestrator:
             started_at_utc=_now_iso(),
             cursor_before=claimed.cursor_token,
         )
-        self.store.save_attempt(attempt)
-
         fence_kwargs = {
             "expected_worker_id": self.worker_id,
             "expected_attempt_count": claimed.attempt_count,
@@ -110,6 +108,8 @@ class IngestionWorkerOrchestrator:
             )
 
         try:
+            # F-23A-01: Fence initial attempt persistence against immediate lease loss
+            self.store.save_attempt(attempt, **fence_kwargs)
             connector = self.connector_registry.get(claimed.connector_code)
             finished = self.pipeline.execute_job(
                 job=claimed,
@@ -127,7 +127,8 @@ class IngestionWorkerOrchestrator:
                         ),
                         "cursor_after": finished.cursor_token,
                     }
-                )
+                ),
+                expected_attempt_count=claimed.attempt_count,
             )
             return finished
 

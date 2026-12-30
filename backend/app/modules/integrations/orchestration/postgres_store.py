@@ -696,10 +696,55 @@ class PostgresOrchestrationStore:
             self._maybe_commit()
         return recovered
 
+    def _assert_fenced_job_lock(
+        self,
+        *,
+        org_uuid: UUID,
+        job_id: str,
+        expected_worker_id: Optional[str],
+        expected_attempt_count: Optional[int],
+        require_active_lease: bool,
+        now: Optional[datetime] = None,
+    ) -> None:
+        """Acquire FOR UPDATE on parent ingestion_jobs row and validate worker lease fencing."""
+        if expected_worker_id is None and expected_attempt_count is None and not require_active_lease:
+            return
+        row = self.db.execute(
+            select(IngestionJobORM)
+            .where(IngestionJobORM.organization_id == org_uuid, IngestionJobORM.id == UUID(job_id))
+            .with_for_update()
+        ).scalar_one_or_none()
+        if row is None:
+            raise KeyError(f"Job '{job_id}' not found for organization '{org_uuid}'.")
+        ts = self._db_now(now)
+        self._validate_worker_lease(
+            row,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=require_active_lease,
+            ts=ts,
+        )
+
     # ── Attempts ─────────────────────────────────────────────────────────────
 
-    def save_attempt(self, attempt: JobAttemptDTO) -> None:
+    def save_attempt(
+        self,
+        attempt: JobAttemptDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         org_uuid = self._bind_rls(attempt.tenant_id)
+        self._assert_fenced_job_lock(
+            org_uuid=org_uuid,
+            job_id=attempt.job_id,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=require_active_lease,
+            now=now,
+        )
         att_uuid = UUID(attempt.attempt_id)
         existing = self.db.execute(
             select(IngestionJobAttemptORM).where(
@@ -958,9 +1003,25 @@ class PostgresOrchestrationStore:
 
     # ── Dead Letters & Auditable Replay ──────────────────────────────────────
 
-    def append_dead_letter(self, rec: DeadLetterRecordDTO) -> None:
+    def append_dead_letter(
+        self,
+        rec: DeadLetterRecordDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         org_uuid = self._bind_rls(rec.tenant_id)
-        now = _parse_iso(rec.created_at_utc) or _now_dt()
+        self._assert_fenced_job_lock(
+            org_uuid=org_uuid,
+            job_id=rec.job_id,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=require_active_lease,
+            now=now,
+        )
+        ts_now = _parse_iso(rec.created_at_utc) or _now_dt()
         row = IngestionDeadLetterORM(
             id=UUID(rec.dead_letter_id),
             organization_id=org_uuid,
@@ -976,8 +1037,8 @@ class PostgresOrchestrationStore:
             retry_eligible=True,
             resolution_state="OPEN",
             replay_history_json=[],
-            created_at=now,
-            updated_at=now,
+            created_at=ts_now,
+            updated_at=ts_now,
         )
         self.db.add(row)
         self.db.flush()
@@ -1055,8 +1116,24 @@ class PostgresOrchestrationStore:
 
     # ── Append-Only Source Retrieval Audit ───────────────────────────────────
 
-    def append_audit(self, event: SourceRetrievalAuditDTO) -> None:
+    def append_audit(
+        self,
+        event: SourceRetrievalAuditDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         org_uuid = self._bind_rls(event.tenant_id)
+        self._assert_fenced_job_lock(
+            org_uuid=org_uuid,
+            job_id=event.job_id,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=require_active_lease,
+            now=now,
+        )
         src_sys_id = self._resolve_source_system_id(org_uuid, event.connector_code)
         try:
             audit_uuid = UUID(event.audit_id)

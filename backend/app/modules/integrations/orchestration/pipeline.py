@@ -123,7 +123,8 @@ class IngestionProcessingPipeline:
                     outcome="SUCCESS",
                     details=f"Retrieved {len(page.records)} structured records and {len(page.files)} files.",
                     created_at_utc=_now_iso(),
-                )
+                ),
+                **fence_kwargs,
             )
 
             if not page.records and not page.files:
@@ -170,7 +171,8 @@ class IngestionProcessingPipeline:
                                     outcome="QUARANTINED",
                                     details=f"File '{retrieved.safe_filename}' quarantined: {outcome.error_detail}",
                                     created_at_utc=_now_iso(),
-                                )
+                                ),
+                                **fence_kwargs,
                             )
                         else:
                             job = job.model_copy(update={"documents_processed": job.documents_processed + 1})
@@ -191,7 +193,8 @@ class IngestionProcessingPipeline:
                             error_message=exc.message,
                             attempt_count=job.attempt_count,
                             created_at_utc=_now_iso(),
-                        )
+                        ),
+                        **fence_kwargs,
                     )
 
             # Step 3-5: NORMALIZING + Durable Idempotency + PERSISTING + Checkpoint Advancement
@@ -235,7 +238,8 @@ class IngestionProcessingPipeline:
                                 attempt_count=job.attempt_count,
                                 original_payload_sha256=payload_sha,
                                 created_at_utc=_now_iso(),
-                            )
+                            ),
+                            **fence_kwargs,
                         )
                         continue
 
@@ -262,7 +266,8 @@ class IngestionProcessingPipeline:
                                 attempt_count=job.attempt_count,
                                 original_payload_sha256=payload_sha,
                                 created_at_utc=_now_iso(),
-                            )
+                            ),
+                            **fence_kwargs,
                         )
                         continue
 

@@ -1,17 +1,16 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `TASK_23_WP07_COMPLETE_AWAITING_R01_R03_REVIEW_AND_C01_GO_AHEAD` *(WP-07A & WP-07B implemented & disposable-PG verified with zero schema changes; `R-01` & `R-03` remain formally OPEN pending closure review; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
+**Workflow State:** `TASK_23A_COMPLETE_AWAITING_R01_R03_CLOSURE_REVIEW_AND_NEXT_GO_AHEAD` *(Complete R-01 fencing across all worker-owned persistence surfaces verified on disposable PG `0012` with zero schema changes; `R-01` & `R-03` remain formally OPEN pending governance review; Migration `0013` remains unapplied on `supplier_contract_control` pending `PO-02`)*
 
 ---
 
-## 1. Just Completed — Task 23 (WP-07A `R-01` Lease Fencing & WP-07B `R-03` Atomic DLQ Persistence)
+## 1. Just Completed — Task 23A (Complete R-01 Worker Lease Fencing Remediation)
 
 - **Status:** **`PASS`** — zero Alembic migrations, zero schema changes, zero frontend changes, zero Dev DB modifications.
-- **WP-07A (`R-01`):** Added `StaleWorkerLeaseError`, PostgreSQL `clock_timestamp()` time consistency, and atomic `(worker_id, attempt_count, active_state, lease_expires_at > now)` fencing in `transition_job()`, `heartbeat()`, `pipeline.py`, and `worker.py`.
-- **WP-07B (`R-03`):** Wrapped terminal `FAILED` (`transition_job` + `save_attempt` + `append_dead_letter`), `RETRY_PENDING`, and `CANCELLED` transitions inside `atomic_batch()` with fencing.
-- **Verification:** `test_worker_fencing_and_atomic_dlq_23.py` (**4 / 4 PASSED** on disposable PG `0012`); full backend regression suite (**40 / 40 PASSED**).
-- **Deliverables:** `docs/architecture/task_23/SCC_TASK_23_R01_WORKER_LEASE_FENCING_IMPLEMENTATION.md`, `SCC_TASK_23_R03_ATOMIC_DLQ_IMPLEMENTATION.md`, `SCC_TASK_23_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
+- **Remediated Findings (`F-23A-01`–`F-23A-04`):** Added atomic `SELECT ... FOR UPDATE` `_assert_fenced_job_lock()` validation to `save_attempt()`, `append_audit()`, and `append_dead_letter()` in `postgres_store.py` (mirrored in `store.py`), fenced initial & final attempt writes in `worker.py`, fenced post-`fetch_page()` audit, post-`fetch_file()` DLQ, quarantine audit, and page-level DLQ writes in `pipeline.py`, and documented the complete 21-operation persistence-surface audit.
+- **Verification:** `test_worker_fencing_complete_persistence_23a.py` (**4 / 4 PASSED** on disposable PG `0012`); full 10-suite backend regression (**44 / 44 PASSED**, `0` failed, `0` skipped).
+- **Deliverables:** `docs/architecture/task_23a/SCC_TASK_23A_R01_COMPLETE_WORKER_FENCING_IMPLEMENTATION.md`, `SCC_TASK_23A_PERSISTENCE_SURFACE_AUDIT.md`, `SCC_TASK_23A_IMPLEMENTATION_AND_VERIFICATION_REPORT.md`.
 - **Risk Governance:** `R-01` & `R-03` recommended **`READY_FOR_CLOSURE_REVIEW`** (formally `OPEN` until independent review sign-off); `PO-02`–`PO-05` remain `PENDING_PO_APPROVAL`.
 
 ---

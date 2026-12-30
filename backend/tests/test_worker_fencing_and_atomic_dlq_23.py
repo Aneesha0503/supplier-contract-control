@@ -384,11 +384,11 @@ def test_03_wp07b_atomic_failed_job_dlq_rollback_and_retry_consistency(disposabl
         )
         orig_save_attempt = st.save_attempt
         calls = {"n": 0}
-        def _boom_on_second_save(att):
+        def _boom_on_second_save(att, **kw):
             calls["n"] += 1
             if calls["n"] == 2:
                 raise RuntimeError("Simulated DB failure on save_attempt(FAILED)")
-            return orig_save_attempt(att)
+            return orig_save_attempt(att, **kw)
         with patch.object(st, "save_attempt", side_effect=_boom_on_second_save):
             with pytest.raises(RuntimeError, match="Simulated DB failure on save_attempt"):
                 orch.run_once(tenant_id=org_2)

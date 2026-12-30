@@ -345,10 +345,49 @@ class InMemoryOrchestrationStore:
                     recovered.append(updated.model_copy(deep=True))
             return recovered
 
+    def _assert_fenced_job(
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        expected_worker_id: Optional[str],
+        expected_attempt_count: Optional[int],
+        require_active_lease: bool,
+        now: Optional[datetime] = None,
+    ) -> None:
+        if expected_worker_id is None and expected_attempt_count is None and not require_active_lease:
+            return
+        job = self._jobs.get(job_id)
+        if job is None or job.tenant_id != tenant_id:
+            raise KeyError(f"Job '{job_id}' not found for tenant '{tenant_id}'.")
+        self._validate_worker_lease(
+            job,
+            expected_worker_id=expected_worker_id,
+            expected_attempt_count=expected_attempt_count,
+            require_active_lease=require_active_lease,
+            ts=now or _now_dt(),
+        )
+
     # ── Attempts, Checkpoints, Idempotency, Dead Letters, Audits ─────────────
 
-    def save_attempt(self, attempt: JobAttemptDTO) -> None:
+    def save_attempt(
+        self,
+        attempt: JobAttemptDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         with self._lock:
+            self._assert_fenced_job(
+                tenant_id=attempt.tenant_id,
+                job_id=attempt.job_id,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=require_active_lease,
+                now=now,
+            )
             self._attempts = [a for a in self._attempts if a.attempt_id != attempt.attempt_id]
             self._attempts.append(attempt.model_copy(deep=True))
 
@@ -456,8 +495,24 @@ class InMemoryOrchestrationStore:
             self._record_versions.setdefault(rec_key, []).append(receipt)
             return classification, receipt.model_copy(deep=True)
 
-    def append_dead_letter(self, rec: DeadLetterRecordDTO) -> None:
+    def append_dead_letter(
+        self,
+        rec: DeadLetterRecordDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         with self._lock:
+            self._assert_fenced_job(
+                tenant_id=rec.tenant_id,
+                job_id=rec.job_id,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=require_active_lease,
+                now=now,
+            )
             self._dead_letters.append(rec.model_copy(deep=True))
 
     def list_dead_letters(self, *, tenant_id: str, job_id: Optional[str] = None) -> list[DeadLetterRecordDTO]:
@@ -467,8 +522,24 @@ class InMemoryOrchestrationStore:
                 items = [d for d in items if d.job_id == job_id]
             return items
 
-    def append_audit(self, event: SourceRetrievalAuditDTO) -> None:
+    def append_audit(
+        self,
+        event: SourceRetrievalAuditDTO,
+        *,
+        expected_worker_id: Optional[str] = None,
+        expected_attempt_count: Optional[int] = None,
+        require_active_lease: bool = False,
+        now: Optional[datetime] = None,
+    ) -> None:
         with self._lock:
+            self._assert_fenced_job(
+                tenant_id=event.tenant_id,
+                job_id=event.job_id,
+                expected_worker_id=expected_worker_id,
+                expected_attempt_count=expected_attempt_count,
+                require_active_lease=require_active_lease,
+                now=now,
+            )
             self._audits.append(event.model_copy(deep=True))
 
     def list_audits(self, *, tenant_id: str, job_id: Optional[str] = None) -> list[SourceRetrievalAuditDTO]:
