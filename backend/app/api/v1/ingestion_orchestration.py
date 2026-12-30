@@ -20,7 +20,24 @@ from app.modules.integrations.connectors.registry import (
     ConnectorRegistry,
     build_default_connector_registry,
 )
+from app.modules.correlation.engine import CrossSourceCorrelationEngine
+from app.modules.correlation.postgres_repository import PostgresCorrelationRepository
+from app.modules.integrations.orchestration.pipeline import IngestionProcessingPipeline
 from app.modules.integrations.orchestration.postgres_store import PostgresOrchestrationStore
+
+
+def build_production_ingestion_pipeline(
+    db: Session, store: PostgresOrchestrationStore
+) -> IngestionProcessingPipeline:
+    """Build production IngestionProcessingPipeline sharing `db` with PostgresCorrelationRepository(auto_commit=False).
+
+    Preserves Task 23B-R same-session ACID atomicity inside `store.atomic_batch()`.
+    """
+    corr_repo = PostgresCorrelationRepository(db, auto_commit=False)
+    return IngestionProcessingPipeline(
+        store=store,
+        correlation_engine=CrossSourceCorrelationEngine(corr_repo),
+    )
 from app.modules.integrations.orchestration.schemas import (
     CreateIngestionJobRequest,
     IngestionJobDTO,

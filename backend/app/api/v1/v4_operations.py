@@ -38,6 +38,78 @@ router = APIRouter(
 )
 
 
+@router.get("/summary")
+def api_get_v4_operations_summary(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    oid = current_user.organization_id
+    findings = db.scalars(select(V4FindingORM).where(V4FindingORM.organization_id == oid).order_by(V4FindingORM.created_at.desc())).all()
+    credits = db.scalars(select(V4CreditEntitlementORM).where(V4CreditEntitlementORM.organization_id == oid).order_by(V4CreditEntitlementORM.due_date)).all()
+    threads = db.scalars(select(V4CommunicationThreadORM).where(V4CommunicationThreadORM.organization_id == oid).order_by(V4CommunicationThreadORM.created_at.desc())).all()
+    rules = db.scalars(select(V4MonitoringRuleORM).where(V4MonitoringRuleORM.organization_id == oid).order_by(V4MonitoringRuleORM.rule_code)).all()
+    alerts = db.scalars(select(V4MonitoringAlertORM).where(V4MonitoringAlertORM.organization_id == oid).order_by(V4MonitoringAlertORM.triggered_at.desc())).all()
+    spend = db.scalars(select(V4SpendFactORM).where(V4SpendFactORM.organization_id == oid).order_by(V4SpendFactORM.period_month.desc())).all()
+    return make_response(
+        {
+            "findings": [
+                {
+                    "id": str(f.id),
+                    "findingCode": f.finding_code,
+                    "ruleId": f.rule_id,
+                    "scenarioCode": f.scenario_code,
+                    "severity": f.severity,
+                    "status": f.status,
+                    "financialExposureAmount": str(f.financial_exposure_amount),
+                    "currencyCode": f.currency_code,
+                    "explanation": f.explanation,
+                }
+                for f in findings
+            ],
+            "creditEntitlements": [
+                {
+                    "id": str(c.id),
+                    "entitlementCode": c.entitlement_code,
+                    "entitledAmount": str(c.entitled_amount),
+                    "appliedAmount": str(c.applied_amount),
+                    "remainingAmount": str(c.entitled_amount - c.applied_amount),
+                    "currencyCode": c.currency_code,
+                    "dueDate": c.due_date.isoformat(),
+                    "status": c.status,
+                }
+                for c in credits
+            ],
+            "communicationThreads": [
+                {"id": str(t.id), "threadCode": t.thread_code, "subject": t.subject, "channel": t.channel, "status": t.status}
+                for t in threads
+            ],
+            "monitoringRules": [
+                {"id": str(r.id), "ruleCode": r.rule_code, "name": r.name, "monitorType": r.monitor_type, "leadTimeDays": r.lead_time_days, "severity": r.severity}
+                for r in rules
+            ],
+            "monitoringAlerts": [
+                {"id": str(a.id), "subjectEntityType": a.subject_entity_type, "dueDate": a.due_date.isoformat(), "status": a.status, "alertMessage": a.alert_message}
+                for a in alerts
+            ],
+            "spendFacts": [
+                {
+                    "id": str(s.id),
+                    "periodMonth": s.period_month,
+                    "currencyCode": s.currency_code,
+                    "poCommittedAmount": str(s.po_committed_amount),
+                    "grnAcceptedAmount": str(s.grn_accepted_amount),
+                    "invoicedAmount": str(s.invoiced_amount),
+                    "creditedAmount": str(s.credited_amount),
+                    "paidAmount": str(s.paid_amount),
+                    "netReconciledSpend": str(s.invoiced_amount - s.credited_amount),
+                }
+                for s in spend
+            ],
+        }
+    )
+
+
 class CreateEvalRunAndFindingRequest(BaseModel):
     run_code: str = Field(..., min_length=2, max_length=80)
     finding_code: str = Field(..., min_length=2, max_length=80)

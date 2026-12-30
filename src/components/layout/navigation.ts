@@ -43,6 +43,14 @@ export const APP_NAVIGATION: NavItem[] = [
     shortDescription: 'Executive compliance, exposure and recovery posture',
   },
   {
+    label: 'V4 Command Center',
+    path: '/v4-command-center',
+    icon: Activity,
+    group: 'Overview & AI',
+    shortDescription: 'Live V4 Platform, 3-Tier Supplier MDM, A01 Credits & Global Automotive',
+    badge: 'V4',
+  },
+  {
     label: 'Conversational AI',
     path: '/ai-assistant',
     icon: Sparkles,

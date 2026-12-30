@@ -32,6 +32,64 @@ router = APIRouter(
 )
 
 
+@router.get("/summary")
+def api_get_v4_global_automotive_summary(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    set_rls_org_context(db, current_user.organization_id)
+    oid = current_user.organization_id
+    assets = db.scalars(select(V4MaintenanceAssetORM).where(V4MaintenanceAssetORM.organization_id == oid).order_by(V4MaintenanceAssetORM.asset_code)).all()
+    tariffs = db.scalars(select(V4TariffMeasureORM).where(V4TariffMeasureORM.organization_id == oid).order_by(V4TariffMeasureORM.measure_code)).all()
+    fx = db.scalars(select(V4FxRateSetORM).where(V4FxRateSetORM.organization_id == oid).order_by(V4FxRateSetORM.fixing_date.desc())).all()
+    sanctions = db.scalars(select(V4SanctionsScreeningORM).where(V4SanctionsScreeningORM.organization_id == oid).order_by(V4SanctionsScreeningORM.screened_at.desc())).all()
+    return make_response(
+        {
+            "assets": [
+                {"id": str(a.id), "assetCode": a.asset_code, "name": a.name, "assetCategory": a.asset_category, "criticality": a.criticality, "status": a.status}
+                for a in assets
+            ],
+            "tariffMeasures": [
+                {
+                    "id": str(t.id),
+                    "measureCode": t.measure_code,
+                    "hsCode": t.hs_code,
+                    "originCountryCode": t.origin_country_code,
+                    "destinationCountryCode": t.destination_country_code,
+                    "dutyRatePct": str(t.duty_rate_pct),
+                    "providerSource": t.provider_source,
+                    "sourceVersion": t.source_version,
+                    "validFrom": t.valid_from.isoformat(),
+                }
+                for t in tariffs
+            ],
+            "fxRates": [
+                {
+                    "id": str(r.id),
+                    "providerSource": r.provider_source,
+                    "pair": f"{r.base_currency_code}/{r.quote_currency_code}",
+                    "fixingDate": r.fixing_date.isoformat(),
+                    "exchangeRate": str(r.exchange_rate),
+                    "sourceVersion": r.source_version,
+                }
+                for r in fx
+            ],
+            "sanctionsScreenings": [
+                {
+                    "id": str(s.id),
+                    "screeningCode": s.screening_code,
+                    "listProvider": s.list_provider,
+                    "listVersion": s.list_version,
+                    "matchScore": str(s.match_score),
+                    "matchedName": s.matched_name,
+                    "reviewStatus": s.review_status,
+                }
+                for s in sanctions
+            ],
+        }
+    )
+
+
 class CreateAssetRequest(BaseModel):
     asset_code: str = Field(..., min_length=2, max_length=64)
     name: str = Field(..., min_length=2, max_length=200)

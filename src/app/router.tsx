@@ -22,6 +22,7 @@ import { ErpSimulatorPage } from '@/features/erp-simulator/ErpSimulatorPage'
 import { EmailSimulatorPage } from '@/features/email-simulator/EmailSimulatorPage'
 import { QmsSimulatorPage } from '@/features/qms-simulator/QmsSimulatorPage'
 import { DocumentSimulatorPage } from '@/features/document-simulator/DocumentSimulatorPage'
+import { V4CommandCenterPage } from '@/features/v4-command-center/V4CommandCenterPage'
 
 export const appRouter = createBrowserRouter([
   // Separate standalone external demo simulators (NOT native SCC modules)
@@ -47,6 +48,7 @@ export const appRouter = createBrowserRouter([
     element: <AppShell />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'v4-command-center', element: <V4CommandCenterPage /> },
       { path: 'ai-assistant', element: <ConversationalAiPage /> },
       { path: 'suppliers', element: <SuppliersPage /> },
       { path: 'suppliers/:supplierId', element: <SupplierDetailPage /> },
