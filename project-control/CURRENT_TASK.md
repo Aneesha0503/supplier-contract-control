@@ -1,7 +1,7 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `SCC_V4_100PCT_CANONICAL_SCHEMA_AND_BACKEND_COMPLETE` *(All 225/225 canonical V4 entities across all 21 domains now exist in PostgreSQL `0001_v4_baseline.py` [`247` app tables, `240` forced RLS, `0` unforced, `0` `scc_app` grant mismatches, `correlation_links` preserved]; `WP-27B` V4 RBAC/SoD/`audit_logs` complete; `WP-27C` `PostgresV4EvaluationRepository` wired into `supplier_assurance_eval.py`; unified `/api/v1/v4/domains` router & `v4DomainsApi.ts` client live)*
+**Workflow State:** `WP29A_COMPLETE_CONDITIONAL_HOLD_AWAITING_PO_03_PO_04_PO_08` *(Strictly read-only physical schema parity assessment between `MockEnv_SCC` [`06527b9`] and `SCC` [`c5615f6`] completed; 10 deliverables published under `docs/architecture/task_29a/`; computed 0 EXACT, 17 COMPATIBLE_WITH_TRANSFORMATION, 125 PARTIAL [88 generic envelopes], 7 SEMANTIC_MISMATCH, 933 column-level mismatches across 149 shared entities; zero code/DB mutations)*
 
 ---
 

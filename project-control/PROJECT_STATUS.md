@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **100% V4 Canonical Schema Coverage (`225 / 225` entities / `247` tables in single `0001_v4_baseline.py`), `WP-27B` (V4 RBAC/SoD/Audit), and `WP-27C` (PostgreSQL V4 Evaluation Persistence) Complete & Verified.**
+- **Current Phase:** **`WP-29A` Read-Only Physical Schema Parity Assessment (`MockEnv_SCC` vs. `SCC`) Complete (`CONDITIONAL HOLD`)** — 10 deliverables published under `docs/architecture/task_29a/`. Awaiting explicit Product Owner approval on `PO-03`, `PO-04`, and `PO-08` before starting `WP-29B` (dual-GUC tenant bridge + bespoke column alignment replacing SCC's `88` generic-envelope shared tables).
 - **Current Application State:** **V4-Complete Canonical Schema & Backend Foundation** (`247` application tables + `alembic_version` = `248` public tables covering **100% of all 21 V4 domains / 225 canonical entities**; `240` forced RLS tables / `0` unforced; `6` RBAC-hardened, audit-logged V4 FastAPI routers under `/api/v1/v4/*`; `PostgresV4EvaluationRepository` replacing `InMemoryEvaluationRepository`; `public.correlation_links` & `public.audit_logs` permanently preserved).
 - **Next Recommended Polish:** Frontend screen-by-screen unification onto `/api/v1/v4/*` and live domain explorer workbenches (`WP-28C`).
 
