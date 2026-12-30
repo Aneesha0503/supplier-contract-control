@@ -121,6 +121,8 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _imm("document_review_decisions", "Append-only human review decisions protected by trg_doc_review_decisions_append_only."),
     _imm("obligation_state_transitions", "Append-only obligation transition ledger protected by trg_obligation_transitions_immutable."),
     _imm("source_retrieval_audit", "Append-only connector retrieval audit log protected by trg_source_retrieval_audit_immutable."),
+    _imm("v4_document_versions", "Immutable V4 document version snapshots protected by trg_v4_doc_versions_immutable."),
+    _imm("v4_obligation_versions", "Immutable V4 obligation version snapshots protected by trg_v4_obl_versions_immutable."),
     # ── Category B: Governed Business Entities (56) ──────────────────────────
     _gov("approval_workflows", "Governed multi-step approval workflow state; no application DELETE."),
     _gov("assurance_cases", "10-state supplier assurance case lifecycle; no application DELETE."),
@@ -204,6 +206,12 @@ TABLE_PRIVILEGE_POLICY: tuple[TablePrivilegeSpec, ...] = (
     _gov("v4_supplier_legal_entities", "V4 regional supplier legal entities bridged to suppliers; no application DELETE."),
     _gov("v4_supplier_site_approvals", "V4 site/category/plant quality approvals & certifications; no application DELETE."),
     _gov("v4_supplier_sites", "V4 supplier manufacturing/service sites; no application DELETE."),
+    # ── V4 Wave 3: Multi-Party Contracts, Unified Lines & Amendments (5) ─────
+    _gov("v4_amendment_changes", "V4 typed structured amendment change sets (D05); no application DELETE."),
+    _gov("v4_amendment_signatories", "V4 signatory DoA verification records (A03); no application DELETE."),
+    _gov("v4_contract_lines", "V4 unified goods/services/hybrid contract lines (D04/X03); no application DELETE."),
+    _gov("v4_contract_parties", "V4 Rule 12 exclusive-arc multi-party contract roles; no application DELETE."),
+    _gov("v4_contract_pricing_terms", "V4 half-open effective-dated pricing terms (C01/L-04); no application DELETE."),
     # ── Category C: Ephemeral Operational & Auth Tables (3) ──────────────────
     _eph("idempotency_keys", "API idempotency response cache; written once per key, no UPDATE or DELETE in app code."),
     _eph("login_attempts", "Authentication brute-force rate-limit log; append-only reads/inserts in app code."),

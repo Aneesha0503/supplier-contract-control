@@ -2,7 +2,7 @@
 
 **Project:** SCC — Global Automotive Supplier Assurance Platform (*Supplier Contract Control*)  
 **Repository:** `https://github.com/Aneesha0503/supplier-contract-control.git`  
-**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | **V4 Wave 2 (`0015` 3-Tier Supplier Identity & MDM) — this push**  
+**Branch / Baseline:** `main` — Original code baseline `ad71a97` | Task 26 `dc422e8` | Task 26A `273a65e` | V4 Wave 1 `20e8ae6` | V4 Wave 2 `dc232eb` | **V4 Wave 3 (`0016` Multi-Party Contracts, Unified Lines, Half-Open Pricing, Typed Amendments & Doc Versions) — this push**  
 **Last Updated:** 2026-12-30  
 **Maintained By:** Antigravity (Execution & Engineering) | Reviewed By: ChatGPT (Architecture & Planning) | Governed By: Human Product Owner
 
@@ -10,7 +10,7 @@
 
 ## 1. Current Phase & Focus
 
-- **Current Phase:** **V4 Migration Wave 2 (`0015_v4_supplier_mdm` — 3-Tier Supplier Identity, Site Approvals & Human Merge Queue) Completed & Deployed to Dev DB** — Additive `v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_supplier_site_approvals`, `v4_supplier_identifiers`, and `v4_identity_merge_candidates` (`91` classified ORM tables, `92` public tables on `supplier_contract_control`) deployed cleanly with 1:1 deterministic backfill from existing `suppliers`, RLS `ENABLE`+`FORCE`, live `/api/v1/v4/suppliers/*` router, and TypeScript client. Ready for **Wave 3 (`0016`: V4 Document Versions, Contract Parties, Unified `contract_lines`, Typed `amendment_changes`, Obligation Versions)** next.
+- **Current Phase:** **V4 Migration Wave 3 (`0016_v4_contracts_docs`) Completed & Deployed to Dev DB** — Additive `v4_document_versions` (immutable + 1:1 backfill from `documents`), `v4_contract_parties` (V4 Rule 12 exclusive-arc CHECK), `v4_contract_lines` (`X03` hybrid), `v4_contract_pricing_terms` (half-open `[valid_from, valid_to)` `L-04`), `v4_amendment_changes` (`D05`), `v4_amendment_signatories` (`A03`), and `v4_obligation_versions` (immutable) (`98` classified ORM tables, `99` public tables on `supplier_contract_control`) deployed cleanly with RLS `ENABLE`+`FORCE`, live `/api/v1/v4/contracts/*` router, and TypeScript client. Ready for **Wave 4 (`0017`: Durable Assurance Evaluation Persistence, M:N `case_findings`, Credit Entitlement Ledger `A01`, Outbound Communication & Continuous Monitoring)** next.
 - **Migration `0012` Status on Dev DB:** **APPLIED & VERIFIED (`0012_ingestion_orchestration`, Task 17B, commit `4ca86dc`).** `GAP-01` is **CLOSED**.
 - **Migration `0013` Status:** **IMPLEMENTED AS CODE ARTIFACT & VERIFIED ON DISPOSABLE POSTGRESQL (`0013_correlation_persistence`, single head; Task 18B commit `49f9a9a`; Independent Review `ACCEPT WITH CONDITIONS`). NOT APPLIED TO `supplier_contract_control` (pending `PO-02`).**
 - **Next Gate:** Product Owner approval for **Task 18C (`PO-02`)** or authorization of Wave 0 no-migration hardening (`R-01`/`R-03`) & C01 live UI workbench wiring.

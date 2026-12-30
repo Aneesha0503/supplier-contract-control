@@ -1,15 +1,15 @@
 # SCC Current Task
 
 **Last Updated:** 2026-12-30  
-**Workflow State:** `V4_WAVE2_COMPLETE_READY_FOR_WAVE3_CONTRACTS_AND_LINES` *(Migrations `0013`, `0014`, and `0015_v4_supplier_mdm` verified on disposable PG and applied cleanly to `supplier_contract_control`; `92` public tables / `91` classified ORM tables; zero regressions across existing logic)*
+**Workflow State:** `V4_WAVE3_COMPLETE_READY_FOR_WAVE4_ASSURANCE_FINANCE_MONITORING` *(Migrations `0013`, `0014`, `0015`, and `0016_v4_contracts_docs` verified on disposable PG and applied cleanly to `supplier_contract_control`; `99` public tables / `98` classified ORM tables; zero regressions across existing logic)*
 
 ---
 
-## 1. Just Completed — V4 Wave 2 (Task 28 / Migration `0015` 3-Tier Supplier Identity & MDM)
+## 1. Just Completed — V4 Wave 3 (Task 30 / Migration `0016` Contracts, Docs & Obligations)
 
-- **Migration Applied to `supplier_contract_control`:** `0015_v4_supplier_mdm` (`6` new V4 tables: `v4_supplier_groups`, `v4_supplier_legal_entities`, `v4_supplier_sites`, `v4_supplier_site_approvals`, `v4_supplier_identifiers`, `v4_identity_merge_candidates`), 1:1 deterministic backfill from existing `suppliers`, RLS `ENABLE`+`FORCE`, `91/91` `db_privileges.py` parity.
-- **Backend & Frontend Code:** `backend/app/models/v4_supplier_mdm.py`, `backend/app/api/v1/v4_suppliers.py` (`/api/v1/v4/suppliers/*`), `src/types/v4SupplierMdm.ts`, `src/services/v4SupplierMdmApi.ts`, `backend/tests/test_v4_wave2_supplier_mdm_28.py` (`2/2 PASSED`).
-- **Next Wave Ready:** **Wave 3 (`0016`) — V4 Document Versions (`X12`), Contract Parties (`D15-SCH`), Unified `contract_lines` (`D04`/`X03`), Typed `amendment_changes` (`D05`), and Obligation Versions.**
+- **Migration Applied to `supplier_contract_control`:** `0016_v4_contracts_docs` (`7` new V4 tables: `v4_document_versions`, `v4_contract_parties`, `v4_contract_lines`, `v4_contract_pricing_terms`, `v4_amendment_changes`, `v4_amendment_signatories`, `v4_obligation_versions`), append-only triggers, V4 Rule 12 exclusive-arc CHECK, half-open `[valid_from, valid_to)` CHECK, RLS `ENABLE`+`FORCE`, `98/98` `db_privileges.py` parity.
+- **Backend & Frontend Code:** `backend/app/models/v4_contracts_docs.py`, `backend/app/api/v1/v4_contracts.py` (`/api/v1/v4/contracts/*`), `src/types/v4Contracts.ts`, `src/services/v4ContractsApi.ts`, `backend/tests/test_v4_wave3_contracts_docs_30.py` (`2/2 PASSED`).
+- **Next Wave Ready:** **Wave 4 (`0017`) — Durable V4 Assurance Evaluation (`GAP-03` closure + M:N `v4_case_findings`), `A01` Credit Entitlement Ledger (`v4_credit_entitlements`), Outbound Communication (`GAP-07`), Continuous Monitoring (`GAP-06`), and Governed Analytics (`GAP-08`).**
 
 ---
 
