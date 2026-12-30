@@ -43,7 +43,7 @@ This assessment establishes a complete, evidence-backed alignment between the au
 | `NOT_DEPLOYED` | **126** | Missing core/near-term V4 canonical entities |
 | `NOT_DEPLOYED_DEFERRED_PHASE_2C` | **39** | Deferred Phase 2C entities (`PO-05`) |
 
-Complete entity-by-entity matrix: [SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv](./SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv) (225 rows, 21 columns).
+Complete entity-by-entity matrix: [SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv](./SCC_V4_CANONICAL_SCHEMA_ALIGNMENT.csv) (225 rows, 21 columns — `existing_fields` corrected & independently validated in Task 21A: 60 mapped rows verified against Dev DB `0012` & ORM `Base.metadata`, 165 `MISSING`/`DEFERRED` rows intentionally `None`; see [SCC_TASK_21A_DOCUMENTATION_CORRECTION_REPORT.md](./SCC_TASK_21A_DOCUMENTATION_CORRECTION_REPORT.md)).
 
 ---
 
