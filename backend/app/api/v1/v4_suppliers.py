@@ -18,6 +18,7 @@ from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.v4_canonical_schemas import CanonicalSupplier
 from app.models.v4_supplier_mdm import (
     V4IdentityMergeCandidateORM,
     V4SupplierGroupORM,
@@ -107,8 +108,20 @@ def api_get_v4_supplier_hierarchy(
         .where(V4SupplierSiteApprovalORM.organization_id == current_user.organization_id)
         .order_by(V4SupplierSiteApprovalORM.valid_from.desc())
     ).all()
+    canon_suppliers = db.scalars(
+        select(CanonicalSupplier).order_by(CanonicalSupplier.supplier_number)
+    ).all()
     return make_response(
         {
+            "canonicalSuppliers": [
+                {
+                    "id": str(cs.id),
+                    "supplierNumber": cs.supplier_number,
+                    "legalName": cs.legal_name,
+                    "lifecycleStatus": cs.lifecycle_status,
+                }
+                for cs in canon_suppliers
+            ],
             "groups": [
                 {
                     "id": str(g.id),

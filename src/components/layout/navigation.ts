@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   Network,
   PackageCheck,
-  Plug,
   Scale,
   Settings,
   Sparkles,
@@ -18,11 +17,11 @@ import {
 } from 'lucide-react'
 
 export type NavGroup =
-  | 'Overview & AI'
-  | 'Supplier & Contract Intelligence'
-  | 'Assurance Engines'
-  | 'Cases & Recovery'
-  | 'Integrations & Governance'
+  | 'Executive Command Centre'
+  | 'Data Ingestion & Obligations'
+  | 'Compliance Assurance'
+  | 'Investigation & Recovery'
+  | 'Monitoring & Governance'
 
 export interface NavItem {
   label: string
@@ -34,130 +33,115 @@ export interface NavItem {
 }
 
 export const APP_NAVIGATION: NavItem[] = [
-  // Overview & AI
+  // Executive Command Centre
   {
     label: 'Executive Dashboard',
     path: '/',
     icon: LayoutDashboard,
-    group: 'Overview & AI',
-    shortDescription: 'Executive compliance, exposure and recovery posture',
+    group: 'Executive Command Centre',
+    shortDescription: 'Management reporting: compliance posture, financial exposure & recovery',
   },
+  // Data Ingestion & Obligations
   {
-    label: 'V4 7-Capability Hub',
-    path: '/v4-command-center',
-    icon: Activity,
-    group: 'Overview & AI',
-    shortDescription: 'End-to-end V4 flow across all 7 core product capabilities & 21 canonical schemas',
-    badge: 'V4',
-  },
-  {
-    label: 'Conversational AI',
-    path: '/ai-assistant',
-    icon: Sparkles,
-    group: 'Overview & AI',
-    shortDescription: 'Planned agentic investigator workspace (not yet connected)',
-  },
-  // Supplier & Contract Intelligence
-  {
-    label: 'Supplier Intelligence',
-    path: '/suppliers',
-    icon: Building2,
-    group: 'Supplier & Contract Intelligence',
-    shortDescription: 'Integrated supplier registry, discovered records, identity queue & provenance',
-  },
-  {
-    label: 'Contract Intelligence',
-    path: '/contracts',
-    icon: FileText,
-    group: 'Supplier & Contract Intelligence',
-    shortDescription: 'Contract registry, master mappings, obligations & planned version history',
-  },
-  {
-    label: 'Document Repository',
+    label: 'Documents & Extraction',
     path: '/documents',
     icon: FolderOpen,
-    group: 'Supplier & Contract Intelligence',
-    shortDescription: 'Controlled document metadata registry & planned extraction queue',
+    group: 'Data Ingestion & Obligations',
+    shortDescription: 'Discovered contracts, amendments & AI-assisted obligation extraction review',
   },
-  // Assurance Engines
   {
-    label: 'Goods Assurance',
+    label: 'Obligation Intelligence',
+    path: '/contracts',
+    icon: FileText,
+    group: 'Data Ingestion & Obligations',
+    shortDescription: 'Monitored contracts, effective amendments, clauses & contractual obligations',
+  },
+  {
+    label: 'Monitored Suppliers',
+    path: '/suppliers',
+    icon: Building2,
+    group: 'Data Ingestion & Obligations',
+    shortDescription: 'Automatically discovered supplier profiles, provenance & qualification status',
+  },
+  // Compliance Assurance
+  {
+    label: 'Goods Compliance',
     path: '/goods-assurance',
     icon: PackageCheck,
-    group: 'Assurance Engines',
-    shortDescription: 'PO, GRN, quality acceptance & invoice deterministic evaluation',
+    group: 'Compliance Assurance',
+    shortDescription: 'Scenario 1: Warranty replacements, quality rejections, PO/GRN & invoice checks',
   },
   {
-    label: 'Services Assurance',
+    label: 'Services Compliance',
     path: '/services-assurance',
     icon: Wrench,
-    group: 'Assurance Engines',
-    shortDescription: 'Maintenance work orders, SLA response & rate card evaluation',
+    group: 'Compliance Assurance',
+    shortDescription: 'Scenario 2: Preventive maintenance, work order completion & rate-card checks',
   },
   {
     label: 'Evidence Correlation',
     path: '/evidence-correlation',
     icon: Network,
-    group: 'Assurance Engines',
-    shortDescription: 'Live cross-system correlation links & financial evaluations',
+    group: 'Compliance Assurance',
+    shortDescription: 'Automated obligation-to-evidence matching across ERP, QMS, CMMS & invoices',
   },
-  // Cases & Recovery
-  {
-    label: 'Findings & Recovery',
-    path: '/obligations-recovery',
-    icon: Scale,
-    group: 'Cases & Recovery',
-    shortDescription: 'Monitored contractual obligations, findings & recovery posture',
-  },
+  // Investigation & Recovery
   {
     label: 'Assurance Cases',
     path: '/assurance-cases',
     icon: Briefcase,
-    group: 'Cases & Recovery',
-    shortDescription: 'Investigations, evidence verification, settlement & verified closure',
+    group: 'Investigation & Recovery',
+    shortDescription: 'Evidence-backed exception investigations, supplier clarifications & closure',
   },
   {
-    label: 'Workflows & Approvals',
+    label: 'Credits & Recovery',
+    path: '/obligations-recovery',
+    icon: Scale,
+    group: 'Investigation & Recovery',
+    shortDescription: 'Scenario 4: Unreceived supplier credits, rebates & recovery tracking',
+  },
+  {
+    label: 'Human Approvals',
     path: '/workflows',
     icon: GitPullRequestDraft,
-    group: 'Cases & Recovery',
-    shortDescription: 'Approval inbox, Segregation of Duties & escalations',
-  },
-  // Integrations & Governance
-  {
-    label: 'Integrations',
-    path: '/integrations',
-    icon: Plug,
-    group: 'Integrations & Governance',
-    shortDescription: 'Enterprise sources, unified mappings, events, checkpoints & quarantine',
+    group: 'Investigation & Recovery',
+    shortDescription: 'Human-in-the-loop approval inbox & Segregation of Duties governance',
   },
   {
-    label: 'Event Monitoring',
+    label: 'AI Investigator',
+    path: '/ai-assistant',
+    icon: Sparkles,
+    group: 'Investigation & Recovery',
+    shortDescription: 'Guided evidence explanation & discrepancy Q&A (Demo Simulation)',
+  },
+  // Monitoring & Governance
+  {
+    label: 'Continuous Monitoring',
     path: '/event-monitoring',
     icon: Activity,
-    group: 'Integrations & Governance',
-    shortDescription: 'Live enterprise business event ingestion & worker queue stream',
+    group: 'Monitoring & Governance',
+    shortDescription: 'Live business events, emerging compliance risks & exception alerts',
   },
   {
-    label: 'Audit Trail',
+    label: 'Compliance Audit Log',
     path: '/audit-trail',
     icon: History,
-    group: 'Integrations & Governance',
-    shortDescription: 'Immutable compliance, verification & approval log',
+    group: 'Monitoring & Governance',
+    shortDescription: 'Immutable audit ledger of automated checks & human approvals',
   },
   {
-    label: 'Settings',
+    label: 'Governance & Rules',
     path: '/settings',
     icon: Settings,
-    group: 'Integrations & Governance',
-    shortDescription: 'Platform connection, FastAPI auth, organization governance & rules catalog',
+    group: 'Monitoring & Governance',
+    shortDescription: 'Compliance rule thresholds, tenant isolation & platform configuration',
   },
 ]
 
 export const NAV_GROUPS: NavGroup[] = [
-  'Overview & AI',
-  'Supplier & Contract Intelligence',
-  'Assurance Engines',
-  'Cases & Recovery',
-  'Integrations & Governance',
+  'Executive Command Centre',
+  'Data Ingestion & Obligations',
+  'Compliance Assurance',
+  'Investigation & Recovery',
+  'Monitoring & Governance',
 ]

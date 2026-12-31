@@ -20,6 +20,11 @@ from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.v4_canonical_schemas import (
+    CanonicalAssuranceCase,
+    CanonicalEvaluationResult,
+    CanonicalEvaluationRun,
+)
 from app.models.v4_assurance_ops_analytics import (
     V4CaseFindingORM,
     V4CommunicationMessageORM,
@@ -52,8 +57,16 @@ def api_get_v4_operations_summary(
     rules = db.scalars(select(V4MonitoringRuleORM).where(V4MonitoringRuleORM.organization_id == oid).order_by(V4MonitoringRuleORM.rule_code)).all()
     alerts = db.scalars(select(V4MonitoringAlertORM).where(V4MonitoringAlertORM.organization_id == oid).order_by(V4MonitoringAlertORM.triggered_at.desc())).all()
     spend = db.scalars(select(V4SpendFactORM).where(V4SpendFactORM.organization_id == oid).order_by(V4SpendFactORM.period_month.desc())).all()
+    canon_eval_runs = db.scalars(select(CanonicalEvaluationRun)).all()
+    canon_eval_results = db.scalars(select(CanonicalEvaluationResult)).all()
+    canon_cases = db.scalars(select(CanonicalAssuranceCase)).all()
     return make_response(
         {
+            "canonicalAssurance": {
+                "evaluationRuns": len(canon_eval_runs),
+                "evaluationResults": len(canon_eval_results),
+                "assuranceCases": len(canon_cases),
+            },
             "findings": [
                 {
                     "id": str(f.id),

@@ -19,6 +19,11 @@ from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.v4_canonical_schemas import (
+    CanonicalContract,
+    CanonicalContractAmendment,
+    CanonicalContractVersion,
+)
 from app.models.v4_contracts_docs import (
     V4AmendmentChangeORM,
     V4AmendmentSignatoryORM,
@@ -102,9 +107,52 @@ def api_get_v4_contract_overview(
         )
         .order_by(V4ContractLineORM.line_number)
     ).all()
+    canon_contract = db.scalar(select(CanonicalContract).where(CanonicalContract.id == contract_id))
+    canon_versions = db.scalars(
+        select(CanonicalContractVersion)
+        .where(CanonicalContractVersion.contract_id == contract_id)
+        .order_by(CanonicalContractVersion.version_no)
+    ).all()
+    canon_amendments = db.scalars(
+        select(CanonicalContractAmendment)
+        .where(CanonicalContractAmendment.contract_id == contract_id)
+        .order_by(CanonicalContractAmendment.proposed_effective_date)
+    ).all()
     return make_response(
         {
             "contractId": str(contract_id),
+            "canonicalContract": (
+                {
+                    "id": str(canon_contract.id),
+                    "contractNumber": canon_contract.contract_number,
+                    "title": canon_contract.title,
+                    "contractFamily": canon_contract.contract_family,
+                    "currency": canon_contract.currency,
+                    "status": canon_contract.status,
+                }
+                if canon_contract
+                else None
+            ),
+            "canonicalVersions": [
+                {
+                    "id": str(cv.id),
+                    "versionNo": cv.version_no,
+                    "signatureStatus": cv.signature_status,
+                    "validFrom": cv.valid_from.isoformat(),
+                    "validTo": cv.valid_to.isoformat() if cv.valid_to else None,
+                }
+                for cv in canon_versions
+            ],
+            "canonicalAmendments": [
+                {
+                    "id": str(ca.id),
+                    "amendmentNumber": ca.amendment_number,
+                    "amendmentType": ca.amendment_type,
+                    "status": ca.status,
+                    "proposedEffectiveDate": ca.proposed_effective_date.isoformat(),
+                }
+                for ca in canon_amendments
+            ],
             "parties": [
                 {
                     "id": str(p.id),

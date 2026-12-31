@@ -21,6 +21,10 @@ from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models.entities import AuditLog
+from app.models.v4_canonical_schemas import (
+    CanonicalMaintenanceWorkOrder,
+    CanonicalRiskExposure,
+)
 from app.models.v4_global_automotive import (
     V4FxRateSetORM,
     V4MaintenanceAssetORM,
@@ -45,8 +49,33 @@ def api_get_v4_global_automotive_summary(
     tariffs = db.scalars(select(V4TariffMeasureORM).where(V4TariffMeasureORM.organization_id == oid).order_by(V4TariffMeasureORM.measure_code)).all()
     fx = db.scalars(select(V4FxRateSetORM).where(V4FxRateSetORM.organization_id == oid).order_by(V4FxRateSetORM.fixing_date.desc())).all()
     sanctions = db.scalars(select(V4SanctionsScreeningORM).where(V4SanctionsScreeningORM.organization_id == oid).order_by(V4SanctionsScreeningORM.screened_at.desc())).all()
+    canon_work_orders = db.scalars(
+        select(CanonicalMaintenanceWorkOrder).order_by(CanonicalMaintenanceWorkOrder.scheduled_date.desc())
+    ).all()
+    canon_risk_exposures = db.scalars(select(CanonicalRiskExposure)).all()
     return make_response(
         {
+            "canonicalGlobalAutomotive": {
+                "workOrders": [
+                    {
+                        "id": str(wo.id),
+                        "workOrderNo": wo.work_order_no,
+                        "workType": wo.work_type,
+                        "status": wo.status,
+                        "scheduledDate": wo.scheduled_date.isoformat(),
+                    }
+                    for wo in canon_work_orders
+                ],
+                "riskExposures": [
+                    {
+                        "id": str(re_.id),
+                        "exposureType": re_.exposure_type,
+                        "amount": str(re_.amount) if re_.amount is not None else None,
+                        "currency": re_.currency,
+                    }
+                    for re_ in canon_risk_exposures
+                ],
+            },
             "assets": [
                 {"id": str(a.id), "assetCode": a.asset_code, "name": a.name, "assetCategory": a.asset_category, "criticality": a.criticality, "status": a.status}
                 for a in assets

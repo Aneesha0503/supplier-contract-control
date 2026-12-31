@@ -211,10 +211,10 @@ export function DemoDocumentUploadDialog({
                   size="sm"
                   onClick={() => {
                     onOpenChange(false)
-                    navigate('/v4-command-center')
+                    navigate('/documents')
                   }}
                 >
-                  Open V4 7-Capability Flow
+                  Open Documents &amp; Extraction
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>

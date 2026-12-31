@@ -19,6 +19,10 @@ from app.core.audit import write_audit_log
 from app.core.database import get_db, set_rls_org_context
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
+from app.models.v4_canonical_schemas import (
+    CanonicalLegalEntity,
+    CanonicalSite,
+)
 from app.models.v4_platform_org_config import (
     V4ApprovalMatrixORM,
     V4BusinessUnitORM,
@@ -114,8 +118,38 @@ def api_get_v4_org_hierarchy(
         .where(V4SiteCalendarORM.organization_id == current_user.organization_id)
         .order_by(V4SiteCalendarORM.calendar_code)
     ).all()
+    canon_entities = db.scalars(
+        select(CanonicalLegalEntity).order_by(CanonicalLegalEntity.entity_code)
+    ).all()
+    canon_sites = db.scalars(
+        select(CanonicalSite).order_by(CanonicalSite.site_code)
+    ).all()
     return make_response(
         {
+            "canonicalOrganisation": {
+                "legalEntities": [
+                    {
+                        "id": str(le.id),
+                        "entityCode": le.entity_code,
+                        "legalName": le.legal_name,
+                        "registrationCountry": le.registration_country,
+                        "functionalCurrency": le.functional_currency,
+                        "isBuyer": le.is_buyer,
+                        "status": le.status,
+                    }
+                    for le in canon_entities
+                ],
+                "sites": [
+                    {
+                        "id": str(st.id),
+                        "siteCode": st.site_code,
+                        "name": st.name,
+                        "siteType": st.site_type,
+                        "status": st.status,
+                    }
+                    for st in canon_sites
+                ],
+            },
             "tenant": (
                 {
                     "id": str(tenant.id),

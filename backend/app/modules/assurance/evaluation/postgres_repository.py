@@ -1,8 +1,9 @@
-"""Durable PostgreSQL V4 Repository for Supplier Assurance Evaluation Engine (WP-27C).
+"""Durable PostgreSQL V4 Repository for Supplier Assurance Evaluation Engine (WP-30C Sub-Wave 7C-1).
 
-Replaces InMemoryEvaluationRepository in production FastAPI DI (`supplier_assurance_eval.py`)
-by persisting evaluation runs, findings, and audit events directly into the consolidated
-V4 PostgreSQL tables (`v4_evaluation_runs`, `v4_findings`, `audit_logs`) with full tenant RLS.
+Persists evaluation runs and findings directly into the canonical V4 `assurance` domain
+tables (`assurance.evaluation_runs`, `assurance.evaluation_results`) via `CanonicalV4Base`
+and writes compliance audit events to protected `public.audit_logs` (`ODD-04`) with full
+`app.current_tenant_id` forced RLS isolation.
 """
 from __future__ import annotations
 
@@ -16,7 +17,10 @@ from sqlalchemy.orm import Session
 
 from app.core.database import set_rls_org_context
 from app.models.entities import AuditLog
-from app.models.v4_assurance_ops_analytics import V4EvaluationRunORM, V4FindingORM
+from app.models.v4_canonical_schemas import (
+    CanonicalEvaluationResult,
+    CanonicalEvaluationRun,
+)
 from app.modules.assurance.evaluation.schemas import (
     AssuranceFinding,
     EvaluationAuditEvent,
@@ -26,7 +30,7 @@ from app.modules.assurance.evaluation.schemas import (
 
 
 class PostgresV4EvaluationRepository:
-    """Durable PostgreSQL implementation of SupplierAssuranceEvaluationRepository."""
+    """Durable canonical PostgreSQL implementation of SupplierAssuranceEvaluationRepository."""
 
     def __init__(self, db: Session) -> None:
         self._db = db
@@ -45,23 +49,25 @@ class PostgresV4EvaluationRepository:
             pass
 
         payload_json = result.model_dump(mode="json")
+        now_iso = datetime.now(timezone.utc).isoformat()
         run = self._db.scalar(
-            select(V4EvaluationRunORM).where(
-                V4EvaluationRunORM.organization_id == org_id,
-                V4EvaluationRunORM.run_code == result.evaluation_id,
+            select(CanonicalEvaluationRun).where(
+                CanonicalEvaluationRun.tenant_id == org_id,
+                CanonicalEvaluationRun.record_code == result.evaluation_id,
             )
         )
         if run is None:
-            run = V4EvaluationRunORM(
+            run = CanonicalEvaluationRun(
                 id=run_id,
-                organization_id=org_id,
-                run_code=result.evaluation_id,
-                engine_version="4.0.0",
-                rule_set_version=result.scope.value[:32],
+                tenant_id=org_id,
+                record_code=result.evaluation_id,
+                title=f"Evaluation {result.scope.value} ({result.target_identifier})",
                 status="COMPLETED",
-                started_at=datetime.now(timezone.utc),
-                completed_at=datetime.now(timezone.utc),
-                summary_json={
+                payload_json={
+                    "engine_version": "4.0.0",
+                    "rule_set_version": result.scope.value[:32],
+                    "started_at": now_iso,
+                    "completed_at": now_iso,
                     "input_fingerprint": result.provenance.input_fingerprint,
                     "scope": result.scope.value,
                     "target_identifier": result.target_identifier,
@@ -83,25 +89,30 @@ class PostgresV4EvaluationRepository:
                 .strip()
                 .upper()[:3]
             )
-            f_row = V4FindingORM(
+            sev = (f.severity.value if hasattr(f.severity, "value") else str(f.severity))[:24]
+            cat = (f.category.value if hasattr(f.category, "value") else str(f.category))[:32]
+            f_row = CanonicalEvaluationResult(
                 id=uuid4(),
-                organization_id=org_id,
-                evaluation_run_id=run.id,
-                finding_code=f.finding_id[:64],
-                rule_id=f.rule_id[:64],
-                scenario_code=(f.category.value if hasattr(f.category, "value") else str(f.category))[:32],
-                severity=(f.severity.value if hasattr(f.severity, "value") else str(f.severity))[:24],
-                financial_exposure_amount=exposure,
-                currency_code=currency,
-                explanation=f.summary or f.title,
-                status="OPEN",
+                tenant_id=org_id,
+                record_code=f.finding_id[:64],
+                decision_outcome=sev,
+                calculated_exposure=exposure,
+                payload_json={
+                    "evaluation_run_id": str(run.id),
+                    "rule_id": f.rule_id[:64],
+                    "scenario_code": cat,
+                    "severity": sev,
+                    "currency_code": currency,
+                    "explanation": f.summary or f.title,
+                    "status": "OPEN",
+                },
             )
             self._db.add(f_row)
 
         self._db.commit()
 
-    def _hydrate(self, run: V4EvaluationRunORM) -> Optional[SupplierAssuranceEvaluationResult]:
-        summary = run.summary_json or {}
+    def _hydrate(self, run: CanonicalEvaluationRun) -> Optional[SupplierAssuranceEvaluationResult]:
+        summary = run.payload_json or {}
         raw = summary.get("evaluation_result")
         if not isinstance(raw, dict):
             return None
@@ -113,9 +124,9 @@ class PostgresV4EvaluationRepository:
         org_id = self._org_uuid(tenant_id)
         set_rls_org_context(self._db, org_id)
         run = self._db.scalar(
-            select(V4EvaluationRunORM).where(
-                V4EvaluationRunORM.organization_id == org_id,
-                V4EvaluationRunORM.run_code == evaluation_id,
+            select(CanonicalEvaluationRun).where(
+                CanonicalEvaluationRun.tenant_id == org_id,
+                CanonicalEvaluationRun.record_code == evaluation_id,
             )
         )
         return self._hydrate(run) if run else None
@@ -126,12 +137,12 @@ class PostgresV4EvaluationRepository:
         org_id = self._org_uuid(tenant_id)
         set_rls_org_context(self._db, org_id)
         runs = self._db.scalars(
-            select(V4EvaluationRunORM)
-            .where(V4EvaluationRunORM.organization_id == org_id)
-            .order_by(V4EvaluationRunORM.started_at.desc())
+            select(CanonicalEvaluationRun).where(
+                CanonicalEvaluationRun.tenant_id == org_id,
+            )
         ).all()
-        for run in runs:
-            if (run.summary_json or {}).get("input_fingerprint") == input_fingerprint:
+        for run in reversed(runs):
+            if (run.payload_json or {}).get("input_fingerprint") == input_fingerprint:
                 res = self._hydrate(run)
                 if res is not None:
                     return res
@@ -147,12 +158,12 @@ class PostgresV4EvaluationRepository:
         org_id = self._org_uuid(tenant_id)
         set_rls_org_context(self._db, org_id)
         runs = self._db.scalars(
-            select(V4EvaluationRunORM)
-            .where(V4EvaluationRunORM.organization_id == org_id)
-            .order_by(V4EvaluationRunORM.started_at.desc())
+            select(CanonicalEvaluationRun).where(
+                CanonicalEvaluationRun.tenant_id == org_id,
+            )
         ).all()
         out: list[SupplierAssuranceEvaluationResult] = []
-        for run in runs:
+        for run in reversed(runs):
             res = self._hydrate(run)
             if res is None:
                 continue
@@ -196,7 +207,7 @@ class PostgresV4EvaluationRepository:
             actor_role=event.actor_role or "System",
             module="SUPPLIER_ASSURANCE_EVAL",
             action=event.action,
-            entity_type="v4_evaluation_runs",
+            entity_type="assurance.evaluation_runs",
             entity_ref=event.evaluation_id or event.target_identifier or "eval",
             outcome="Success",
             details=event.details or "",

@@ -24,7 +24,10 @@ from sqlalchemy.orm import Session
 from app.core.audit import write_audit_log
 from app.core.database import set_rls_org_context
 from app.core.security import CurrentUser
-from app.models.v4_assurance_ops_analytics import V4EvaluationRunORM, V4FindingORM
+from app.models.v4_canonical_schemas import (
+    CanonicalEvaluationResult,
+    CanonicalEvaluationRun,
+)
 from app.models.v4_core_domains_complete import (
     V4CommercialSchedulesORM,
     V4EvidenceAssessmentsORM,
@@ -62,16 +65,21 @@ def evaluate_v4_domain_rules(
 
     run_id = uuid4()
     run_code = f"V4-RULE-RUN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{run_id.hex[:6].upper()}"
-    run = V4EvaluationRunORM(
+    now_iso = datetime.now(timezone.utc).isoformat()
+    run = CanonicalEvaluationRun(
         id=run_id,
-        organization_id=organization_id,
-        run_code=run_code,
-        engine_version="4.0.0",
-        rule_set_version="v4-domain-rules",
+        tenant_id=organization_id,
+        record_code=run_code,
+        title=f"V4 Domain Rules ({', '.join(sorted(enabled))})",
         status="COMPLETED",
-        started_at=datetime.now(timezone.utc),
-        completed_at=datetime.now(timezone.utc),
-        summary_json={"as_of_date": eval_date.isoformat(), "scenarios": sorted(enabled)},
+        payload_json={
+            "engine_version": "4.0.0",
+            "rule_set_version": "v4-domain-rules",
+            "started_at": now_iso,
+            "completed_at": now_iso,
+            "as_of_date": eval_date.isoformat(),
+            "scenarios": sorted(enabled),
+        },
     )
     db.add(run)
     db.flush()
@@ -97,18 +105,21 @@ def evaluate_v4_domain_rules(
         exp_q = _quant(exposure)
         total_exposure += exp_q
         finding_code = f"{scenario}-{record_code[:24]}-{uuid4().hex[:6].upper()}"
-        finding = V4FindingORM(
+        finding = CanonicalEvaluationResult(
             id=uuid4(),
-            organization_id=organization_id,
-            evaluation_run_id=run.id,
-            finding_code=finding_code,
-            rule_id=rule_id,
-            scenario_code=scenario,
-            severity=severity,
-            financial_exposure_amount=exp_q,
-            currency_code=currency,
-            explanation=explanation,
-            status="OPEN",
+            tenant_id=organization_id,
+            record_code=finding_code,
+            decision_outcome=severity,
+            calculated_exposure=exp_q,
+            payload_json={
+                "evaluation_run_id": str(run.id),
+                "rule_id": rule_id,
+                "scenario_code": scenario,
+                "severity": severity,
+                "currency_code": currency,
+                "explanation": explanation,
+                "status": "OPEN",
+            },
         )
         db.add(finding)
         db.flush()
@@ -321,27 +332,29 @@ def evaluate_v4_domain_rules(
                     },
                 )
 
-    run.summary_json = {
+    summary_payload = {
+        **(run.payload_json or {}),
         "as_of_date": eval_date.isoformat(),
         "scenarios": sorted(enabled),
         "findings_count": len(findings_out),
         "total_exposure": str(_quant(total_exposure)),
     }
+    run.payload_json = summary_payload
     write_audit_log(
         db,
         organization_id=organization_id,
         actor=actor,
         module="V4_DOMAIN_RULES",
         action="V4_DETERMINISTIC_RULES_EXECUTED",
-        entity_type="v4_evaluation_runs",
-        entity_ref=run.run_code,
+        entity_type="assurance.evaluation_runs",
+        entity_ref=run.record_code or str(run.id),
         details=f"Executed V4 domain rules ({','.join(sorted(enabled))}): {len(findings_out)} findings, exposure={_quant(total_exposure)}",
-        after_state=run.summary_json,
+        after_state=summary_payload,
     )
     db.commit()
     return {
         "evaluationRunId": str(run.id),
-        "runCode": run.run_code,
+        "runCode": run.record_code,
         "asOfDate": eval_date.isoformat(),
         "scenariosEvaluated": sorted(enabled),
         "findingsCount": len(findings_out),
