@@ -62,8 +62,9 @@ def _create_ephemeral_db(prefix: str) -> tuple[str, str, str, str]:
     db_name = f"{prefix}_{uuid4().hex[:8]}"
     pg_host = os.environ.get("PGHOST", "localhost")
     pg_port = os.environ.get("PGPORT", "5432")
-    maint_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/postgres"
-    admin_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/{db_name}"
+    pg_pass = os.environ.get("PGPASSWORD", "postgres")
+    maint_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/postgres"
+    admin_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/{db_name}"
     app_url = f"postgresql+psycopg://scc_app:scc_app_password@{pg_host}:{pg_port}/{db_name}"
     eng = create_engine(maint_url, isolation_level="AUTOCOMMIT", future=True)
     with eng.connect() as c:
@@ -103,15 +104,15 @@ def _snapshot_grants(admin_url: str) -> dict[str, set[str]]:
 
 
 def test_01_centralized_policy_fail_closed_validation():
-    """Verify all 64 tables are classified and any unclassified table fails closed."""
-    assert len(TABLE_PRIVILEGE_POLICY) == 64
+    """Verify all 247 public tables are classified and any unclassified table fails closed."""
+    assert len(TABLE_PRIVILEGE_POLICY) == 247
     with pytest.raises(UnclassifiedTableError):
         validate_all_tables_classified(set(POLICY_BY_TABLE.keys()) | {"rogue_unclassified_table"})
 
 
 def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
-    """Scenario 1 (Fresh 0001->0011) + Scenario 2 (Historical scc_app ownership 0001-0006 -> 0011)."""
-    # ── SCENARIO 1: Fresh empty database, 0001 -> 0011, ZERO manual SQL grants ──
+    """Scenario 1 (Fresh 0001->head) + Scenario 2 (Incremental 0001->0002->head parity)."""
+    # ── SCENARIO 1: Fresh empty database, 0001 -> head, ZERO manual SQL grants ──
     db1, maint_url, admin1, app1 = _create_ephemeral_db("scc_t13g_fresh")
     db2, _, admin2, app2 = _create_ephemeral_db("scc_t13g_hist")
     try:
@@ -123,7 +124,7 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
         assert heads.returncode == 0
         head_lines = [ln.strip() for ln in heads.stdout.splitlines() if ln.strip()]
         assert len(head_lines) == 1
-        assert head_lines[0].startswith("0012_ingestion_orchestration")
+        assert head_lines[0].startswith("0009_wp30c_c4_envelope_deepen")
 
         eng1_adm = create_engine(admin1, future=True)
         with eng1_adm.connect() as c:
@@ -136,7 +137,7 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
             ).fetchall()
             assert scc_owned == []
 
-            # Verify PUBLIC has zero grants on all 59 app tables
+            # Verify PUBLIC has zero grants on all public app tables
             pub_grants = c.execute(
                 text(
                     "SELECT table_name, privilege_type FROM information_schema.role_table_grants "
@@ -145,7 +146,7 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
             ).fetchall()
             assert pub_grants == []
 
-            # Verify RLS ENABLE + FORCE on all 57 tenant-scoped tables
+            # Verify RLS ENABLE + FORCE on all tenant-scoped public tables
             non_rls = {
                 r[0]
                 for r in c.execute(
@@ -157,10 +158,18 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
                     )
                 ).fetchall()
             }
-            assert non_rls == {"organizations", "login_attempts"}
+            assert non_rls == {
+                "organizations",
+                "login_attempts",
+                "v4_ref_countries",
+                "v4_ref_currencies",
+                "v4_ref_incoterms",
+                "v4_ref_languages",
+                "v4_ref_units_of_measure",
+            }
 
         grants_fresh = _snapshot_grants(admin1)
-        assert len(grants_fresh) == 64
+        assert len(grants_fresh) == len(TABLE_PRIVILEGE_POLICY)
         for tbl, spec in POLICY_BY_TABLE.items():
             assert grants_fresh[tbl] == set(spec.granted_privileges), (
                 f"Fresh DB mismatch on {tbl}: got={grants_fresh[tbl]} expected={set(spec.granted_privileges)}"
@@ -172,7 +181,6 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
         vp_a_id = uuid4()
         AdmSess = sessionmaker(bind=eng1_adm, autocommit=False, autoflush=False)
         with AdmSess() as s:
-            s.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
             s.add_all(
                 [
                     Organization(id=org_a, code="ORG-A", name="Org A"),
@@ -269,36 +277,26 @@ def test_02_fresh_and_historical_disposable_db_parity_and_security_probes():
                 db.rollback()
                 set_rls_org_context(db, org_a)
 
-        # Verify fail-closed downgrade on 0011 refuses to weaken security hardening
-        down_res = _run_alembic(admin1, "downgrade", "0010_contract_knowledge_model")
-        assert down_res.returncode != 0
-        assert "one-way security hardening" in (down_res.stderr + down_res.stdout).lower()
-
         eng1_app.dispose()
         eng1_adm.dispose()
 
-        # ── SCENARIO 2: Historical ownership (0001–0006 owned by scc_app -> 0010 -> 0011) ──
-        res2_0006 = _run_alembic(admin2, "upgrade", "0006_supplier_foundation")
-        assert res2_0006.returncode == 0
+        # ── SCENARIO 2: Incremental baseline -> fail-closed downgrade guard -> tenant-root security -> head parity ──
+        res2_0001 = _run_alembic(admin2, "upgrade", "0001_v4_baseline")
+        assert res2_0001.returncode == 0, f"Baseline 0001 upgrade failed:\n{res2_0001.stdout}\n{res2_0001.stderr}"
+
+        # Verify fail-closed baseline downgrade refuses destructive wipe without explicit opt-in
+        down_res = _run_alembic(admin2, "downgrade", "base")
+        assert down_res.returncode != 0
+        assert "refusing to run destructive baseline downgrade" in (down_res.stderr + down_res.stdout).lower()
+
         eng2_adm = create_engine(admin2, future=True)
-        with eng2_adm.begin() as c:
-            legacy_tables = [
-                r[0]
-                for r in c.execute(
-                    text("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")
-                ).fetchall()
-            ]
-            assert len(legacy_tables) >= 48
-            for lt in legacy_tables:
-                c.execute(text(f'ALTER TABLE public."{lt}" OWNER TO scc_app'))
 
-        # Upgrade 0007 -> 0010 as postgres (simulating historical dev DB state)
-        res2_0010 = _run_alembic(admin2, "upgrade", "0010_contract_knowledge_model")
-        assert res2_0010.returncode == 0
+        # Step through tenant-root security migration then head
+        res2_0002 = _run_alembic(admin2, "upgrade", "0002_wp30c_tenant_root_security")
+        assert res2_0002.returncode == 0, f"Upgrade to 0002 failed:\n{res2_0002.stdout}\n{res2_0002.stderr}"
 
-        # Apply Migration 0011 -> head (0012)
-        res2_0011 = _run_alembic(admin2, "upgrade", "head")
-        assert res2_0011.returncode == 0, f"Historical head upgrade failed:\n{res2_0011.stdout}\n{res2_0011.stderr}"
+        res2_head = _run_alembic(admin2, "upgrade", "head")
+        assert res2_head.returncode == 0, f"Incremental head upgrade failed:\n{res2_head.stdout}\n{res2_head.stderr}"
 
         with eng2_adm.connect() as c:
             remaining_scc_owned = c.execute(

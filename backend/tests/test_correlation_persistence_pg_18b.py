@@ -68,19 +68,20 @@ def _run_alembic(db_url: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _create_ephemeral_db_at_0012() -> tuple[str, str, str, str]:
-    db_name = f"scc_t18b_0013_test_{uuid4().hex[:8]}"
+def _create_ephemeral_db_at_head() -> tuple[str, str, str, str]:
+    db_name = f"scc_t18b_head_test_{uuid4().hex[:8]}"
     pg_host = os.environ.get("PGHOST", "localhost")
     pg_port = os.environ.get("PGPORT", "5432")
-    maint_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/postgres"
-    admin_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/{db_name}"
+    pg_pass = os.environ.get("PGPASSWORD", "postgres")
+    maint_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/postgres"
+    admin_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/{db_name}"
     app_url = f"postgresql+psycopg://scc_app:scc_app_password@{pg_host}:{pg_port}/{db_name}"
     eng = create_engine(maint_url, isolation_level="AUTOCOMMIT", future=True)
     with eng.connect() as c:
         c.execute(text(f'CREATE DATABASE "{db_name}" OWNER postgres'))
     eng.dispose()
-    r12 = _run_alembic(admin_url, "upgrade", "0012_ingestion_orchestration")
-    assert r12.returncode == 0, f"Upgrade to 0012 failed:\n{r12.stdout}\n{r12.stderr}"
+    r_head = _run_alembic(admin_url, "upgrade", "head")
+    assert r_head.returncode == 0, f"Upgrade to head failed:\n{r_head.stdout}\n{r_head.stderr}"
     return db_name, maint_url, admin_url, app_url
 
 
@@ -271,11 +272,8 @@ def test_01_idempotency_key_entity_type_collision_regression():
 
 @pytest.fixture(scope="module")
 def disposable_pg_0013():
-    db_name, maint_url, admin_url, app_url = _create_ephemeral_db_at_0012()
+    db_name, maint_url, admin_url, app_url = _create_ephemeral_db_at_head()
     try:
-        r13 = _run_alembic(admin_url, "upgrade", "0013_correlation_persistence")
-        assert r13.returncode == 0, f"Upgrade 0012->0013 failed:\n{r13.stdout}\n{r13.stderr}"
-
         org_a, org_b = uuid4(), uuid4()
         proposer_a_id, rev1_a_id, rev2_a_id, user_b_id = uuid4(), uuid4(), uuid4(), uuid4()
         adm = create_engine(admin_url, future=True)
@@ -331,7 +329,7 @@ def test_02_migration_0013_schema_rls_grants_sod_triggers_downgrade_reupgrade(di
     # Verify single head & Base.metadata registration
     r_heads = _run_alembic(admin_url, "heads")
     assert r_heads.returncode == 0
-    assert r_heads.stdout.strip().startswith("0013_correlation_persistence")
+    assert r_heads.stdout.strip().startswith("0009_wp30c_c4_envelope_deepen")
     for tbl in ("cross_source_correlations", "cross_source_correlation_history", "cross_source_correlation_audit"):
         assert tbl in Base.metadata.tables
 
@@ -339,7 +337,7 @@ def test_02_migration_0013_schema_rls_grants_sod_triggers_downgrade_reupgrade(di
     with adm.connect() as c:
         all_tabs = {r[0] for r in c.execute(text("SELECT tablename FROM pg_tables WHERE schemaname='public'"))}
         specs = validate_all_tables_classified(all_tabs)
-        assert len(specs) == 67
+        assert len(specs) == len(all_tabs - {"alembic_version"})
 
         for t, exp_privs in [
             ("cross_source_correlations", ["INSERT", "SELECT", "UPDATE"]),
@@ -426,24 +424,35 @@ def test_02_migration_0013_schema_rls_grants_sod_triggers_downgrade_reupgrade(di
         for op_sql in (f"UPDATE {tbl} SET actor_name='tampered'", f"DELETE FROM {tbl}"):
             with pytest.raises(Exception):
                 with adm.begin() as c:
-                    c.execute(text("SET LOCAL app.rls_bypass = 'on'"))
                     c.execute(text(op_sql))
 
     app.dispose()
     adm.dispose()
 
-    # Dedicated clean downgrade/re-upgrade check on a second ephemeral DB so module fixture data stays intact
-    dn_db, dn_maint, dn_adm, _ = _create_ephemeral_db_at_0012()
+    # Dedicated clean incremental downgrade/re-upgrade check on a second ephemeral DB so module fixture data stays intact
+    dn_db, dn_maint, dn_adm, _ = _create_ephemeral_db_at_head()
     try:
-        assert _run_alembic(dn_adm, "upgrade", "0013_correlation_persistence").returncode == 0
-        assert _run_alembic(dn_adm, "downgrade", "0012_ingestion_orchestration").returncode == 0
+        assert _run_alembic(dn_adm, "downgrade", "0008_wp30c_c3_scc_backfill").returncode == 0
         eng_check = create_engine(dn_adm, future=True)
         with eng_check.connect() as c:
-            rem_tabs = [r[0] for r in c.execute(text("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'cross_source_correlation%'"))]
-            rem_fn = c.execute(text("SELECT count(*) FROM pg_proc WHERE proname='prevent_corr_append_only_mutation'")).scalar()
-            assert rem_tabs == [] and rem_fn == 0
+            cur_rev = c.execute(text("SELECT version_num FROM public.alembic_version")).scalar()
+            assert cur_rev == "0008_wp30c_c3_scc_backfill"
+            # Correlation tables & append-only trigger live in 0001_v4_baseline and must remain intact
+            corr_tabs = sorted(
+                r[0]
+                for r in c.execute(
+                    text("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'cross_source_correlation%'")
+                )
+            )
+            corr_fn = c.execute(text("SELECT count(*) FROM pg_proc WHERE proname='prevent_corr_append_only_mutation'")).scalar()
+            assert corr_tabs == [
+                "cross_source_correlation_audit",
+                "cross_source_correlation_history",
+                "cross_source_correlations",
+            ]
+            assert corr_fn == 1
         eng_check.dispose()
-        assert _run_alembic(dn_adm, "upgrade", "0013_correlation_persistence").returncode == 0
+        assert _run_alembic(dn_adm, "upgrade", "head").returncode == 0
     finally:
         _drop_ephemeral_db(dn_db, dn_maint)
 

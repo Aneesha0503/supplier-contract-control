@@ -1,0 +1,28 @@
+category,object_name,pg16_16_value,pg18_7_value,status,classification,notes
+AGGREGATE,schemas,14,14,MATCH,EXACT_MATCH,14 identical non-system schemas
+AGGREGATE,tables,150,150,MATCH,EXACT_MATCH,150 identical tables
+AGGREGATE,columns,1150,1150,MATCH,EXACT_MATCH,"1,150 identical columns"
+AGGREGATE,not_null_columns_is_nullable_NO,1007,1007,MATCH,EXACT_MATCH,Identical NOT NULL column count via information_schema.columns
+AGGREGATE,primary_keys (contype=p),150,150,MATCH,EXACT_MATCH,150 primary keys
+AGGREGATE,foreign_keys (contype=f),345,345,MATCH,EXACT_MATCH,345 foreign keys
+AGGREGATE,composite_tenant_foreign_keys,197,197,MATCH,EXACT_MATCH,Identical tenant-scoped composite FKs
+AGGREGATE,unique_constraints (contype=u),206,206,MATCH,EXACT_MATCH,206 unique constraints
+AGGREGATE,check_constraints (contype=c),103,103,MATCH,EXACT_MATCH,103 check constraints
+AGGREGATE,pg_constraint_not_null_rows (contype=n),0,1007,DIFF,EXPECTED VERSION DIFFERENCE,"PostgreSQL 18 stores NOT NULL constraints as explicit pg_constraint rows (contype='n'); PostgreSQL 16 stores the identical 1,007 NOT NULL constraints in pg_attribute.attnotnull"
+AGGREGATE,indexes,408,408,MATCH,EXACT_MATCH,408 identical indexes
+AGGREGATE,rls_enabled_tables,148,148,MATCH,EXACT_MATCH,148 RLS-enabled tables
+AGGREGATE,rls_forced_tables,148,148,MATCH,EXACT_MATCH,148 forced-RLS tables (0 unforced)
+AGGREGATE,rls_policies,148,148,MATCH,EXACT_MATCH,148 tenant isolation policies
+AGGREGATE,non_rls_tables,"platform.permissions,platform.tenants","platform.permissions,platform.tenants",MATCH,EXACT_MATCH,platform.permissions and platform.tenants
+AGGREGATE,append_only_triggers,4,4,MATCH,EXACT_MATCH,4 append-only triggers
+AGGREGATE,custom_app_routines,4,4,MATCH,EXACT_MATCH,4 public.app_* routines
+AGGREGATE,scc_app_table_grants,"{""SELECT"": 150}","{""SELECT"": 150}",MATCH,EXACT_MATCH,Identical scc_app SELECT grants across 150 tables
+AGGREGATE,default_acls,"[{""schema"": ""commercial"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""communication"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""contract"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""document"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""finance"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""maintenance"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""organisation"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""platform"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""procurement"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""quality"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""risk"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""supplier"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""trade"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}]","[{""schema"": ""commercial"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""communication"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""contract"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""document"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""finance"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""maintenance"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""organisation"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""platform"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""procurement"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""quality"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""risk"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""supplier"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}, {""schema"": ""trade"", ""objtype"": ""r"", ""acl"": ""{scc_app=r/postgres}""}]",MATCH,EXACT_MATCH,Identical pg_default_acl entries
+EXTENSION,btree_gist,1.7,1.8,DIFF,EXPECTED VERSION DIFFERENCE,Bundled extension version differs between PG 16.16 (1.7) and PG 18.7 (1.8)
+EXTENSION,pgcrypto,1.3,1.4,DIFF,EXPECTED VERSION DIFFERENCE,Bundled extension version differs between PG 16.16 (1.3) and PG 18.7 (1.4)
+EXTENSION,plpgsql,1.0,1.0,MATCH,EXACT_MATCH,Identical extension version
+OBJECT_DIFF_SUMMARY,all_1150_columns_object_diff,0 diffs,0 diffs,MATCH,EXACT_MATCH,"Zero column name/type/precision/nullability/default diffs across 1,150 columns"
+OBJECT_DIFF_SUMMARY,all_804_p_f_u_c_constraints_object_diff,0 diffs,0 diffs,MATCH,EXACT_MATCH,Zero PK/FK/UNIQUE/CHECK constraint diffs across 804 constraints
+OBJECT_DIFF_SUMMARY,all_408_indexes_object_diff,0 diffs,0 diffs,MATCH,EXACT_MATCH,Zero index definition diffs across 408 indexes
+OBJECT_DIFF_SUMMARY,all_148_rls_policies_object_diff,0 diffs,0 diffs,MATCH,EXACT_MATCH,Zero RLS policy definition diffs across 148 policies
+OBJECT_DIFF_SUMMARY,all_4_append_only_triggers_object_diff,0 diffs,0 diffs,MATCH,EXACT_MATCH,Zero trigger definition diffs across 4 append-only triggers

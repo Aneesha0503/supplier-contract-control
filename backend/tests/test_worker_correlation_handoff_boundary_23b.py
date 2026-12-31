@@ -51,20 +51,24 @@ def _run_alembic(db_url: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _create_ephemeral_db_at_0012() -> tuple[str, str, str, str]:
+def _create_ephemeral_db_at_head() -> tuple[str, str, str, str]:
     db_name = f"scc_t23b_bound_{uuid4().hex[:8]}"
     pg_host = os.environ.get("PGHOST", "localhost")
     pg_port = os.environ.get("PGPORT", "5432")
-    maint_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/postgres"
-    admin_url = f"postgresql+psycopg://postgres:postgres@{pg_host}:{pg_port}/{db_name}"
+    pg_pass = os.environ.get("PGPASSWORD", "postgres")
+    maint_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/postgres"
+    admin_url = f"postgresql+psycopg://postgres:{pg_pass}@{pg_host}:{pg_port}/{db_name}"
     app_url = f"postgresql+psycopg://scc_app:scc_app_password@{pg_host}:{pg_port}/{db_name}"
     eng = create_engine(maint_url, isolation_level="AUTOCOMMIT", future=True)
     with eng.connect() as c:
         c.execute(text(f'CREATE DATABASE "{db_name}" OWNER postgres'))
     eng.dispose()
-    r12 = _run_alembic(admin_url, "upgrade", "0012_ingestion_orchestration")
-    assert r12.returncode == 0, f"Upgrade to 0012 failed:\n{r12.stdout}\n{r12.stderr}"
+    r_head = _run_alembic(admin_url, "upgrade", "head")
+    assert r_head.returncode == 0, f"Upgrade to head failed:\n{r_head.stdout}\n{r_head.stderr}"
     return db_name, maint_url, admin_url, app_url
+
+
+_create_ephemeral_db_at_0012 = _create_ephemeral_db_at_head
 
 
 def _drop_ephemeral_db(db_name: str, maint_url: str) -> None:

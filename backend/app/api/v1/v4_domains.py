@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit_log
@@ -23,7 +23,24 @@ from app.core.db_privileges import POLICY_BY_TABLE, TablePrivilegeClass
 from app.core.schemas import ApiException, make_response
 from app.core.security import CurrentUser, get_current_user, require_permission
 from app.models import v4_core_domains_complete, v4_enterprise_domains_complete
+from app.models.v4_canonical_schemas import (
+    CANONICAL_21_DOMAIN_SCHEMAS,
+    CanonicalAssuranceCase,
+    CanonicalConfigurationSet,
+    CanonicalContract,
+    CanonicalDocumentAsset,
+    CanonicalEvidenceItem,
+    CanonicalMaintenanceWorkOrder,
+    CanonicalMetricSnapshot,
+    CanonicalObligation,
+    CanonicalQualityInspection,
+    CanonicalServiceEntry,
+    CanonicalSupplier,
+    SCC_8_OWNED_DOMAIN_SCHEMAS,
+    SHARED_13_DOMAIN_SCHEMAS,
+)
 from app.modules.assurance.v4_domain_rules import evaluate_v4_domain_rules
+from app.repositories.canonical_v4_repository import CanonicalV4Repository
 
 router = APIRouter(
     prefix="/v4/domains",
@@ -122,6 +139,271 @@ def api_run_v4_domain_rules(
         scenarios=payload.scenarios,
     )
     return make_response(result)
+
+
+@router.get("/canonical/summary")
+def api_get_canonical_21_domain_summary(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Live tenant-scoped summary across the 21 domain-qualified canonical V4 schemas (WP-30C Stage C5)."""
+    set_rls_org_context(db, current_user.organization_id)
+    counts = {
+        "supplier.suppliers": db.scalar(select(func.count()).select_from(CanonicalSupplier)) or 0,
+        "contract.contracts": db.scalar(select(func.count()).select_from(CanonicalContract)) or 0,
+        "document.document_assets": db.scalar(select(func.count()).select_from(CanonicalDocumentAsset)) or 0,
+        "procurement.service_entries": db.scalar(select(func.count()).select_from(CanonicalServiceEntry)) or 0,
+        "quality.inspections": db.scalar(select(func.count()).select_from(CanonicalQualityInspection)) or 0,
+        "maintenance.work_orders": db.scalar(select(func.count()).select_from(CanonicalMaintenanceWorkOrder)) or 0,
+        "obligation.obligations": db.scalar(select(func.count()).select_from(CanonicalObligation)) or 0,
+        "evidence.evidence_items": db.scalar(select(func.count()).select_from(CanonicalEvidenceItem)) or 0,
+        "assurance.assurance_cases": db.scalar(select(func.count()).select_from(CanonicalAssuranceCase)) or 0,
+        "configuration.configuration_sets": db.scalar(select(func.count()).select_from(CanonicalConfigurationSet)) or 0,
+        "analytics.metric_snapshots": db.scalar(select(func.count()).select_from(CanonicalMetricSnapshot)) or 0,
+    }
+    return make_response(
+        {
+            "schemaVersion": "4.0-canonical-21-domain",
+            "tenantId": str(current_user.organization_id),
+            "sharedSchemas": list(SHARED_13_DOMAIN_SCHEMAS),
+            "sccOwnedSchemas": list(SCC_8_OWNED_DOMAIN_SCHEMAS),
+            "totalDomainSchemas": len(CANONICAL_21_DOMAIN_SCHEMAS),
+            "tenantScopedCounts": counts,
+        }
+    )
+
+
+class CreateCanonicalObligationRequest(BaseModel):
+    record_code: str = Field(..., min_length=2, max_length=80)
+    title: str = Field(..., min_length=2, max_length=240)
+    status: str = Field(default="ACTIVE", max_length=32)
+    contract_id: Optional[UUID] = None
+    contract_version_id: Optional[UUID] = None
+    clause_ref: Optional[str] = Field(default=None, max_length=120)
+    payload_json: dict[str, Any] = Field(default_factory=dict)
+
+
+class CreateCanonicalEvidenceRequest(BaseModel):
+    record_code: str = Field(..., min_length=2, max_length=80)
+    title: str = Field(..., min_length=2, max_length=240)
+    status: str = Field(default="VERIFIED", max_length=32)
+    obligation_id: Optional[UUID] = None
+    provenance_hash: Optional[str] = Field(default=None, max_length=128)
+    payload_json: dict[str, Any] = Field(default_factory=dict)
+
+
+class CreateCanonicalAssuranceCaseRequest(BaseModel):
+    record_code: str = Field(..., min_length=2, max_length=80)
+    title: str = Field(..., min_length=2, max_length=240)
+    status: str = Field(default="OPEN", max_length=32)
+    supplier_id: Optional[UUID] = None
+    contract_id: Optional[UUID] = None
+    obligation_id: Optional[UUID] = None
+    claim_amount: Optional[Decimal] = None
+    payload_json: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.get("/canonical/workflows/overview")
+def api_get_canonical_workflows_overview(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Live tenant-scoped overview across all 11 canonical V4 business workflows (Wave 7B)."""
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    return make_response(repo.get_workflow_overview())
+
+
+@router.get("/canonical/suppliers")
+def api_list_canonical_suppliers(
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    items = repo.list_suppliers(limit=limit)
+    return make_response({"schema": "supplier", "table": "suppliers", "total": len(items), "items": items})
+
+
+@router.get("/canonical/contracts")
+def api_list_canonical_contracts(
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    items = repo.list_contracts(limit=limit)
+    return make_response({"schema": "contract", "table": "contracts", "total": len(items), "items": items})
+
+
+@router.get("/canonical/obligations")
+def api_list_canonical_obligations(
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    items = repo.list_obligations(limit=limit)
+    return make_response({"schema": "obligation", "table": "obligations", "total": len(items), "items": items})
+
+
+@router.post("/canonical/obligations", status_code=201)
+def api_create_canonical_obligation(
+    payload: CreateCanonicalObligationRequest,
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    created = repo.create_obligation(
+        record_code=payload.record_code.strip().upper(),
+        title=payload.title.strip(),
+        status=payload.status.strip().upper(),
+        contract_id=payload.contract_id,
+        contract_version_id=payload.contract_version_id,
+        clause_ref=payload.clause_ref,
+        payload_json=payload.payload_json,
+    )
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="CANONICAL_OBLIGATION",
+        action="CANONICAL_OBLIGATION_CREATED",
+        entity_type="obligation.obligations",
+        entity_ref=created["recordCode"] or created["id"],
+        details=f"Created canonical obligation {created['recordCode']} ({created['title']})",
+        after_state=created,
+    )
+    db.commit()
+    return make_response(created)
+
+
+@router.get("/canonical/evidence")
+def api_list_canonical_evidence(
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    items = repo.list_evidence_items(limit=limit)
+    return make_response({"schema": "evidence", "table": "evidence_items", "total": len(items), "items": items})
+
+
+@router.post("/canonical/evidence", status_code=201)
+def api_create_canonical_evidence(
+    payload: CreateCanonicalEvidenceRequest,
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    created = repo.create_evidence_item(
+        record_code=payload.record_code.strip().upper(),
+        title=payload.title.strip(),
+        status=payload.status.strip().upper(),
+        obligation_id=payload.obligation_id,
+        provenance_hash=payload.provenance_hash,
+        payload_json=payload.payload_json,
+    )
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="CANONICAL_EVIDENCE",
+        action="CANONICAL_EVIDENCE_CREATED",
+        entity_type="evidence.evidence_items",
+        entity_ref=created["recordCode"] or created["id"],
+        details=f"Created canonical evidence item {created['recordCode']} ({created['title']})",
+        after_state=created,
+    )
+    db.commit()
+    return make_response(created)
+
+
+@router.get("/canonical/assurance/cases")
+def api_list_canonical_assurance_cases(
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    items = repo.list_assurance_cases(limit=limit)
+    return make_response({"schema": "assurance", "table": "assurance_cases", "total": len(items), "items": items})
+
+
+@router.post("/canonical/assurance/cases", status_code=201)
+def api_create_canonical_assurance_case(
+    payload: CreateCanonicalAssuranceCaseRequest,
+    current_user: CurrentUser = Depends(require_permission("contract:create")),
+    db: Session = Depends(get_db),
+):
+    repo = CanonicalV4Repository(db, current_user.organization_id)
+    created = repo.create_assurance_case(
+        record_code=payload.record_code.strip().upper(),
+        title=payload.title.strip(),
+        status=payload.status.strip().upper(),
+        supplier_id=payload.supplier_id,
+        contract_id=payload.contract_id,
+        obligation_id=payload.obligation_id,
+        claim_amount=payload.claim_amount,
+        payload_json=payload.payload_json,
+    )
+    write_audit_log(
+        db,
+        organization_id=current_user.organization_id,
+        actor=current_user,
+        module="CANONICAL_ASSURANCE",
+        action="CANONICAL_ASSURANCE_CASE_CREATED",
+        entity_type="assurance.assurance_cases",
+        entity_ref=created["recordCode"] or created["id"],
+        details=f"Created canonical assurance case {created['recordCode']} ({created['title']})",
+        after_state=created,
+    )
+    db.commit()
+    return make_response(created)
+
+
+@router.get("/canonical/{schema_name}/{table_name}")
+def api_list_canonical_schema_records(
+    schema_name: str,
+    table_name: str,
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Read tenant-scoped rows directly from any of the 21 canonical V4 domain schemas under forced RLS."""
+    if schema_name not in CANONICAL_21_DOMAIN_SCHEMAS:
+        raise ApiException(status_code=404, code="UNKNOWN_V4_SCHEMA", message=f"Unknown V4 schema '{schema_name}'.")
+    if schema_name == "platform" and table_name == "tenants":
+        raise ApiException(
+            status_code=403,
+            code="TENANT_ROOT_ACCESS_RESTRICTED",
+            message="Direct access to platform.tenants is prohibited under Modified Option A.",
+        )
+
+    set_rls_org_context(db, current_user.organization_id)
+    exists = db.execute(
+        text("SELECT 1 FROM pg_tables WHERE schemaname = :s AND tablename = :t"),
+        {"s": schema_name, "t": table_name},
+    ).scalar_one_or_none()
+    if not exists:
+        raise ApiException(
+            status_code=404,
+            code="UNKNOWN_V4_TABLE",
+            message=f"Table '{schema_name}.{table_name}' does not exist.",
+        )
+
+    rows = db.execute(
+        text(f'SELECT row_to_json(t) FROM "{schema_name}"."{table_name}" t LIMIT :lim'),
+        {"lim": limit},
+    ).scalars().all()
+    total = db.execute(text(f'SELECT count(*) FROM "{schema_name}"."{table_name}"')).scalar_one()
+    return make_response(
+        {
+            "schema": schema_name,
+            "table": table_name,
+            "total": total,
+            "items": list(rows),
+        }
+    )
 
 
 @router.get("/{entity_table}")

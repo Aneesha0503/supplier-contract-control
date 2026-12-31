@@ -1,0 +1,15 @@
+catalog_dimension,pg18_7_verified_value,pg16_live_value,difference_classification,evidence_and_notes
+Schemas,14,NOT VERIFIED,BLOCKING FAILURE,Local Docker Desktop daemon offline; PG16 live execution required to close GATE-30C-01
+Tables,150,NOT VERIFIED,BLOCKING FAILURE,149 shared + 1 public.v4_simulation_state verified on PG18.7; PG16 NOT VERIFIED
+Columns,1150,NOT VERIFIED,BLOCKING FAILURE,"PG18.7 exact live column count = 1,150; PG16 NOT VERIFIED"
+Primary Keys,150,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 150; PG16 NOT VERIFIED
+Foreign Keys,345,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 345; PG16 NOT VERIFIED
+Unique Constraints,206,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 206; PG16 NOT VERIFIED
+Check Constraints,103,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 103; PG16 NOT VERIFIED
+Indexes,408,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 408; PG16 NOT VERIFIED
+Forced-RLS Tables,148,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 148 forced / 0 unforced; PG16 NOT VERIFIED
+Append-Only Triggers,4,NOT VERIFIED,BLOCKING FAILURE,PG18.7 = 4 triggers; PG16 NOT VERIFIED
+Extensions,"btree_gist, pgcrypto, plpgsql",NOT VERIFIED,COMPATIBILITY RISK,Must verify `pgcrypto` + `btree_gist` availability inside `postgres:16-alpine`
+NOT NULL Catalog Constraints (pg_constraint contype='n'),1007,NOT VERIFIED,EXPECTED VERSION DIFFERENCE,PostgreSQL 18 stores NOT NULL constraints in `pg_constraint` (`contype='n'`); PostgreSQL 16 does NOT (attnotnull only)
+Runtime Role scc_app SELECT Grants,SELECT on 150 tables,NOT VERIFIED,COMPATIBILITY RISK,Includes un-RLS-protected SELECT on `platform.tenants` (security finding SEC-30B-01)
+Fail-Closed RLS Under scc_app,contract.contracts=0,NOT VERIFIED,BLOCKING FAILURE,Verified 0 rows on PG18.7; must re-verify on PG16

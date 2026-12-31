@@ -123,34 +123,25 @@ def disposable_pg():
         conn.execute(text(f'CREATE DATABASE "{db_name}"'))
 
     try:
-        # 1. Initialize fresh disposable DB to 0009_document_extraction_history
-        res_0009 = _run_alembic(admin_db_url, "upgrade", "0009_document_extraction_history")
-        assert res_0009.returncode == 0, f"Alembic 0001-0009 failed:\n{res_0009.stdout}\n{res_0009.stderr}"
+        # 1. Initialize fresh disposable DB to current Alembic head (0001_v4_baseline -> head)
+        res_head = _run_alembic(admin_db_url, "upgrade", "head")
+        assert res_head.returncode == 0, f"Alembic upgrade head failed:\n{res_head.stdout}\n{res_head.stderr}"
 
         adm_eng = create_engine(admin_db_url, future=True)
         with adm_eng.connect() as conn:
             cur_rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            assert cur_rev == "0009_document_extraction_history"
+            assert cur_rev == "0009_wp30c_c4_envelope_deepen"
 
-        # 2. Apply Migration 0010 via Alembic inside disposable DB ONLY
-        res_0010 = _run_alembic(admin_db_url, "upgrade", "0010_contract_knowledge_model")
-        assert res_0010.returncode == 0, f"Alembic 0010 failed:\n{res_0010.stdout}\n{res_0010.stderr}"
-
-        with adm_eng.connect() as conn:
-            cur_rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            assert cur_rev == "0010_contract_knowledge_model"
-
-        # 3. Sync test runtime privileges (C2: must NOT restore revoked UPDATE/DELETE grants!)
+        # 2. Sync test runtime privileges (C2: must NOT restore revoked UPDATE/DELETE grants!)
         sync_test_runtime_privileges(adm_eng)
 
-        # 4. Seed two isolated tenants (Org A & Org B), suppliers, and users
+        # 3. Seed two isolated tenants (Org A & Org B), suppliers, and users
         org_a, org_b = uuid4(), uuid4()
         sup_a, sup_b = uuid4(), uuid4()
         lead_a_id, aud_a_id, vp_a_id, vp_b_id = uuid4(), uuid4(), uuid4(), uuid4()
 
         AdmSession = sessionmaker(bind=adm_eng, autocommit=False, autoflush=False)
         with AdmSession() as s:
-            s.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
             s.add_all(
                 [
                     Organization(id=org_a, code="ORG-A", name="Tenant A Manufacturing"),
@@ -595,7 +586,7 @@ def test_05_metadata_parity_trigger_isolation_downgrade_reupgrade_and_single_hea
     assert heads_res.returncode == 0
     head_lines = [ln.strip() for ln in heads_res.stdout.splitlines() if ln.strip()]
     assert len(head_lines) == 1
-    assert head_lines[0].startswith("0013_correlation_persistence")
+    assert head_lines[0].startswith("0009_wp30c_c4_envelope_deepen")
 
     # 2. Verify SQLAlchemy Base.metadata parity for all 4 new tables & additive obligations columns
     expected_tables = {
@@ -641,7 +632,7 @@ def test_05_metadata_parity_trigger_isolation_downgrade_reupgrade_and_single_hea
                 text(
                     "SELECT table_name, string_agg(privilege_type, ', ' ORDER BY privilege_type) "
                     "FROM information_schema.role_table_grants "
-                    "WHERE grantee = 'scc_app' AND table_name IN ("
+                    "WHERE grantee = 'scc_app' AND table_schema = 'public' AND table_name IN ("
                     "'contract_versions','audit_logs','obligation_state_transitions',"
                     "'contract_authority_resolutions','contracts','contract_amendments',"
                     "'obligations','document_obligation_candidates','contract_clauses','contract_conflicts') "
@@ -670,18 +661,18 @@ def test_05_metadata_parity_trigger_isolation_downgrade_reupgrade_and_single_hea
         pre_ctr_count = conn.execute(text("SELECT count(*) FROM public.contracts")).scalar_one()
         assert pre_ctr_count >= 1
 
-    # 5. Downgrade 0010 -> 0009 and verify ONLY 0010 objects are removed while 0008/0009 & data remain intact
-    down_res = _run_alembic(admin_url, "downgrade", "0009_document_extraction_history")
-    assert down_res.returncode == 0, f"Downgrade failed:\n{down_res.stdout}\n{down_res.stderr}"
+    # 5. Clean incremental downgrade head -> 0008 and verify baseline contract knowledge tables, triggers & data stay intact
+    down_res = _run_alembic(admin_url, "downgrade", "0008_wp30c_c3_scc_backfill")
+    assert down_res.returncode == 0, f"Downgrade head->0008 failed:\n{down_res.stdout}\n{down_res.stderr}"
 
     insp_after_down = inspect(adm_eng)
     db_tables_down = set(insp_after_down.get_table_names(schema="public"))
     for tbl in expected_tables:
-        assert tbl not in db_tables_down, f"{tbl} still present after downgrade"
+        assert tbl in db_tables_down, f"{tbl} unexpectedly missing after incremental downgrade"
     with adm_eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0009_document_extraction_history"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0008_wp30c_c3_scc_backfill"
         assert conn.execute(text("SELECT count(*) FROM public.contracts")).scalar_one() == pre_ctr_count
-        # 0008 and 0009 triggers must remain untouched
+        # Baseline immutability triggers must remain untouched
         preserved_triggers = {
             r[0]
             for r in conn.execute(
@@ -696,18 +687,17 @@ def test_05_metadata_parity_trigger_isolation_downgrade_reupgrade_and_single_hea
             "trg_doc_review_decisions_append_only",
             "trg_audit_logs_immutable",
         }
-        # Scoped 0010 function must be cleanly dropped
         assert (
             conn.execute(
                 text("SELECT count(*) FROM pg_proc WHERE proname = 'prevent_ck_append_only_mutation'")
             ).scalar_one()
-            == 0
+            == 1
         )
 
-    # 6. Re-upgrade 0009 -> 0010 and confirm clean single head
-    reup_res = _run_alembic(admin_url, "upgrade", "0010_contract_knowledge_model")
+    # 6. Re-upgrade 0008 -> head and confirm clean single head
+    reup_res = _run_alembic(admin_url, "upgrade", "head")
     assert reup_res.returncode == 0, f"Re-upgrade failed:\n{reup_res.stdout}\n{reup_res.stderr}"
     with adm_eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0010_contract_knowledge_model"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0009_wp30c_c4_envelope_deepen"
         assert conn.execute(text("SELECT count(*) FROM public.contracts")).scalar_one() == pre_ctr_count
     adm_eng.dispose()

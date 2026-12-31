@@ -216,7 +216,7 @@ class PostgresOrchestrationStore:
     def _bind_rls(self, tenant_id: Optional[str]) -> UUID:
         effective = tenant_id or self.default_tenant_id
         if not effective:
-            current = self.db.execute(text("SELECT current_setting('app.current_org_id', true)")).scalar()
+            current = self.db.execute(text("SELECT current_setting('app.current_tenant_id', true)")).scalar()
             if current:
                 return UUID(str(current))
             raise ValueError("tenant_id is required when no transaction-local RLS org context is active.")

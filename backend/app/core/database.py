@@ -16,14 +16,11 @@ logger = logging.getLogger("scc.core.database")
 _RLS_ORG_KEY = "_scc_rls_org_id"
 
 _SET_RLS_ORG_SQL = text(
-    "SELECT set_config('app.rls_bypass', 'off', true), "
-    "set_config('app.current_org_id', :org_id, true)"
+    "SELECT set_config('app.current_tenant_id', :org_id, true)"
 )
 _CLEAR_RLS_SQL = text(
-    "SELECT set_config('app.current_org_id', '', true), "
-    "set_config('app.rls_bypass', 'off', true)"
+    "SELECT set_config('app.current_tenant_id', '', true)"
 )
-_SET_RLS_BYPASS_SQL = text("SELECT set_config('app.rls_bypass', :val, true)")
 
 
 def _apply_rls_org_on_connection(connection: Connection, org_str: str) -> None:
@@ -76,8 +73,7 @@ def create_db_engine(url: str, **extra_kwargs: Any):
                     dbapi_connection.rollback()
                 cursor = dbapi_connection.cursor()
                 try:
-                    cursor.execute("RESET app.current_org_id")
-                    cursor.execute("RESET app.rls_bypass")
+                    cursor.execute("RESET app.current_tenant_id")
                 finally:
                     cursor.close()
                 if not in_autocommit:
@@ -150,16 +146,122 @@ def set_rls_org_context(db: Session, organization_id: Optional[UUID]) -> None:
         _apply_rls_org_on_connection(conn, org_str)
 
 
-def set_rls_bypass(db: Session, enabled: bool) -> None:
-    """Controlled internal bypass ONLY for system seed bootstrap & pre-auth login lookup.
+set_tenant_context = set_rls_org_context
 
-    Strictly transaction-local (``is_local=true``) and NEVER persisted across commits via
-    ``after_begin``. Callers performing multiple commits under bypass must re-enable it
-    explicitly inside each transaction.
+
+def resolve_login_principal(db: Session, email_norm: str) -> Optional[dict[str, Any]]:
+    """Resolve an active login principal via Modified Option A SECURITY DEFINER function.
+
+    On PostgreSQL, calls ``platform.resolve_login_principal(p_email)`` owned by the dedicated
+    minimally privileged non-superuser role ``scc_tenant_resolver_owner``. Never uses RLS bypass.
     """
-    if not _is_postgresql(db):
-        return
-    db.execute(_SET_RLS_BYPASS_SQL, {"val": "on" if enabled else "off"})
+    if not email_norm or not email_norm.strip():
+        return None
+    if _is_postgresql(db):
+        row = db.execute(
+            text("SELECT * FROM platform.resolve_login_principal(:email)"),
+            {"email": email_norm.strip().lower()},
+        ).mappings().first()
+        return dict(row) if row is not None else None
+
+    # SQLite fallback for isolated unit tests without PostgreSQL schemas
+    from sqlalchemy import select
+    from app.models.entities import Organization, User
+
+    user = db.execute(select(User).where(User.email == email_norm.strip().lower())).scalar_one_or_none()
+    if user is None:
+        return None
+    org = db.execute(select(Organization).where(Organization.id == user.organization_id)).scalar_one_or_none()
+    if org is None:
+        return None
+    return {
+        "user_id": user.id,
+        "tenant_id": org.id,
+        "tenant_key": org.code,
+        "tenant_name": org.name,
+        "tenant_status": "active",
+        "email": user.email,
+        "full_name": user.full_name,
+        "title": user.title,
+        "role": user.role,
+        "password_hash": user.password_hash,
+        "is_active": user.is_active,
+    }
+
+
+def resolve_tenant_for_authenticated_user(
+    db: Session, user_id: UUID, claimed_tenant_id: UUID
+) -> Optional[dict[str, Any]]:
+    """Authoritatively verify active user membership in a claimed active tenant."""
+    if _is_postgresql(db):
+        row = db.execute(
+            text(
+                "SELECT * FROM platform.resolve_tenant_for_authenticated_user(:user_id, :tenant_id)"
+            ),
+            {"user_id": user_id, "tenant_id": claimed_tenant_id},
+        ).mappings().first()
+        return dict(row) if row is not None else None
+
+    from sqlalchemy import select
+    from app.models.entities import Organization, User
+
+    user = db.execute(
+        select(User).where(
+            User.id == user_id,
+            User.organization_id == claimed_tenant_id,
+            User.is_active.is_(True),
+        )
+    ).scalar_one_or_none()
+    if user is None:
+        return None
+    org = db.execute(select(Organization).where(Organization.id == claimed_tenant_id)).scalar_one_or_none()
+    if org is None:
+        return None
+    return {
+        "tenant_id": org.id,
+        "tenant_key": org.code,
+        "tenant_name": org.name,
+        "tenant_status": "active",
+        "default_currency": org.default_currency,
+        "user_role": user.role,
+    }
+
+
+def resolve_tenant_for_platform_admin(
+    db: Session, actor_user_id: UUID, target_tenant_id: UUID
+) -> Optional[dict[str, Any]]:
+    """DB-verified PLATFORM_ADMIN target tenant resolution (no arbitrary cross-tenant lookup)."""
+    if _is_postgresql(db):
+        row = db.execute(
+            text(
+                "SELECT * FROM platform.resolve_tenant_for_platform_admin(:actor_id, :target_id)"
+            ),
+            {"actor_id": actor_user_id, "target_id": target_tenant_id},
+        ).mappings().first()
+        return dict(row) if row is not None else None
+
+    from sqlalchemy import select
+    from app.models.entities import Organization, User
+
+    actor = db.execute(
+        select(User).where(
+            User.id == actor_user_id,
+            User.role == "PLATFORM_ADMIN",
+            User.is_active.is_(True),
+        )
+    ).scalar_one_or_none()
+    if actor is None:
+        return None
+    org = db.execute(select(Organization).where(Organization.id == target_tenant_id)).scalar_one_or_none()
+    if org is None:
+        return None
+    return {
+        "tenant_id": org.id,
+        "tenant_key": org.code,
+        "tenant_name": org.name,
+        "tenant_status": "active",
+        "default_currency": org.default_currency,
+    }
 
 
 def _rollback_or_invalidate(db: Session, *, reason: str, prev_org: Optional[str]) -> None:

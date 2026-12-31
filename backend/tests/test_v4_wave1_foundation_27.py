@@ -89,8 +89,8 @@ def _drop_ephemeral_db(db_name: str, maint_url: str) -> None:
 def disposable_pg_0014():
     db_name, maint_url, admin_url, app_url = _create_ephemeral_db()
     try:
-        r_up = _run_alembic(admin_url, "upgrade", "0014_v4_platform_org_config")
-        assert r_up.returncode == 0, f"Upgrade to 0014 failed:\n{r_up.stdout}\n{r_up.stderr}"
+        r_up = _run_alembic(admin_url, "upgrade", "head")
+        assert r_up.returncode == 0, f"Upgrade to head failed:\n{r_up.stdout}\n{r_up.stderr}"
         yield {"admin_url": admin_url, "app_url": app_url}
     finally:
         _drop_ephemeral_db(db_name, maint_url)
@@ -98,10 +98,10 @@ def disposable_pg_0014():
 
 def test_01_migration_0014_downgrade_reupgrade_and_privilege_parity(disposable_pg_0014):
     admin_url = disposable_pg_0014["admin_url"]
-    r_down = _run_alembic(admin_url, "downgrade", "0013_correlation_persistence")
-    assert r_down.returncode == 0, f"Downgrade 0014->0013 failed:\n{r_down.stderr}"
-    r_reup = _run_alembic(admin_url, "upgrade", "0014_v4_platform_org_config")
-    assert r_reup.returncode == 0, f"Re-upgrade 0013->0014 failed:\n{r_reup.stderr}"
+    r_down = _run_alembic(admin_url, "downgrade", "0008_wp30c_c3_scc_backfill")
+    assert r_down.returncode == 0, f"Downgrade head->0008 failed:\n{r_down.stderr}"
+    r_reup = _run_alembic(admin_url, "upgrade", "head")
+    assert r_reup.returncode == 0, f"Re-upgrade 0008->head failed:\n{r_reup.stderr}"
 
     adm = create_engine(admin_url, future=True)
     with adm.connect() as c:
@@ -111,7 +111,7 @@ def test_01_migration_0014_downgrade_reupgrade_and_privilege_parity(disposable_p
             ).scalars().all()
         )
         specs = validate_all_tables_classified(tbls)
-        assert len(specs) == 85, f"Expected 85 classified application tables, got {len(specs)}"
+        assert len(specs) == len(tbls - {"alembic_version"}), f"Expected all public tables classified, got {len(specs)}"
         assert (tbls - {"alembic_version"}).issubset(set(Base.metadata.tables.keys()))
 
         # Verify seeded reference data
@@ -202,9 +202,22 @@ def test_03_fastapi_v4_foundation_endpoints_end_to_end(disposable_pg_0014):
 
     org_id = uuid4()
     corp_id = uuid4()
+    actor_id = uuid4()
     with AdmSess() as s:
+        from app.models.entities import User
         s.add(Organization(id=org_id, name="Auto OEM Global", code=f"OEM-{org_id.hex[:6]}"))
         s.flush()
+        s.add(
+            User(
+                id=actor_id,
+                organization_id=org_id,
+                email=f"v4.admin.{actor_id.hex[:6]}@oem.local",
+                full_name="V4 Admin",
+                title="Org Admin",
+                role="ORG_ADMIN",
+                password_hash="x",
+            )
+        )
         s.add(V4TenantORM(id=org_id, organization_id=org_id, tenant_key=f"T-{org_id.hex[:6]}", name="Auto OEM Global"))
         s.add(
             V4CorporateOrganisationORM(
@@ -219,13 +232,13 @@ def test_03_fastapi_v4_foundation_endpoints_end_to_end(disposable_pg_0014):
         s.commit()
 
     fake_user = CurrentUser(
-        id=uuid4(),
+        id=actor_id,
         organization_id=org_id,
         home_organization_id=org_id,
-        email="v4.admin@oem.local",
+        email=f"v4.admin.{actor_id.hex[:6]}@oem.local",
         full_name="V4 Admin",
-        title="VP Procurement",
-        role="ADMIN",
+        title="Org Admin",
+        role="ORG_ADMIN",
         jti=uuid4().hex,
         token_exp=datetime.now(timezone.utc) + timedelta(hours=1),
     )

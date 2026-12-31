@@ -1,6 +1,6 @@
 """FastAPI Router for SCC V4 Wave 2 — 3-Tier Supplier Identity, Site Approvals & Merge Queue.
 
-Mounted at `/api/v1/v4/suppliers`. Backed 100% by PostgreSQL with tenant RLS (`app.current_org_id`).
+Mounted at `/api/v1/v4/suppliers`. Backed 100% by PostgreSQL with tenant RLS (`app.current_tenant_id`).
 """
 from __future__ import annotations
 

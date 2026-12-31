@@ -1,7 +1,7 @@
 """FastAPI Router for SCC V4 Wave 3 — Multi-Party Contracts, Unified Lines (X03),
 Effective-Dated Pricing (C01/L-04), Typed Amendment Changes (D05), Signatories (A03) & Document Versions (X12).
 
-Mounted at `/api/v1/v4/contracts`. Backed 100% by PostgreSQL with tenant RLS (`app.current_org_id`).
+Mounted at `/api/v1/v4/contracts`. Backed 100% by PostgreSQL with tenant RLS (`app.current_tenant_id`).
 """
 from __future__ import annotations
 

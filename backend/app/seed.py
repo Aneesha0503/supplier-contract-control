@@ -16,7 +16,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import SessionLocal, clear_rls_context, set_rls_bypass
+from app.core.database import SessionLocal, clear_rls_context, set_rls_org_context
 from app.core.security import hash_password
 from app.models.services import ServiceRateCard, ServiceSlaDefinition
 from app.models.entities import (
@@ -57,11 +57,10 @@ USER_ORGB_VP_ID = UUID("20000000-0000-4000-8000-000000000099")
 
 
 def seed_database(db: Session) -> None:
-    set_rls_bypass(db, True)
     try:
+        set_rls_org_context(db, ORG_A_ID)
         _seed_database_inner(db)
-        # Bypass is strictly transaction-local; _seed_database_inner commits above.
-        set_rls_bypass(db, True)
+        set_rls_org_context(db, ORG_A_ID)
         _seed_services_contract_terms_idempotent(db)
     finally:
         clear_rls_context(db)

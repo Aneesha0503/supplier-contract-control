@@ -2,7 +2,7 @@
 A01/X15 Credit Entitlements & Applications, Outbound Communication (GAP-07),
 Continuous Monitoring (GAP-06), and Governed Spend Facts (GAP-08/D12).
 
-Mounted at `/api/v1/v4/operations`. Backed 100% by PostgreSQL with tenant RLS (`app.current_org_id`).
+Mounted at `/api/v1/v4/operations`. Backed 100% by PostgreSQL with tenant RLS (`app.current_tenant_id`).
 """
 from __future__ import annotations
 

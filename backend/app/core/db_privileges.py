@@ -21,6 +21,23 @@ from enum import StrEnum
 
 
 APP_RUNTIME_ROLE = "scc_app"
+TENANT_RESOLVER_OWNER_ROLE = "scc_tenant_resolver_owner"
+PLATFORM_TENANT_RESOLVER_FUNCTIONS: tuple[str, ...] = (
+    "platform.resolve_login_principal(text)",
+    "platform.resolve_tenant_for_authenticated_user(uuid, uuid)",
+    "platform.resolve_tenant_for_platform_admin(uuid, uuid)",
+)
+RESTRICTED_NO_DIRECT_APP_ACCESS_TABLES: tuple[str, ...] = ("platform.tenants",)
+SHARED_13_DOMAIN_SCHEMAS: tuple[str, ...] = (
+    "platform", "organisation", "commercial", "supplier", "document",
+    "contract", "procurement", "quality", "maintenance", "finance",
+    "trade", "risk", "communication",
+)
+SCC_8_OWNED_DOMAIN_SCHEMAS: tuple[str, ...] = (
+    "integration", "mapping", "obligation", "evidence",
+    "assurance", "monitoring", "configuration", "analytics",
+)
+CANONICAL_21_DOMAIN_SCHEMAS: tuple[str, ...] = SHARED_13_DOMAIN_SCHEMAS + SCC_8_OWNED_DOMAIN_SCHEMAS
 
 
 class TablePrivilegeClass(StrEnum):

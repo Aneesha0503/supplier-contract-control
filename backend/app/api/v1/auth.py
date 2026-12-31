@@ -4,7 +4,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit_log
-from app.core.database import get_db, set_rls_bypass, set_rls_org_context
+from app.core.database import (
+    get_db,
+    resolve_login_principal,
+    resolve_tenant_for_authenticated_user,
+    resolve_tenant_for_platform_admin,
+    set_rls_org_context,
+)
 from app.core.schemas import ApiException, ApiModel, make_response
 from app.core.security import (
     ROLE_LABELS,
@@ -35,41 +41,38 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     try:
         check_login_rate_limit(db, email=email_norm, client_ip=client_ip)
     except ApiException:
-        # Audit rate-limit block if account exists
-        set_rls_bypass(db, True)
-        try:
-            existing_user = db.execute(select(User).where(User.email == email_norm)).scalar_one_or_none()
-            if existing_user is not None:
-                write_audit_log(
-                    db,
-                    organization_id=existing_user.organization_id,
-                    actor=None,
-                    module="Settings",
-                    action="USER_LOGIN_RATE_LIMITED",
-                    entity_type="User",
-                    entity_ref=email_norm,
-                    outcome="Rejected",
-                    details=f"Login rate limit triggered for {email_norm} from IP {client_ip}.",
-                )
-                db.commit()
-        finally:
-            set_rls_bypass(db, False)
-        raise
-
-    # 2. Controlled pre-auth lookup by email (user's org_id is not yet known)
-    set_rls_bypass(db, True)
-    try:
-        user = db.execute(select(User).where(User.email == email_norm)).scalar_one_or_none()
-    finally:
-        set_rls_bypass(db, False)
-
-    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
-        record_login_attempt(db, email=email_norm, client_ip=client_ip, succeeded=False)
-        if user is not None:
-            set_rls_org_context(db, user.organization_id)
+        # Audit rate-limit block via narrowly scoped SECURITY DEFINER resolver (zero RLS bypass)
+        existing_principal = resolve_login_principal(db, email_norm)
+        if existing_principal is not None:
+            set_rls_org_context(db, existing_principal["tenant_id"])
             write_audit_log(
                 db,
-                organization_id=user.organization_id,
+                organization_id=existing_principal["tenant_id"],
+                actor=None,
+                module="Settings",
+                action="USER_LOGIN_RATE_LIMITED",
+                entity_type="User",
+                entity_ref=email_norm,
+                outcome="Rejected",
+                details=f"Login rate limit triggered for {email_norm} from IP {client_ip}.",
+            )
+            db.commit()
+        raise
+
+    # 2. Controlled pre-auth lookup via Modified Option A SECURITY DEFINER resolver
+    principal = resolve_login_principal(db, email_norm)
+
+    if (
+        principal is None
+        or not principal["is_active"]
+        or not verify_password(payload.password, principal["password_hash"])
+    ):
+        record_login_attempt(db, email=email_norm, client_ip=client_ip, succeeded=False)
+        if principal is not None:
+            set_rls_org_context(db, principal["tenant_id"])
+            write_audit_log(
+                db,
+                organization_id=principal["tenant_id"],
                 actor=None,
                 module="Settings",
                 action="USER_LOGIN_FAILED",
@@ -85,38 +88,38 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
             message="Invalid email or password.",
         )
 
-    set_rls_org_context(db, user.organization_id)
+    set_rls_org_context(db, principal["tenant_id"])
     record_login_attempt(db, email=email_norm, client_ip=client_ip, succeeded=True)
 
     token, expires_in, jti, token_exp = create_access_token(
-        user_id=user.id,
-        organization_id=user.organization_id,
-        email=user.email,
-        full_name=user.full_name,
-        role=user.role,
+        user_id=principal["user_id"],
+        organization_id=principal["tenant_id"],
+        email=principal["email"],
+        full_name=principal["full_name"],
+        role=principal["role"],
     )
 
     actor = CurrentUser(
-        id=user.id,
-        organization_id=user.organization_id,
-        home_organization_id=user.organization_id,
-        email=user.email,
-        full_name=user.full_name,
-        title=user.title,
-        role=user.role,
+        id=principal["user_id"],
+        organization_id=principal["tenant_id"],
+        home_organization_id=principal["tenant_id"],
+        email=principal["email"],
+        full_name=principal["full_name"],
+        title=principal["title"],
+        role=principal["role"],
         jti=jti,
         token_exp=token_exp,
     )
     write_audit_log(
         db,
-        organization_id=user.organization_id,
+        organization_id=principal["tenant_id"],
         actor=actor,
         module="Settings",
         action="USER_LOGIN",
         entity_type="User",
-        entity_ref=user.email,
+        entity_ref=principal["email"],
         outcome="Success",
-        details=f"JWT session (jti={str(jti)[:8]}) issued for {user.email} ({actor.role_label}) from {client_ip}.",
+        details=f"JWT session (jti={str(jti)[:8]}) issued for {principal['email']} ({actor.role_label}) from {client_ip}.",
     )
     db.commit()
 
@@ -180,9 +183,16 @@ def logout(
 
 @router.get("/auth/me")
 def get_me(current_user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)):
-    org = db.execute(
-        select(Organization).where(Organization.id == current_user.organization_id)
-    ).scalar_one()
+    if current_user.is_cross_tenant_admin:
+        tenant = resolve_tenant_for_platform_admin(db, current_user.id, current_user.organization_id)
+    else:
+        tenant = resolve_tenant_for_authenticated_user(db, current_user.id, current_user.organization_id)
+    if tenant is None:
+        raise ApiException(
+            status_code=401,
+            code="TENANT_RESOLUTION_FAILED",
+            message="Authenticated tenant context could not be verified.",
+        )
 
     return make_response(
         {
@@ -196,8 +206,8 @@ def get_me(current_user: CurrentUser = Depends(get_current_user), db: Session = 
             "organizationId": str(current_user.organization_id),
             "homeOrganizationId": str(current_user.home_organization_id),
             "isCrossTenantAdmin": current_user.is_cross_tenant_admin,
-            "organizationCode": org.code,
-            "organizationName": org.name,
+            "organizationCode": tenant["tenant_key"],
+            "organizationName": tenant["tenant_name"],
             "permissions": sorted(ROLE_PERMISSIONS.get(current_user.role, set())),
         }
     )
@@ -209,9 +219,19 @@ def get_my_organization_hierarchy(
     db: Session = Depends(get_db),
 ):
     """Strict multi-tenant isolation: only returns the active authorized organization hierarchy."""
+    if current_user.is_cross_tenant_admin:
+        tenant = resolve_tenant_for_platform_admin(db, current_user.id, current_user.organization_id)
+    else:
+        tenant = resolve_tenant_for_authenticated_user(db, current_user.id, current_user.organization_id)
+    if tenant is None:
+        raise ApiException(
+            status_code=401,
+            code="TENANT_RESOLUTION_FAILED",
+            message="Authenticated tenant context could not be verified.",
+        )
     org = db.execute(
         select(Organization).where(Organization.id == current_user.organization_id)
-    ).scalar_one()
+    ).scalar_one_or_none()
     entities = db.execute(
         select(LegalEntity)
         .where(LegalEntity.organization_id == current_user.organization_id)
@@ -237,12 +257,12 @@ def get_my_organization_hierarchy(
     return make_response(
         [
             {
-                "id": str(org.id),
-                "code": org.code,
-                "name": org.name,
-                "defaultCurrency": org.default_currency,
-                "defaultTimezone": org.default_timezone,
-                "retentionYears": org.retention_years,
+                "id": str(tenant["tenant_id"]),
+                "code": tenant["tenant_key"],
+                "name": tenant["tenant_name"],
+                "defaultCurrency": (org.default_currency if org is not None else str(tenant["default_currency"]).strip()),
+                "defaultTimezone": (org.default_timezone if org is not None else "UTC"),
+                "retentionYears": (org.retention_years if org is not None else 7),
                 "legalEntities": [
                     {
                         "id": str(le.id),

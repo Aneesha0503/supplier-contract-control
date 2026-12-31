@@ -43,11 +43,11 @@ export const APP_NAVIGATION: NavItem[] = [
     shortDescription: 'Executive compliance, exposure and recovery posture',
   },
   {
-    label: 'V4 Command Center',
+    label: 'V4 7-Capability Hub',
     path: '/v4-command-center',
     icon: Activity,
     group: 'Overview & AI',
-    shortDescription: 'Live V4 Platform, 3-Tier Supplier MDM, A01 Credits & Global Automotive',
+    shortDescription: 'End-to-end V4 flow across all 7 core product capabilities & 21 canonical schemas',
     badge: 'V4',
   },
   {

@@ -9,6 +9,7 @@ import {
   Play,
   Search,
   ShieldCheck,
+  Upload,
   X,
 } from 'lucide-react'
 import { APP_NAVIGATION, NAV_GROUPS } from './navigation'
@@ -17,6 +18,7 @@ import { useAuthRole } from '@/components/shared/AuthRoleProvider'
 import { supplierService } from '@/services/supplierService'
 import { Button } from '@/components/ui/button'
 import { OnDemandInvestigationDialog } from '@/features/assurance-cases/components/OnDemandInvestigationDialog'
+import { DemoDocumentUploadDialog } from '@/components/shared/DemoDocumentUploadDialog'
 import {
   Select,
   SelectContent,
@@ -96,6 +98,7 @@ export function AppShell() {
   const [availablePlants, setAvailablePlants] = React.useState<string[]>([])
   const [quickSearch, setQuickSearch] = React.useState('')
   const [onDemandOpen, setOnDemandOpen] = React.useState(false)
+  const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false)
   const [onDemandPreset, setOnDemandPreset] = React.useState<{
     supplierId?: string
     contractId?: string
@@ -374,6 +377,16 @@ export function AppShell() {
                 </Select>
               </div>
 
+              {/* UI-Side Document Upload Launcher (Demo & Ingestion Entry) */}
+              <Button
+                size="sm"
+                onClick={() => setUploadDialogOpen(true)}
+                className="inline-flex shrink-0 whitespace-nowrap h-8.5 bg-blue-600 text-white hover:bg-blue-700"
+              >
+                <Upload className="h-3.5 w-3.5 shrink-0" />
+                Upload Document
+              </Button>
+
               {/* Entry Point B Launcher */}
               <Button
                 size="sm"
@@ -432,6 +445,10 @@ export function AppShell() {
           onOpenChange={setOnDemandOpen}
           initialSupplierId={onDemandPreset.supplierId}
           initialContractId={onDemandPreset.contractId}
+        />
+        <DemoDocumentUploadDialog
+          open={uploadDialogOpen}
+          onOpenChange={setUploadDialogOpen}
         />
       </div>
     </AppShellContext.Provider>

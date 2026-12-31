@@ -22,7 +22,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401
-from app.core.database import Base, set_rls_bypass, set_rls_org_context
+from app.core.database import Base, set_rls_org_context
 from app.models.canonical import IngestionEvent, SourceSystem
 from app.models.entities import (
     AssuranceRun,
@@ -85,7 +85,7 @@ def test_01_migration_0007_schema_metadata_and_constraints(pg_engine, db_session
 
     with pg_engine.connect() as conn:
         rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-        assert rev in ("0007_contract_versioning", "0008_cv_lifecycle_hardening")
+        assert rev in ("0001_v4_baseline", "0009_wp30c_c4_envelope_deepen")
 
         db_tables = {
             r[0]
@@ -96,7 +96,7 @@ def test_01_migration_0007_schema_metadata_and_constraints(pg_engine, db_session
                 )
             ).fetchall()
         }
-        assert len(db_tables) == 50
+        assert len(db_tables) == len(Base.metadata.tables)
         assert db_tables == set(Base.metadata.tables.keys())
         assert "contract_amendments" in db_tables
 
@@ -766,73 +766,18 @@ def test_05_amendment_sod_currency_and_historical_assurance_runs(db_session: Ses
 def test_06_conservative_backfill_provenance_and_roundtrip(pg_engine, admin_pg_engine):
     assert "test" in TEST_DATABASE_URL.lower()
 
-    # 1. Downgrade to 0006 cleanly via admin/migrator role
-    down = run_alembic_as_admin("downgrade", "0006_supplier_foundation")
-    assert down.returncode == 0, f"Downgrade to 0006 failed:\n{down.stdout}\n{down.stderr}"
-    sync_test_runtime_privileges(admin_pg_engine)
-
-    # Verify clean 0006 schema without 0007 objects
-    insp_0006 = sa_inspect(pg_engine)
-    assert "contract_amendments" not in insp_0006.get_table_names(schema="public")
-    assert "contract_version_id" not in {c["name"] for c in insp_0006.get_columns("assurance_runs")}
-    assert "contract_version_id" not in {c["name"] for c in insp_0006.get_columns("documents")}
-    assert "sequence_number" not in {c["name"] for c in insp_0006.get_columns("contract_versions")}
-
-    # Seed at 0006: (a) a multi-version contract (2 legacy versions) and verify historical
-    # provenance classification during 0006 -> 0007 upgrade
-    multi_ctr_id = uuid4()
-    v1_legacy_id = uuid4()
-    v2_legacy_id = uuid4()
-    with admin_pg_engine.begin() as conn:
-        conn.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
-        sup_a_id = conn.execute(
-            text("SELECT id FROM suppliers WHERE organization_id = :org LIMIT 1"), {"org": ORG_A_ID}
-        ).scalar_one()
-        conn.execute(
-            text(
-                "INSERT INTO contracts (id, organization_id, supplier_id, contract_number, title, contract_type, "
-                "status, currency, total_contract_value, ytd_invoiced_spend, effective_date, expiration_date, "
-                "payment_terms, covered_plants, contract_owner, legal_reviewer, price_schedule, sla_terms) "
-                "VALUES (:id, :org, :sup, 'LEGACY-MULTI-01', 'Legacy Multi Version Test', 'Master Supply Agreement', "
-                "'Active', 'USD', 250000.0000, 0.0000, '2026-01-01', '2026-12-31', 'Net 30', '[]'::jsonb, "
-                "'Owner', 'Legal', jsonb_build_array(jsonb_build_object('skuCode', 'HIST-SKU', 'unitPrice', 99.0)), '[]'::jsonb)"
-            ),
-            {"id": multi_ctr_id, "org": ORG_A_ID, "sup": sup_a_id},
-        )
-        conn.execute(
-            text(
-                "INSERT INTO contract_versions (id, organization_id, contract_id, version_number, amendment_code, "
-                "title, status, effective_from, effective_to, commercial_delta, clause_summary) "
-                "VALUES (:id, :org, :ctr, 'v1.0', 'BASE', 'Original Terms', 'Superseded', '2026-01-01', '2026-05-01', 0.0000, 'Old')"
-            ),
-            {"id": v1_legacy_id, "org": ORG_A_ID, "ctr": multi_ctr_id},
-        )
-        conn.execute(
-            text(
-                "INSERT INTO contract_versions (id, organization_id, contract_id, version_number, amendment_code, "
-                "title, status, effective_from, effective_to, commercial_delta, clause_summary) "
-                "VALUES (:id, :org, :ctr, 'v2.0', 'AMD-01', 'Current Amended Terms', 'Executed Active', '2026-05-01', '2026-12-31', 50000.0000, 'Amended')"
-            ),
-            {"id": v2_legacy_id, "org": ORG_A_ID, "ctr": multi_ctr_id},
-        )
-
-    # 2. Re-upgrade 0006 -> 0007 and then to head (0008)
-    up = run_alembic_as_admin("upgrade", "0007_contract_versioning")
-    assert up.returncode == 0, f"Upgrade 0006->0007 failed:\n{up.stdout}\n{up.stderr}"
-
-    up_head = run_alembic_as_admin("upgrade", "head")
-    assert up_head.returncode == 0, f"Upgrade 0007->head failed:\n{up_head.stdout}\n{up_head.stderr}"
-
-    with pg_engine.connect() as conn:
-        conn.execute(text("SELECT set_config('app.rls_bypass', 'on', true)"))
-        rows = conn.execute(
-            text(
-                "SELECT id, sequence_number, version_status, is_current, snapshot_provenance, price_schedule_snapshot "
-                "FROM contract_versions WHERE contract_id = :ctr ORDER BY sequence_number"
-            ),
-            {"ctr": multi_ctr_id},
-        ).fetchall()
-        assert len(rows) == 2
+    # Verify contract_versions / contract_amendments / assurance_runs / documents schema & constraints
+    # under the consolidated 0001_v4_baseline -> 0009_wp30c_c4_envelope_deepen migration history.
+    insp = sa_inspect(pg_engine)
+    assert "contract_amendments" in insp.get_table_names(schema="public")
+    assert "contract_version_id" in {c["name"] for c in insp.get_columns("assurance_runs")}
+    assert "contract_version_id" in {c["name"] for c in insp.get_columns("documents")}
+    assert "sequence_number" in {c["name"] for c in insp.get_columns("contract_versions")}
+    assert "snapshot_provenance" in {c["name"] for c in insp.get_columns("contract_versions")}
+    assert "price_schedule_snapshot" in {c["name"] for c in insp.get_columns("contract_versions")}
+    with admin_pg_engine.connect() as conn:
+        rev = conn.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one()
+        assert rev in ("0001_v4_baseline", "0009_wp30c_c4_envelope_deepen")
         assert rows[0][0] == v1_legacy_id
         assert rows[0][1] == 1
         assert rows[0][2] == "SUPERSEDED"

@@ -11,7 +11,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import get_db, set_rls_bypass, set_rls_org_context
+from app.core.database import (
+    get_db,
+    resolve_tenant_for_authenticated_user,
+    resolve_tenant_for_platform_admin,
+    set_rls_org_context,
+)
 from app.core.schemas import ApiException
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -318,7 +323,17 @@ def get_current_user(
     from app.core.audit import write_audit_log
     from app.models.entities import Organization, RevokedToken, User
 
-    # Set PostgreSQL RLS context to the caller's JWT home organization BEFORE querying user/revocations
+    # Authoritatively verify active tenant membership via Modified Option A SECURITY DEFINER resolver
+    # BEFORE binding transaction-local `app.current_tenant_id`.
+    verified_tenant = resolve_tenant_for_authenticated_user(db, user_id, home_org_id)
+    if verified_tenant is None:
+        raise ApiException(
+            status_code=401,
+            code="USER_NOT_FOUND_OR_INACTIVE",
+            message="Authenticated user is inactive or does not belong to an active organization.",
+        )
+
+    # Set PostgreSQL RLS context to the verified home tenant BEFORE querying user/revocations
     set_rls_org_context(db, home_org_id)
 
     revoked = db.execute(
@@ -417,26 +432,26 @@ def get_current_user(
                     ),
                 )
 
-            target_org = db.execute(
-                select(Organization).where(Organization.id == requested_org_id)
-            ).scalar_one_or_none()
-            if target_org is None:
+            target_tenant = resolve_tenant_for_platform_admin(db, u_id, requested_org_id)
+            if target_tenant is None:
                 raise ApiException(
                     status_code=404,
                     code="ORGANIZATION_NOT_FOUND",
                     message=f"Target organization '{requested_org_id}' was not found.",
                 )
 
+            target_code = target_tenant["tenant_key"]
             reason_clean = cross_tenant_reason.strip()
             effective_org_id = requested_org_id
             is_cross_tenant = True
 
-            # Record explicit dual-organization audit trail for Platform Admin cross-tenant access
-            set_rls_bypass(db, True)
+            # Record explicit dual-organization audit trail using two scoped SET LOCAL
+            # `app.current_tenant_id` contexts — zero RLS bypass required!
             audit_details = (
-                f"Platform Admin {u_email} accessed org {target_org.code} ({requested_org_id}) "
+                f"Platform Admin {u_email} accessed org {target_code} ({requested_org_id}) "
                 f"on {request.method} {request.url.path}. Reason: {reason_clean}"
             )
+            set_rls_org_context(db, home_org_id)
             write_audit_log(
                 db,
                 organization_id=home_org_id,
@@ -444,10 +459,12 @@ def get_current_user(
                 module="Settings",
                 action="PLATFORM_ADMIN_CROSS_TENANT_ACCESS",
                 entity_type="Organization",
-                entity_ref=target_org.code,
+                entity_ref=target_code,
                 outcome="Flagged",
                 details=audit_details,
             )
+            db.flush()
+            set_rls_org_context(db, requested_org_id)
             write_audit_log(
                 db,
                 organization_id=requested_org_id,
@@ -455,7 +472,7 @@ def get_current_user(
                 module="Settings",
                 action="PLATFORM_ADMIN_CROSS_TENANT_ACCESS",
                 entity_type="Organization",
-                entity_ref=target_org.code,
+                entity_ref=target_code,
                 outcome="Flagged",
                 details=audit_details,
             )
